@@ -134,7 +134,7 @@ function load(){
   document.getElementById('count').textContent='Loading projects\u2026';
   fetch(FEED).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
     var rows=parseCSV(t).slice(1).filter(function(r){return r[0]&&r[3]});
-    ITEMS=rows.map(function(r){return{title:r[0],blurb:r[1],go:r[2],href:r[3],ext:r[3].indexOf('https://workshop.veritythink.com')!==0,tags:r[4].split(',').map(function(s){return s.trim()}).filter(Boolean)}});
+    ITEMS=rows.map(function(r){return{title:r[0],blurb:r[1],go:r[2],href:r[3],ext:/^https?:\/\/([^\/]*\.)?digitalhumanitarians\.com(\/|$)/i.test(r[3]),tags:r[4].split(',').map(function(s){return s.trim()}).filter(Boolean)}});
     render()}).catch(function(){document.getElementById('count').textContent='Could not load the project list. Please refresh.'})}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function render(){
