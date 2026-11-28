@@ -64,6 +64,14 @@ footer{background:var(--ink);color:#d1d1d2;padding:40px 6vw;font-size:.9rem;disp
 footer a{color:#fff;border-bottom:1px solid var(--red)}
 @media(max-width:800px){.brand{font-size:1.35rem}.about>section>div{grid-template-columns:1fr}.orb{opacity:.5;top:8vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:-14px 0 14px}
+.chip{font:inherit;font-size:.85rem;font-weight:700;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--red)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip small{font-weight:400;opacity:.6;margin-left:4px}
+.count{color:var(--gray);font-size:.85rem;margin-bottom:22px;min-height:1.3em}
+.card p{margin-bottom:14px}.ctags{margin-top:14px;font-size:.68rem;letter-spacing:.04em;color:#a0a2a6;line-height:1.4}
+.ctags span+span::before{content:" \00b7  "}
 </style>
 </head>
 <body>
@@ -91,23 +99,9 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}
   <p class="eyebrow sans">The collection</p>
   <h2>Projects land here.</h2>
   <p class="sub">Each one starts as a question or an itch, and ends as a page you can open. The shelf is filling up. Start with a reading room full of good questions.</p>
-  <div class="grid">
-    <div class="card"><span class="num sans">01</span><h3>This landing page</h3><p>The front door. Hand-built, no frameworks, no trackers, just HTML and CSS.</p><span class="tag sans go">Live now</span></div>
-    <a class="card" href="papers/"><span class="num sans">02</span><h3>The Reading Room</h3><p>A growing collection. A world of questions. Explore Andrej's work through real covers, themes and a lucky dip.</p><span class="go sans">Open the reading room ↗</span></a>
-    <a class="card" href="situation-room/"><span class="num sans">03</span><h3>The Situation Room</h3><p>A concept mockup of an automated emergency overview: basics, trusted sources, funding and dated editions. Demo with fictional data only.</p><span class="go sans">Open the mockup ↗</span></a>
-    <a class="card" href="https://overview.digitalhumanitarians.com/" target="_blank" rel="noopener noreferrer"><span class="num sans">04</span><h3>DHN Situation Room</h3><p>The Digital Humanitarian Network edition of the emergency overview idea, organised country-first. A demo with fictional data, not live reporting.</p><span class="go sans">Open the demo ↗</span></a>
-    <a class="card" href="sale-scan/"><span class="num sans">05</span><h3>Sale scanning</h3><p>A shopping list that checks the shops itself. On sale? You hear about it. Not on sale? Blessed silence.</p><span class="go sans">See the setup &#8599;</span></a>
-    <a class="card" href="flight-watch/"><span class="num sans">06</span><h3>Flight price monitoring</h3><p>Trip wishes with a budget and a date window, checked on schedule. Only fares that clear the bar make the cut.</p><span class="go sans">See the setup &#8599;</span></a>
-    <a class="card" href="family-research/"><span class="num sans">07</span><h3>Family research</h3><p>A spreadsheet of ancestors, a trail of archives. Centuries of family history, one documented finding at a time.</p><span class="go sans">See the setup &#8599;</span></a>
-    <a class="card" href="https://brand.digitalhumanitarians.com/" target="_blank" rel="noopener noreferrer"><span class="num sans">08</span><h3>DHN Brand</h3><p>The Digital Humanitarian Network's existing identity, brought together as a practical brand site: logo downloads, colours, typography and usage guidance. Brand assets require DHN approval.</p><span class="go sans">Open the brand site &#8599;</span></a>
-    <a class="card" href="accommodation-hunter/"><span class="num sans">09</span><h3>Accommodation Hunter</h3><p>A home search run from a spreadsheet: rent or buy, criteria per hunt, and findings logged with honest doubts. Built and tested, not yet running on a schedule.</p><span class="go sans">See the setup &#8599;</span></a>
-    <a class="card" href="scholarship-hunter/"><span class="num sans">10</span><h3>Scholarship Hunter</h3><p>A funding search run from a spreadsheet: a profile in, a sourced shortlist out, with every exclusion and every doubt logged. Run on request.</p><span class="go sans">See the setup &#8599;</span></a>
-    <a class="card" href="ai-jobs/"><span class="num sans">11</span><h3>Humanitarian AI Jobs Over Time</h3><p>Historical ReliefWeb job adverts matching selected AI search phrases, separated into title-flagged AI candidates (duties not verified), data-related roles and other mentions, with classification evidence.</p><span class="go sans">Open the analysis &#8599;</span></a>
-    <a class="card" href="key-figure-extraction/"><span class="num sans">12</span><h3>Humanitarian Key Figure Extraction</h3><p>Ten WHO situation reports read cover to cover: every cholera figure lifted with its source passage, and every date conflict kept in plain sight.</p><span class="go sans">Open the analysis &#8599;</span></a>
-    <a class="card" href="members-board/"><span class="num sans">13</span><h3>Members Board</h3><p>A static page with Google sign-in and an allow list. The data sits in a private spreadsheet, and only approved people can read it or add to it. Setup is written up to copy.</p><span class="go sans">See the setup &#8599;</span></a>
-    <a class="card" href="swimming/"><span class="num sans">14</span><h3>Swimming Map</h3><p>Every pool, lagoon and mountain lake I have swum in, on a map that reads straight from a spreadsheet. Add a row and a pin appears. The map also runs on its own page, ready to embed.</p><span class="go sans">Open the map &#8599;</span></a>
-    <div class="card empty"><span class="tag sans">Coming soon</span><h3>Project fifteen</h3><p>Probably small. Possibly delightful. Definitely shipped.</p></div>
-  </div>
+  <div class="filters sans" id="filters" role="group" aria-label="Filter by tag"></div>
+  <p class="count sans" id="count"></p>
+  <div class="grid" id="grid"></div>
 </section>
 <div class="about"><section>
   <div>
@@ -128,5 +122,38 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}
   <span>&copy; 2026 Andrej Verity &middot; Built by his <a href="https://instinct.com/">Instinct</a> Agent</span>
   <span><a href="privacy/">Privacy</a> &middot; <a href="https://veritythink.com/">veritythink.com</a></span>
 </footer>
+<script>
+var FEED="https://docs.google.com/spreadsheets/d/e/2PACX-1vQVtdbSc09089D-KjpwY4M0SNSwhtGzjnvCcByS4VaCC5CJKxGB4KyRVuFSfiu09iwZjoN4zrYFEauj/pub?gid=990643714&single=true&output=csv";
+var ITEMS=[],sel=[];
+function parseCSV(t){var rows=[],r=[],f="",q=false;for(var i=0;i<t.length;i++){var c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==',' ){r.push(f);f=""}
+  else if(c=='\n'){r.push(f);rows.push(r);r=[];f=""}else if(c!='\r')f+=c}
+  if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
+function load(){
+  document.getElementById('count').textContent='Loading projects\u2026';
+  fetch(FEED).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+    var rows=parseCSV(t).slice(1).filter(function(r){return r[0]&&r[3]});
+    ITEMS=rows.map(function(r){return{title:r[0],blurb:r[1],go:r[2],href:r[3],ext:r[3].indexOf('https://workshop.veritythink.com')!==0,tags:r[4].split(',').map(function(s){return s.trim()}).filter(Boolean)}});
+    render()}).catch(function(){document.getElementById('count').textContent='Could not load the project list. Please refresh.'})}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function render(){
+  var tags=[];ITEMS.forEach(function(i){i.tags.forEach(function(t){if(tags.indexOf(t)<0)tags.push(t)})});
+  var f=document.getElementById('filters');f.innerHTML='';
+  function chip(label,on,n,fn){var b=el('button','chip',label);b.type='button';b.setAttribute('aria-pressed',on?'true':'false');var s=el('small',null,n);b.appendChild(s);b.onclick=fn;f.appendChild(b)}
+  chip('All',sel.length===0,ITEMS.length,function(){sel=[];render()});
+  tags.forEach(function(t){var n=ITEMS.filter(function(i){return i.tags.indexOf(t)>=0}).length;
+    chip(t,sel.indexOf(t)>=0,n,function(){var k=sel.indexOf(t);if(k>=0)sel.splice(k,1);else sel.push(t);render()})});
+  var shown=ITEMS.filter(function(i){return !sel.length||i.tags.some(function(t){return sel.indexOf(t)>=0})});
+  document.getElementById('count').textContent=sel.length?('Showing '+shown.length+' of '+ITEMS.length+' projects tagged '+sel.join(' or ')):(ITEMS.length+' projects');
+  var g=document.getElementById('grid');g.innerHTML='';
+  shown.forEach(function(i,n){
+    var a=el('a','card');a.href=i.href;if(i.ext){a.target='_blank';a.rel='noopener noreferrer'}
+    a.appendChild(el('span','num sans',String(n+1).padStart(2,'0')));a.appendChild(el('h3',null,i.title));a.appendChild(el('p',null,i.blurb));a.appendChild(el('span','go sans',i.go));
+    if(i.tags.length){var d=el('div','ctags sans');i.tags.forEach(function(t){d.appendChild(el('span',null,t))});a.appendChild(d)}
+    g.appendChild(a)});
+}
+load();
+</script>
 </body>
 </html>
