@@ -1,7 +1,8 @@
 /* Swim map: reads Andrej's published Google Sheet (CSV), falls back to a saved copy. No API keys. */
 (function(){
   var SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vQB7vY6xEFq5mjiSUXvjWCnsZCzokSm1TwtCSZTpafc3SRoC-ZBwn0OU2lca6k1enO410um8uyFci9D/pub?output=csv';
-  var FALLBACK=(document.currentScript&&document.currentScript.src||'').replace(/swim-map\.js.*$/,'data.json');
+  var BASE=(document.currentScript&&document.currentScript.src||'').replace(/swim-map\.js.*$/,'');
+  var FALLBACK=BASE+'data.json';
   var el=document.getElementById('swim-map'); if(!el||!window.L) return;
   var map=L.map(el,{worldCopyJump:true,minZoom:2,zoomControl:true}).setView([30,10],2);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
@@ -18,17 +19,20 @@
     return {link:u};
   }
   function popup(r){
-    var p=photo(r.photo), h='';
-    if(p&&p.img) h+='<img class="sp-photo" src="'+esc(p.img)+'" alt="'+esc(r.name)+'" loading="lazy" referrerpolicy="no-referrer" data-orig="'+esc(p.orig)+'" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig}else{var d=document.createElement(\'div\');d.className=\'sp-nophoto\';d.textContent=\'Photo not available\';this.replaceWith(d)}">';
+    var g=photo(r.gphoto), h='';
+    var local=r.photo?BASE+'photos/'+r.photo:null;
+    var img=local||(g&&g.img)||null;
+    var orig=local?((g&&g.img)||''):(g?(g.orig||''):'');
+    if(img) h+='<img class="sp-photo" src="'+esc(img)+'" alt="'+esc(r.name)+'" loading="lazy" referrerpolicy="no-referrer"'+(orig?' data-orig="'+esc(orig)+'"':'')+' onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig}else{var d=document.createElement(\'div\');d.className=\'sp-nophoto\';d.textContent=\'Photo not available\';this.replaceWith(d)}">';
     h+='<div class="sp-body"><h3>'+esc(r.name)+'</h3><p class="sp-date">'+esc(r.date)+'</p>';
-    if(p&&p.link) h+='<br><a class="sp-link" target="_blank" rel="noopener" href="'+esc(p.link)+'">See the photo &rarr;</a>';
+    if(!local&&g&&g.link) h+='<br><a class="sp-link" target="_blank" rel="noopener" href="'+esc(g.link)+'">See the photo &rarr;</a>';
     return h+'</div>';
   }
   function parse(rows){
     return rows.map(function(x){
       var lat=parseFloat(x.Latitude),lng=parseFloat(x.Longitude);
       if(isNaN(lat)||isNaN(lng)) return null;
-      return {name:(x.Location||'').replace(/,\s*$/,''),date:x.Date||'',lat:lat,lng:lng,photo:x['Google Photo link']||''};
+      return {name:(x.Location||'').replace(/,\s*$/,''),date:x.Date||'',lat:lat,lng:lng,photo:(x['Photo']||'').trim(),gphoto:x['Google Photo link']||''};
     }).filter(Boolean);
   }
   function draw(fit){
