@@ -1,0 +1,37 @@
+:root{--ink:#17181e;--red:#d73a42;--paper:#fff;--mist:#f7f8fb;--line:#e6e7eb;--gray:#747577;--pool:#1f7ea1;--deep:#0d4a66}
+.swim-wrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#cfe6ee}
+#swim-map{width:100%;height:560px;background:#cfe6ee;font-family:'PT Serif',Georgia,serif}
+.swim-wrap.full{border:0;border-radius:0}
+.swim-wrap.full #swim-map{height:100vh;height:100dvh}
+.leaflet-tile-pane{filter:saturate(1.35) hue-rotate(-4deg) contrast(1.04)}
+.leaflet-container{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.pin{position:relative;width:34px;height:34px}
+.pin i{position:absolute;inset:3px;border-radius:50%;background:var(--ink);border:2px solid var(--red);box-shadow:0 2px 6px rgba(13,74,102,.45);display:flex;align-items:center;justify-content:center}
+.pin i svg{width:18px;height:18px}
+.pin::before,.pin::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid rgba(215,58,66,.55);animation:ripple 3s ease-out infinite;pointer-events:none}
+.pin::after{animation-delay:1.5s}
+@keyframes ripple{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+.pin:hover i{transform:scale(1.12);transition:transform .2s}
+@media (prefers-reduced-motion:reduce){.pin::before,.pin::after{animation:none;display:none}}
+.marker-cluster{background:rgba(23,24,30,.25)!important;border-radius:50%}
+.marker-cluster div{background:var(--ink)!important;color:#fff!important;border:2px solid var(--red);font-weight:700;border-radius:50%!important;margin:5px!important;width:30px!important;height:30px!important;line-height:26px!important;font-size:12px}
+.leaflet-popup-content-wrapper{border-radius:14px;padding:0;overflow:hidden;box-shadow:0 8px 28px rgba(13,74,102,.35)}
+.leaflet-popup-content{margin:0;width:260px!important}
+.sp-photo{display:block;width:100%;height:170px;object-fit:cover;background:linear-gradient(135deg,#bfe0ea,#8cc3d6)}
+.sp-nophoto{display:flex;align-items:center;justify-content:center;height:64px;background:linear-gradient(135deg,#bfe0ea,#8cc3d6);color:#0d4a66;font-size:.8rem}
+.sp-body{padding:12px 16px 14px}
+.sp-body h3{margin:0 0 4px;font-size:1.02rem;line-height:1.25;color:var(--ink);font-family:'PT Serif',Georgia,serif}
+.sp-date{font-size:.85rem;color:var(--gray);margin:0 0 8px}
+.sp-badge{display:inline-block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--red);color:#fff}
+.sp-badge.no{background:var(--mist);color:var(--gray);border:1px solid var(--line)}
+.sp-link{display:inline-block;margin-top:8px;font-size:.85rem;color:var(--red)}
+.leaflet-container a.leaflet-popup-close-button{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);font-size:20px;top:6px;right:8px}
+.swim-ctl{position:absolute;z-index:500;top:12px;left:56px;right:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.swim-ctl>*{pointer-events:auto}
+.swim-ctl input{flex:1;min-width:140px;max-width:280px;padding:10px 14px;border:1px solid var(--line);border-radius:99px;font:inherit;font-size:.9rem;background:rgba(255,255,255,.95)}
+.swim-ctl button{font:inherit;font-size:.85rem;cursor:pointer;border:1px solid var(--line);border-radius:99px;padding:9px 16px;background:rgba(255,255,255,.95);color:var(--ink);font-weight:700}
+.swim-ctl button.on{background:var(--red);border-color:var(--red);color:#fff}
+.swim-status{position:absolute;z-index:600;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;padding:12px 18px;font-size:.95rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.swim-credit{position:absolute;z-index:500;left:12px;bottom:26px;font-size:.78rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:rgba(255,255,255,.92);border-radius:99px;padding:4px 12px}
+.swim-credit a{color:var(--red)}
+@media (max-width:600px){#swim-map{height:480px}.swim-ctl{left:56px}.swim-ctl input{max-width:none}}
