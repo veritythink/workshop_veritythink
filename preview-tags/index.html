@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<title>The Workshop | Built by Andrej Verity's Instinct Agent</title>
+<meta name="description" content="A growing collection of small sites and projects built by Andrej Verity's Instinct Agent.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=PT+Serif:400,400i,700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17181e;--red:#d73a42;--paper:#fff;--mist:#f7f8fb;--line:#e6e7eb;--gray:#747577}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:'PT Serif',Georgia,serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+.sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,Cantarell,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--red);text-decoration:none;transition:all .24s ease-out}
+a:hover{color:var(--ink)}
+.hero{position:relative;overflow:hidden;background:var(--ink);color:#fff;padding:28px 6vw 12vh;min-height:92vh;display:flex;flex-direction:column}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(circle at 70% 40%,#000,transparent 75%);mask-image:radial-gradient(circle at 70% 40%,#000,transparent 75%)}
+.orb{position:absolute;right:-8vw;top:14vh;width:46vw;max-width:620px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6a72,var(--red) 45%,#7b1c22 100%);filter:blur(2px);opacity:.92;animation:float 9s ease-in-out infinite}
+.orb::after{content:"";position:absolute;inset:-14%;border:1px dashed rgba(255,255,255,.28);border-radius:50%;animation:spin 40s linear infinite}
+@keyframes float{50%{transform:translateY(-24px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+nav{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:.9rem;letter-spacing:.04em}
+nav a{color:#fff}nav a:hover{color:var(--red)}
+.brand{font-weight:700;font-size:1.45rem}.brand span{color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:8px;color:#d1d1d2}
+.dot{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 rgba(61,220,132,.7);animation:pulse 2s infinite}
+@keyframes pulse{to{box-shadow:0 0 0 10px rgba(61,220,132,0)}}
+.heroText{position:relative;margin:auto 0 0;max-width:860px;padding-top:14vh}
+.eyebrow{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:18px}
+h1{font-size:clamp(2.6rem,7.5vw,5.6rem);line-height:1.02;font-weight:700;letter-spacing:-.02em}
+h1 em{color:var(--red);font-style:italic}
+.lede{margin-top:26px;font-size:clamp(1.1rem,2vw,1.35rem);color:#d1d1d2;max-width:620px}
+.lede a{color:#fff;border-bottom:2px solid var(--red)}
+.lede a:hover{background:var(--red);color:#fff}
+.cta{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 26px;border-radius:999px;font-weight:700;font-size:.95rem}
+.btn.p{background:var(--red);color:#fff}.btn.p:hover{background:#fff;color:var(--ink);transform:translateY(-2px)}
+.btn.g{border:1px solid #61666c;color:#fff}.btn.g:hover{border-color:#fff}
+.ticker{background:var(--red);color:#fff;overflow:hidden;white-space:nowrap;padding:12px 0;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.ticker div{display:inline-block;animation:slide 30s linear infinite}
+@keyframes slide{to{transform:translateX(-50%)}}
+section{padding:12vh 6vw;max-width:1180px;margin:auto}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.15;margin-bottom:14px;letter-spacing:-.01em}
+.sub{color:var(--gray);max-width:560px;margin-bottom:46px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
+.card{background:var(--mist);border:1px solid var(--line);border-radius:18px;padding:30px;min-height:230px;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 18px 40px -18px rgba(23,24,30,.35);border-color:var(--red)}
+.tag{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--gray)}
+.card h3{font-size:1.35rem;margin:14px 0 8px;font-family:'PT Serif',serif}
+.card p{color:#61666c;font-size:.98rem}
+.card .go{margin-top:auto;font-weight:700;font-size:.9rem}
+.card.empty{background:transparent;border:2px dashed #d1d1d2}
+.card.empty:hover{border-color:var(--red)}
+.num{font-size:2.6rem;font-weight:700;color:var(--red);line-height:1}
+.about{background:var(--mist);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.about>section>div{display:grid;gap:6vw;display:grid;grid-template-columns:1fr 1fr;gap:6vw}
+.about p{font-size:1.15rem;margin-bottom:16px}
+blockquote{font-size:clamp(1.4rem,3vw,2rem);font-style:italic;line-height:1.35;border-left:4px solid var(--red);padding-left:24px}
+blockquote small{display:block;margin-top:14px;font-style:normal;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+footer{background:var(--ink);color:#d1d1d2;padding:40px 6vw;font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:#fff;border-bottom:1px solid var(--red)}
+@media(max-width:800px){.brand{font-size:1.35rem}.about>section>div{grid-template-columns:1fr}.orb{opacity:.5;top:8vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:-14px 0 14px}
+.chip{font:inherit;font-size:.85rem;font-weight:700;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--red)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip small{font-weight:400;opacity:.6;margin-left:4px}
+.count{color:var(--gray);font-size:.85rem;margin-bottom:22px;min-height:1.3em}
+.card p{margin-bottom:14px}.ctags{margin-top:14px;font-size:.68rem;letter-spacing:.04em;color:#a0a2a6;line-height:1.4}
+.ctags span+span::before{content:" \00b7  "}
+.pv{position:sticky;top:0;z-index:9;background:#ffd84d;color:#17181e;text-align:center;font-size:.8rem;font-weight:700;padding:8px 12px;letter-spacing:.03em}
+</style>
+</head>
+<body>
+<div class="pv sans">PREVIEW ONLY: not the live Workshop. Cards and tags come from the Project tracker (Published rows).</div>
+<header class="hero">
+  <div class="orb"></div>
+  <nav class="sans">
+    <a class="brand" href="https://veritythink.com/">verity<span>&bull;</span>think</a>
+    <span class="status"><i class="dot"></i> Workshop open</span>
+  </nav>
+  <div class="heroText">
+    <p class="eyebrow sans">Est. October 2026 &middot; Work in progress</p>
+    <h1>Small sites.<br>Big <em>curiosity.</em></h1>
+    <p class="lede">A growing collection of small sites and projects, built by Andrej Verity's <a href="https://instinct.com/">Instinct</a> Agent. Think of it as a playground with a day job: one idea, one page, shipped.</p>
+    <div class="cta sans">
+      <a class="btn p" href="#projects">See what's cooking</a>
+      <a class="btn g" href="https://veritythink.com/">Meet Andrej</a>
+    </div>
+  </div>
+</header>
+<div class="ticker sans" aria-hidden="true"><div>
+  Small sites &nbsp;&bull;&nbsp; Quick experiments &nbsp;&bull;&nbsp; Useful little tools &nbsp;&bull;&nbsp; Built by an agent &nbsp;&bull;&nbsp; Steered by a human &nbsp;&bull;&nbsp; Small sites &nbsp;&bull;&nbsp; Quick experiments &nbsp;&bull;&nbsp; Useful little tools &nbsp;&bull;&nbsp; Built by an agent &nbsp;&bull;&nbsp; Steered by a human &nbsp;&bull;&nbsp;
+  Small sites &nbsp;&bull;&nbsp; Quick experiments &nbsp;&bull;&nbsp; Useful little tools &nbsp;&bull;&nbsp; Built by an agent &nbsp;&bull;&nbsp; Steered by a human &nbsp;&bull;&nbsp; Small sites &nbsp;&bull;&nbsp; Quick experiments &nbsp;&bull;&nbsp; Useful little tools &nbsp;&bull;&nbsp; Built by an agent &nbsp;&bull;&nbsp; Steered by a human &nbsp;&bull;&nbsp;
+</div></div>
+<section id="projects">
+  <p class="eyebrow sans">The collection</p>
+  <h2>Projects land here.</h2>
+  <p class="sub">Each one starts as a question or an itch, and ends as a page you can open. The shelf is filling up. Start with a reading room full of good questions.</p>
+  <div class="filters sans" id="filters" role="group" aria-label="Filter by tag"></div>
+  <p class="count sans" id="count"></p>
+  <div class="grid" id="grid"></div>
+</section>
+<div class="about"><section>
+  <div>
+    <div>
+      <p class="eyebrow sans">How it works</p>
+      <h2>A human with ideas. An agent with hands.</h2>
+    </div>
+    <div>
+      <p>Andrej brings the questions. <a href="https://instinct.com/">Instinct</a> does the building: design, copy, code, and the publishing.</p>
+      <p>Everything here is public, simple and made to be tinkered with.</p>
+    </div>
+  </div>
+</section></div>
+<section>
+  <blockquote>Small things, made well, add up to something big.<small class="sans">The workshop motto, as of today</small></blockquote>
+</section>
+<footer class="sans">
+  <span>&copy; 2026 Andrej Verity &middot; Built by his <a href="https://instinct.com/">Instinct</a> Agent</span>
+  <span><a href="privacy/">Privacy</a> &middot; <a href="https://veritythink.com/">veritythink.com</a></span>
+</footer>
+<script>
+var ITEMS=[{"title": "The Reading Room", "blurb": "A growing collection. A world of questions. Explore Andrej's work through real covers, themes and a lucky dip.", "go": "Open the reading room ↗", "href": "https://workshop.veritythink.com/papers/", "ext": false, "tags": ["Personal research"], "sort": ""}, {"title": "Swimming Map", "blurb": "Every pool, lagoon and mountain lake I have swum in, on a map that reads straight from a spreadsheet. Add a row and a pin appears. The map also runs on its own page, ready to embed.", "go": "Open the map &#8599;", "href": "https://workshop.veritythink.com/swimming/", "ext": false, "tags": ["Personal research"], "sort": ""}, {"title": "Sale scanning", "blurb": "A shopping list that checks the shops itself. On sale? You hear about it. Not on sale? Blessed silence.", "go": "See the setup &#8599;", "href": "https://workshop.veritythink.com/sale-scan/", "ext": false, "tags": ["MVP"], "sort": ""}, {"title": "Flight price monitoring", "blurb": "Trip wishes with a budget and a date window, checked on schedule. Only fares that clear the bar make the cut.", "go": "See the setup &#8599;", "href": "https://workshop.veritythink.com/flight-watch/", "ext": false, "tags": ["MVP"], "sort": ""}, {"title": "Accommodation Hunter", "blurb": "A home search run from a spreadsheet: rent or buy, criteria per hunt, and findings logged with honest doubts. Built and tested, not yet running on a schedule.", "go": "See the setup &#8599;", "href": "https://workshop.veritythink.com/accommodation-hunter/", "ext": false, "tags": ["Proof of concept"], "sort": ""}, {"title": "Scholarship Hunter", "blurb": "A funding search run from a spreadsheet: a profile in, a sourced shortlist out, with every exclusion and every doubt logged. Run on request.", "go": "See the setup &#8599;", "href": "https://workshop.veritythink.com/scholarship-hunter/", "ext": false, "tags": ["Proof of concept"], "sort": ""}, {"title": "Humanitarian AI Jobs Over Time", "blurb": "Historical ReliefWeb job adverts matching selected AI search phrases, separated into title-flagged AI candidates (duties not verified), data-related roles and other mentions, with classification evidence.", "go": "Open the analysis &#8599;", "href": "https://workshop.veritythink.com/ai-jobs/", "ext": false, "tags": ["Humanitarian"], "sort": ""}, {"title": "Humanitarian Key Figure Extraction", "blurb": "Ten WHO situation reports read cover to cover: every cholera figure lifted with its source passage, and every date conflict kept in plain sight.", "go": "Open the analysis &#8599;", "href": "https://workshop.veritythink.com/key-figure-extraction/", "ext": false, "tags": ["Humanitarian", "Proof of concept"], "sort": ""}, {"title": "DHN Situation Room", "blurb": "The Digital Humanitarian Network edition of the emergency overview idea, organised country-first. A demo with fictional data, not live reporting.", "go": "Open the demo ↗", "href": "https://overview.digitalhumanitarians.com/", "ext": true, "tags": ["Humanitarian", "Proof of concept"], "sort": ""}, {"title": "Members Board", "blurb": "A static page with Google sign-in and an allow list. The data sits in a private spreadsheet, and only approved people can read it or add to it. Setup is written up to copy.", "go": "See the setup &#8599;", "href": "https://workshop.veritythink.com/members-board/", "ext": false, "tags": ["Proof of concept"], "sort": ""}, {"title": "DHN Brand", "blurb": "The Digital Humanitarian Network's existing identity, brought together as a practical brand site: logo downloads, colours, typography and usage guidance. Brand assets require DHN approval.", "go": "Open the brand site &#8599;", "href": "https://brand.digitalhumanitarians.com/", "ext": true, "tags": ["Humanitarian"], "sort": ""}, {"title": "Family research", "blurb": "A spreadsheet of ancestors, a trail of archives. Centuries of family history, one documented finding at a time.", "go": "See the setup &#8599;", "href": "https://workshop.veritythink.com/family-research/", "ext": false, "tags": ["Personal research"], "sort": ""}];
+var sel=[];
+function esc(s){return s}
+function render(){
+  var tags=[];ITEMS.forEach(function(i){i.tags.forEach(function(t){if(tags.indexOf(t)<0)tags.push(t)})});
+  var f=document.getElementById('filters');f.innerHTML='';
+  function chip(label,on,n,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed',on?'true':'false');b.innerHTML=label+(n!=null?'<small>'+n+'</small>':'');b.onclick=fn;f.appendChild(b)}
+  chip('All',sel.length===0,ITEMS.length,function(){sel=[];render()});
+  tags.forEach(function(t){var n=ITEMS.filter(function(i){return i.tags.indexOf(t)>=0}).length;
+    chip(t,sel.indexOf(t)>=0,n,function(){var k=sel.indexOf(t);if(k>=0)sel.splice(k,1);else sel.push(t);render()})});
+  var shown=ITEMS.filter(function(i){return !sel.length||i.tags.some(function(t){return sel.indexOf(t)>=0})});
+  document.getElementById('count').textContent=sel.length?('Showing '+shown.length+' of '+ITEMS.length+' projects tagged '+sel.join(' or ')):(ITEMS.length+' projects');
+  var g=document.getElementById('grid');g.innerHTML='';
+  shown.forEach(function(i,n){
+    var a=document.createElement('a');a.className='card';a.href=i.href;if(i.ext){a.target='_blank';a.rel='noopener noreferrer'}
+    a.innerHTML='<span class="num sans">'+String(n+1).padStart(2,'0')+'</span><h3>'+i.title+'</h3><p>'+i.blurb+'</p><span class="go sans">'+i.go+'</span>'+(i.tags.length?'<div class="ctags sans">'+i.tags.map(function(t){return '<span>'+t+'</span>'}).join('')+'</div>':'');
+    g.appendChild(a)});
+}
+render();
+</script>
+</body>
+</html>
