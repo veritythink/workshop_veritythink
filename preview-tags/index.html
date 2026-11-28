@@ -77,7 +77,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}
 </style>
 </head>
 <body>
-<div class="pv sans">PREVIEW ONLY: not the live Workshop. Cards and tags come from the Project tracker (Published rows).</div>
+<div class="pv sans">PREVIEW ONLY: not the live Workshop. Cards and tags are read live from the Project tracker (Published rows).</div>
 <header class="hero">
   <div class="orb"></div>
   <nav class="sans">
@@ -126,13 +126,24 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}
   <span><a href="privacy/">Privacy</a> &middot; <a href="https://veritythink.com/">veritythink.com</a></span>
 </footer>
 <script>
-var ITEMS=[{"title": "The Reading Room", "blurb": "A growing collection. A world of questions. Explore Andrej's work through real covers, themes and a lucky dip.", "go": "Open the reading room ↗", "href": "https://workshop.veritythink.com/papers/", "ext": false, "tags": ["Personal research"], "sort": ""}, {"title": "Swimming Map", "blurb": "Every pool, lagoon and mountain lake I have swum in, on a map that reads straight from a spreadsheet. Add a row and a pin appears. The map also runs on its own page, ready to embed.", "go": "Open the map &#8599;", "href": "https://workshop.veritythink.com/swimming/", "ext": false, "tags": ["Personal research"], "sort": ""}, {"title": "Sale scanning", "blurb": "A shopping list that checks the shops itself. On sale? You hear about it. Not on sale? Blessed silence.", "go": "See the setup &#8599;", "href": "https://workshop.veritythink.com/sale-scan/", "ext": false, "tags": ["MVP"], "sort": ""}, {"title": "Flight price monitoring", "blurb": "Trip wishes with a budget and a date window, checked on schedule. Only fares that clear the bar make the cut.", "go": "See the setup &#8599;", "href": "https://workshop.veritythink.com/flight-watch/", "ext": false, "tags": ["MVP"], "sort": ""}, {"title": "Accommodation Hunter", "blurb": "A home search run from a spreadsheet: rent or buy, criteria per hunt, and findings logged with honest doubts. Built and tested, not yet running on a schedule.", "go": "See the setup &#8599;", "href": "https://workshop.veritythink.com/accommodation-hunter/", "ext": false, "tags": ["Proof of concept"], "sort": ""}, {"title": "Scholarship Hunter", "blurb": "A funding search run from a spreadsheet: a profile in, a sourced shortlist out, with every exclusion and every doubt logged. Run on request.", "go": "See the setup &#8599;", "href": "https://workshop.veritythink.com/scholarship-hunter/", "ext": false, "tags": ["Proof of concept"], "sort": ""}, {"title": "Humanitarian AI Jobs Over Time", "blurb": "Historical ReliefWeb job adverts matching selected AI search phrases, separated into title-flagged AI candidates (duties not verified), data-related roles and other mentions, with classification evidence.", "go": "Open the analysis &#8599;", "href": "https://workshop.veritythink.com/ai-jobs/", "ext": false, "tags": ["Humanitarian"], "sort": ""}, {"title": "Humanitarian Key Figure Extraction", "blurb": "Ten WHO situation reports read cover to cover: every cholera figure lifted with its source passage, and every date conflict kept in plain sight.", "go": "Open the analysis &#8599;", "href": "https://workshop.veritythink.com/key-figure-extraction/", "ext": false, "tags": ["Humanitarian", "Proof of concept"], "sort": ""}, {"title": "DHN Situation Room", "blurb": "The Digital Humanitarian Network edition of the emergency overview idea, organised country-first. A demo with fictional data, not live reporting.", "go": "Open the demo ↗", "href": "https://overview.digitalhumanitarians.com/", "ext": true, "tags": ["Humanitarian", "Proof of concept"], "sort": ""}, {"title": "Members Board", "blurb": "A static page with Google sign-in and an allow list. The data sits in a private spreadsheet, and only approved people can read it or add to it. Setup is written up to copy.", "go": "See the setup &#8599;", "href": "https://workshop.veritythink.com/members-board/", "ext": false, "tags": ["Proof of concept"], "sort": ""}, {"title": "DHN Brand", "blurb": "The Digital Humanitarian Network's existing identity, brought together as a practical brand site: logo downloads, colours, typography and usage guidance. Brand assets require DHN approval.", "go": "Open the brand site &#8599;", "href": "https://brand.digitalhumanitarians.com/", "ext": true, "tags": ["Humanitarian"], "sort": ""}, {"title": "Family research", "blurb": "A spreadsheet of ancestors, a trail of archives. Centuries of family history, one documented finding at a time.", "go": "See the setup &#8599;", "href": "https://workshop.veritythink.com/family-research/", "ext": false, "tags": ["Personal research"], "sort": ""}];
-var sel=[];
-function esc(s){return s}
+var FEED="https://docs.google.com/spreadsheets/d/e/2PACX-1vQVtdbSc09089D-KjpwY4M0SNSwhtGzjnvCcByS4VaCC5CJKxGB4KyRVuFSfiu09iwZjoN4zrYFEauj/pub?gid=990643714&single=true&output=csv";
+var ITEMS=[],sel=[];
+function parseCSV(t){var rows=[],r=[],f="",q=false;for(var i=0;i<t.length;i++){var c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==',' ){r.push(f);f=""}
+  else if(c=='\n'){r.push(f);rows.push(r);r=[];f=""}else if(c!='\r')f+=c}
+  if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
+function load(){
+  document.getElementById('count').textContent='Loading projects\u2026';
+  fetch(FEED).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+    var rows=parseCSV(t).slice(1).filter(function(r){return r[0]&&r[3]});
+    ITEMS=rows.map(function(r){return{title:r[0],blurb:r[1],go:r[2],href:r[3],ext:r[3].indexOf('https://workshop.veritythink.com')!==0,tags:r[4].split(',').map(function(s){return s.trim()}).filter(Boolean)}});
+    render()}).catch(function(){document.getElementById('count').textContent='Could not load the project list. Please refresh.'})}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function render(){
   var tags=[];ITEMS.forEach(function(i){i.tags.forEach(function(t){if(tags.indexOf(t)<0)tags.push(t)})});
   var f=document.getElementById('filters');f.innerHTML='';
-  function chip(label,on,n,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed',on?'true':'false');b.innerHTML=label+(n!=null?'<small>'+n+'</small>':'');b.onclick=fn;f.appendChild(b)}
+  function chip(label,on,n,fn){var b=el('button','chip',label);b.type='button';b.setAttribute('aria-pressed',on?'true':'false');var s=el('small',null,n);b.appendChild(s);b.onclick=fn;f.appendChild(b)}
   chip('All',sel.length===0,ITEMS.length,function(){sel=[];render()});
   tags.forEach(function(t){var n=ITEMS.filter(function(i){return i.tags.indexOf(t)>=0}).length;
     chip(t,sel.indexOf(t)>=0,n,function(){var k=sel.indexOf(t);if(k>=0)sel.splice(k,1);else sel.push(t);render()})});
@@ -140,11 +151,12 @@ function render(){
   document.getElementById('count').textContent=sel.length?('Showing '+shown.length+' of '+ITEMS.length+' projects tagged '+sel.join(' or ')):(ITEMS.length+' projects');
   var g=document.getElementById('grid');g.innerHTML='';
   shown.forEach(function(i,n){
-    var a=document.createElement('a');a.className='card';a.href=i.href;if(i.ext){a.target='_blank';a.rel='noopener noreferrer'}
-    a.innerHTML='<span class="num sans">'+String(n+1).padStart(2,'0')+'</span><h3>'+i.title+'</h3><p>'+i.blurb+'</p><span class="go sans">'+i.go+'</span>'+(i.tags.length?'<div class="ctags sans">'+i.tags.map(function(t){return '<span>'+t+'</span>'}).join('')+'</div>':'');
+    var a=el('a','card');a.href=i.href;if(i.ext){a.target='_blank';a.rel='noopener noreferrer'}
+    a.appendChild(el('span','num sans',String(n+1).padStart(2,'0')));a.appendChild(el('h3',null,i.title));a.appendChild(el('p',null,i.blurb));a.appendChild(el('span','go sans',i.go));
+    if(i.tags.length){var d=el('div','ctags sans');i.tags.forEach(function(t){d.appendChild(el('span',null,t))});a.appendChild(d)}
     g.appendChild(a)});
 }
-render();
+load();
 </script>
 </body>
 </html>
