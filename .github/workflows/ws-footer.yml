@@ -1,0 +1,47 @@
+name: Workshop footer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Edit
+        run: |
+          python3 - <<'PYEOF'
+          import re, pathlib
+          links = [('Blog','https://blog.veritythink.com/'),('Reading Room','https://veritythink.com/papers/'),('Workshop','https://workshop.veritythink.com/'),('About','https://veritythink.com/about/'),('Contact','https://veritythink.com/contact/'),('LinkedIn','https://www.linkedin.com/in/andrejverity/'),('Privacy','https://workshop.veritythink.com/privacy/')]
+          inner = ''.join('<a href="%s">%s</a>' % (u, l) for l, u in links)
+          foot = '<footer class="sans"><span>&copy; Andrej Verity &middot; verity&bull;think &middot; Humanitarian ideas. Technology. Possibility.</span><div class="footLinks">' + inner + '</div></footer>'
+          hov = 'footer a:hover{color:var(--red)}'
+          nav = re.compile(r'(<span class="sm">.*?</span>)', re.S)
+          contact = re.compile(r'<a href="[^"]*contact/?"[^>]*>Contact</a>')
+          n = 0
+          for f in pathlib.Path('.').rglob('*.html'):
+              if '.git' in f.parts:
+                  continue
+              s = f.read_text(encoding='utf-8')
+              t = nav.sub(lambda m: contact.sub('', m.group(1)), s)
+              if '<footer' in t:
+                  t = re.sub(r'<footer.*?</footer>', lambda m: foot, t, count=1, flags=re.S)
+                  if '.footLinks' not in t:
+                      if hov in t:
+                          t = t.replace(hov, hov + '.footLinks{display:flex;gap:24px;flex-wrap:wrap}', 1)
+                      else:
+                          print('no footer css in', f)
+              if t != s:
+                  f.write_text(t, encoding='utf-8'); n += 1
+          print('files changed:', n)
+          PYEOF
+      - name: Commit and push
+        run: |
+          if git diff --quiet; then echo 'No change.'; else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Menu and footer consistency"
+            git push
+          fi
