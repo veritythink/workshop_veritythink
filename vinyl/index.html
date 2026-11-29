@@ -65,7 +65,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 <div class="stats" id="stats"></div>
 <div class="panel"><h2>Albums by five-year period (original release year)</h2><svg id="chart" viewBox="0 0 900 260" role="img" aria-label="Albums per five years"></svg></div>
 <div id="out" class="panel sans" style="text-align:center;color:var(--gray)"><p><b style="color:var(--ink)">Sign in with Google to see the full list</b><br>The list, search and genre filter are for signed-in visitors. The Want list is private.</p></div>
-<div id="signin-area" class="panel hidden" style="display:flex;justify-content:center"><div id="gbtn"></div></div>
+<div id="signin-area" class="panel" style="display:flex;justify-content:center"><div id="gbtn"></div></div>
 <div id="app" class="hidden">
   <div class="top sans"><span id="who"></span><button class="ghost" id="signout" type="button">Sign out</button></div>
   <div class="panel">
@@ -168,6 +168,7 @@ function onCred(resp){token=resp.credential;
   }).catch(function(){out('Could not reach the data service.')})}
 $('loginlink').onclick=function(e){e.preventDefault();$('signin-area').classList.remove('hidden');init();$('signin-area').scrollIntoView({behavior:'smooth'})};
 var inited=false;function init(){if(inited)return;if(window.google&&google.accounts&&google.accounts.id){inited=true;google.accounts.id.initialize({client_id:CLIENT_ID,callback:onCred,use_fedcm_for_prompt:true});google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',text:'signin_with'})}else setTimeout(init,300)}
+if(API.indexOf('http')===0)init();
 window.__vinylCred=onCred;
 })();
 </script>
