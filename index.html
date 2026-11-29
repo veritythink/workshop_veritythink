@@ -126,7 +126,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 </section>
 <footer class="sans"><span>&copy; Andrej Verity &middot; verity&bull;think &middot; Humanitarian ideas. Technology. Possibility.</span><div class="footLinks"><a href="https://blog.veritythink.com/">Blog</a><a href="https://veritythink.com/papers/">Reading Room</a><a href="https://workshop.veritythink.com/">Workshop</a><a href="https://veritythink.com/about/">About</a><a href="https://veritythink.com/contact/">Contact</a><a href="https://www.linkedin.com/in/andrejverity/">LinkedIn</a><a href="https://workshop.veritythink.com/privacy/">Privacy</a></div></footer>
 <script>
-var FEED="https://docs.google.com/spreadsheets/d/e/2PACX-1vQVtdbSc09089D-KjpwY4M0SNSwhtGzjnvCcByS4VaCC5CJKxGB4KyRVuFSfiu09iwZjoN4zrYFEauj/pub?gid=990643714&single=true&output=csv";
+var FEED="https://veritythink.com/content/workshop-cards.json";
 var ITEMS=[],sel=[];
 function parseCSV(t){var rows=[],r=[],f="",q=false;for(var i=0;i<t.length;i++){var c=t[i];
   if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
@@ -135,9 +135,8 @@ function parseCSV(t){var rows=[],r=[],f="",q=false;for(var i=0;i<t.length;i++){v
   if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
 function load(){
   document.getElementById('count').textContent='Loading projects\u2026';
-  fetch(FEED).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
-    var rows=parseCSV(t).slice(1).filter(function(r){return r[0]&&r[3]});
-    ITEMS=rows.map(function(r){return{title:r[0],blurb:r[1],go:r[2],href:r[3],ext:/^https?:\/\/([^\/]*\.)?digitalhumanitarians\.com(\/|$)/i.test(r[3]),tags:r[4].split(',').map(function(s){return s.trim()}).filter(Boolean)}});
+  fetch(FEED).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(list){
+    ITEMS=list.filter(function(i){return i.title&&i.href}).map(function(i){return{title:i.title,blurb:i.blurb||'',go:i.go||'',href:i.href,ext:/^https?:\/\/([^\/]*\.)?digitalhumanitarians\.com(\/|$)/i.test(i.href),tags:(i.tags||[])}});
     render()}).catch(function(){document.getElementById('count').textContent='Could not load the project list. Please refresh.'})}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function render(){
