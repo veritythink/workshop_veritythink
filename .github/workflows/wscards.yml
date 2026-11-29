@@ -1,0 +1,34 @@
+name: Workshop cards source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Edit
+        run: |
+          python3 - <<'PYEOF'
+          import re, pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          a = s.count('var FEED="https://docs.google.com/spreadsheets/')
+          s = re.sub(r'var FEED="https://docs\.google\.com/spreadsheets/[^"]*";', lambda m: 'var FEED="https://veritythink.com/content/workshop-cards.json";', s, count=1)
+          old = s[s.index("fetch(FEED)"):s.index(".catch(function(){document.getElementById('count')")]
+          new = "fetch(FEED).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(list){\n    ITEMS=list.filter(function(i){return i.title&&i.href}).map(function(i){return{title:i.title,blurb:i.blurb||'',go:i.go||'',href:i.href,ext:/^https?:\\/\\/([^\\/]*\\.)?digitalhumanitarians\\.com(\\/|$)/i.test(i.href),tags:(i.tags||[])}});\n    render()})"
+          s = s.replace(old, new, 1)
+          p.write_text(s, encoding='utf-8')
+          print('feed lines replaced:', a, 'docs refs left:', s.count('docs.google.com'))
+          PYEOF
+      - name: Commit and push
+        run: |
+          if git diff --quiet; then echo 'No change.'; else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Workshop cards read from the content Sheet copy"
+            git push
+          fi
