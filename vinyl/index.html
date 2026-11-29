@@ -13,8 +13,8 @@ body{background:var(--mist);color:var(--ink);font-family:'PT Serif',Georgia,seri
 a{color:var(--red);text-decoration:none}a:hover{color:var(--ink)}
 header{background:var(--ink);color:#fff;padding:22px 6vw 40px;position:relative;overflow:hidden}
 header::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:48px 48px}
-nav{position:relative;display:flex;justify-content:space-between;font-size:.9rem}nav a{color:#fff}
-.brand{font-weight:700;font-size:1.4rem}.brand span{color:var(--red)}
+nav{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:.9rem;letter-spacing:.04em}
+nav a{color:#fff}nav a:hover{color:var(--red)}.brand{font-weight:700;font-size:1.45rem;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,Cantarell,"Helvetica Neue",Arial,sans-serif}.brand span{color:var(--red)}@media(max-width:800px){.brand{font-size:1.35rem}}
 .hd{position:relative;margin:30px auto 0;max-width:1000px}
 .eyebrow{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red);font-weight:700}
 h1{font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.05;letter-spacing:-.02em;margin:8px 0 10px}h1 em{color:var(--red)}
@@ -48,8 +48,16 @@ dialog label{display:block;font-size:.78rem;color:var(--gray);margin-top:10px}di
 .footer{max-width:1000px;margin:0 auto;padding:10px 6vw 40px;font-size:.78rem;color:var(--gray)}
 .footer a{color:var(--gray)}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:.9rem}
+footer{background:var(--ink);color:#d1d1d2;padding:34px 6vw;font-size:.88rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(--red)}.footLinks{display:flex;gap:24px;flex-wrap:wrap}
+
+/* shared menu */
+.mt{display:none}.mb{display:none;cursor:pointer;color:#fff;font:.8rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.sm{display:flex;gap:26px;margin:0 auto 0 auto;font:.78rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.sm a{color:#fff;text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}.sm a:hover{color:#d73a42}.sm a.cur{border-bottom-color:#d73a42}
+@media(max-width:700px){nav.sans,.topnav{flex-wrap:wrap}.mb{display:block;margin-left:auto}.sm{display:none;width:100%;flex-direction:column;gap:0;padding:10px 0 0;margin:0}.mt:checked~.sm{display:flex}.sm a{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.15)}.sm a.cur{border-bottom-color:#d73a42}}
 </style></head><body>
-<header><nav><a class="brand" href="../">verity<span>•</span>think <span style="color:#fff;font-weight:400">workshop</span></a><a href="../">All projects</a></nav>
+<header><nav class="sans"><a class="brand" href="https://veritythink.com/">verity<span>&bull;</span>think</a><input type="checkbox" id="mt" class="mt"><label for="mt" class="mb" aria-label="Menu">Menu &#9776;</label><span class="sm"><a href="https://veritythink.com/">Home</a><a href="https://blog.veritythink.com/">Blog</a><a href="https://veritythink.com/papers/">Reading Room</a><a href="https://workshop.veritythink.com/" class="cur" aria-current="page">Workshop</a><a href="https://veritythink.com/about/">About</a></span></nav>
 <div class="hd"><div class="eyebrow sans">Project</div><h1>The <em>vinyl</em> shelf</h1>
 <p class="lede">A record collection in numbers: how many, how old, and which eras and genres dominate the shelf. The full list opens with a Google sign-in.</p></div></header>
 <main>
@@ -70,7 +78,8 @@ dialog label{display:block;font-size:.78rem;color:var(--gray);margin-top:10px}di
   </div>
 </div>
 </main>
-<div class="footer sans"><a href="#" id="loginlink">Sign in</a> &middot; <a href="../privacy/">Privacy</a></div>
+<p class="backws"><a href="https://workshop.veritythink.com/">&larr; Back to the Workshop</a></p><style>.backws{font:13px system-ui,sans-serif;margin:0;padding:28px 6vw 34px;max-width:1100px}.backws a{color:#17181e;text-decoration:none}.backws a:hover{color:#d73a42}</style>
+<footer class="sans"><span>&copy; Andrej Verity &middot; verity&bull;think &middot; Humanitarian ideas. Technology. Possibility.</span><div class="footLinks"><a href="https://blog.veritythink.com/">Blog</a><a href="https://veritythink.com/papers/">Reading Room</a><a href="https://workshop.veritythink.com/">Workshop</a><a href="https://veritythink.com/about/">About</a><a href="https://veritythink.com/contact/">Contact</a><a href="https://www.linkedin.com/in/andrejverity/">LinkedIn</a><a href="https://workshop.veritythink.com/privacy/">Privacy</a><a href="#" id="loginlink">Sign in</a></div></footer>
 <dialog id="dlg"><form id="form" method="dialog"><h2 id="dtitle"></h2><div id="fields"></div>
 <div style="margin-top:16px;display:flex;gap:8px;justify-content:space-between"><span><button type="button" class="ghost" id="del">Delete</button></span><span><button type="button" class="ghost" id="cancel">Cancel</button> <button type="submit">Save</button></span></div></form></dialog>
 <script>
