@@ -56,6 +56,7 @@ h2{font-size:1.45rem;margin-bottom:10px;letter-spacing:-.01em}
 .srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .src{font:.75rem system-ui,sans-serif;color:var(--red);border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;text-decoration:none}
 .src:hover{border-color:var(--red)}
+.basis{font:.78rem system-ui,sans-serif;color:var(--gray);margin-top:10px}
 .status{align-self:flex-start;color:var(--gray);font:.8rem system-ui,sans-serif;letter-spacing:.05em;padding:0 6px}
 .status .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--red);margin-right:4px;animation:blink 1.2s infinite}
 .status .dot:nth-child(2){animation-delay:.2s}.status .dot:nth-child(3){animation-delay:.4s}
@@ -83,6 +84,9 @@ h2{font-size:1.45rem;margin-bottom:10px;letter-spacing:-.01em}
 .nosupport{display:none;padding:16px;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;background:var(--mist);font-size:.95rem}
 .alphatag{display:inline-block;margin-left:10px;vertical-align:middle;background:var(--red);color:#fff;font:700 .62rem system-ui,sans-serif;letter-spacing:.14em;text-transform:lowercase;padding:3px 10px;border-radius:999px}
 
+.thinktoggle{display:block;margin:6px 0 2px;font:.72rem system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gray);background:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;cursor:pointer}
+.thinktoggle:hover{color:var(--red);border-color:var(--red)}
+.thinkbox{font:.82rem system-ui,sans-serif;color:var(--gray);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:2px 0 8px;white-space:pre-wrap;max-height:180px;overflow:auto}
 /* back link */
 .backws{font:13px system-ui,sans-serif;margin:0;padding:28px 6vw 34px;max-width:1100px}
 .backws a{color:#17181e;text-decoration:none}.backws a:hover{color:#d73a42}
@@ -112,6 +116,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     <div class="stat"><small>Model</small><b>In your browser</b></div>
     <div class="stat"><small>Source</small><b>ReliefWeb API</b></div>
     <div class="stat"><small>Cost</small><b>$0</b></div>
+    <div class="stat"><small>Reports read</small><b>5 per question</b></div>
     <div class="stat"><small>One-time download</small><b>~1 GB</b></div>
   </div>
 
@@ -142,6 +147,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
       <input type="text" id="q" placeholder="Ask about a crisis, country or disaster&hellip;" disabled>
       <button id="sendBtn" disabled>Ask</button>
     </div>
+    <p class="note" style="margin-top:12px">Each answer is based on the 5 most recent ReliefWeb reports that match your search. It does not read all reports.</p>
   </section>
 
   <section class="panel">
@@ -206,8 +212,41 @@ function addMsg(who, text) {
   d.scrollIntoView({behavior:"smooth", block:"nearest"});
   return d;
 }
+function splitThink(raw) {
+  const t = raw.replace(/^\s+/, "");
+  if (!t.startsWith("<think>")) return { think: "", answer: raw };
+  const end = t.indexOf("</think>");
+  if (end === -1) return { think: t.slice(7), answer: "" };
+  return { think: t.slice(7, end), answer: t.slice(end + 8).replace(/^\s+/, "") };
+}
+function makeStreamMsg() {
+  const d = document.createElement("div");
+  d.className = "msg bot";
+  const w = document.createElement("span");
+  w.className = "who"; w.textContent = "ReliefWeb Chatbot";
+  d.appendChild(w);
+  const tg = document.createElement("button");
+  tg.type = "button"; tg.className = "thinktoggle"; tg.textContent = "Show thinking";
+  tg.style.display = "none";
+  const tb = document.createElement("div");
+  tb.className = "thinkbox"; tb.style.display = "none";
+  tg.addEventListener("click", () => {
+    const open = tb.style.display !== "none";
+    tb.style.display = open ? "none" : "block";
+    tg.textContent = open ? "Show thinking" : "Hide thinking";
+  });
+  d.appendChild(tg); d.appendChild(tb);
+  const ans = document.createTextNode("");
+  d.appendChild(ans);
+  chatEl.appendChild(d);
+  d.scrollIntoView({behavior:"smooth", block:"nearest"});
+  return { msgEl: d, ansNode: ans, thinkToggle: tg, thinkBox: tb };
+}
 function addSources(msgEl, items) {
   if (!items.length) return;
+  const b = document.createElement("div"); b.className = "basis";
+  b.textContent = "Based on the " + items.length + " most recent ReliefWeb report" + (items.length === 1 ? "" : "s") + " matching your search, not all reports.";
+  msgEl.appendChild(b);
   const s = document.createElement("div"); s.className = "srcs";
   for (const it of items) {
     const a = document.createElement("a");
@@ -238,12 +277,20 @@ function keywords(text) {
   return text.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/)
     .filter(w => w.length > 2 && !STOP.has(w)).slice(0, 6);
 }
+// Multi-word capitalized names (e.g. "South Sudan") are quoted so the search
+// treats them as one phrase instead of loose words.
+function phrases(text) {
+  return (text.match(/[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)+/g) || [])
+    .filter(p => p.toLowerCase().split(/\s+/).some(w => w.length > 2 && !STOP.has(w)));
+}
 
 async function searchReliefWeb(question) {
-  let kw = keywords(question);
-  if (kw.length < 2 && lastKeywords.length) kw = [...new Set([...lastKeywords, ...kw])];
-  if (kw.length) lastKeywords = kw;
-  const q = kw.join(" ") || question.slice(0, 60);
+  const ph = phrases(question);
+  const phWords = new Set(ph.join(" ").toLowerCase().split(/\s+/));
+  let kw = keywords(question).filter(w => !phWords.has(w));
+  if (kw.length + ph.length < 2 && lastKeywords.length) kw = [...new Set([...lastKeywords, ...kw])];
+  if (kw.length || ph.length) lastKeywords = [...ph, ...kw];
+  const q = [...ph.map(p => '"' + p + '"'), ...kw].join(" ") || question.slice(0, 60);
   const u = new URL(params.get("rwbase") || "https://reliefweb-proxy.veritythink.workers.dev/");
   u.searchParams.set("query[value]", q);
   u.searchParams.set("limit", "5");
@@ -336,26 +383,33 @@ async function ask(question) {
     { role: "user", content: "Question: " + question + "\n\nReliefWeb reports:\n" + ctx }
   ];
   let out = "";
-  const msgEl = addMsg("bot", "");
+  const sm = makeStreamMsg();
+  const msgEl = sm.msgEl;
   try {
-    const stream = await engine.chat.completions.create({ messages, temperature: 0.2, max_tokens: 250, stream: true });
+    const stream = await engine.chat.completions.create({ messages, temperature: 0.2, max_tokens: 1024, stream: true, extra_body: { enable_thinking: false } });
     let nchunk = 0;
     for await (const chunk of stream) {
       const delta = chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content;
       if (delta) {
         out += delta;
         clearStatus();
-        msgEl.childNodes[1].textContent = out;
+        const parts = splitThink(out);
+        if (parts.think) {
+          sm.thinkToggle.style.display = "";
+          sm.thinkBox.textContent = parts.think.trim();
+        }
+        sm.ansNode.textContent = parts.answer || (parts.think ? "(thinking\u2026)" : "");
         msgEl.scrollIntoView({behavior:"smooth", block:"nearest"});
       }
     }
   } catch (e) {
     clearStatus();
-    msgEl.childNodes[1].textContent = "Something went wrong while writing the answer. The reports I found are linked below, so you can read them directly.";
+    sm.ansNode.textContent = "Something went wrong while writing the answer. The reports I found are linked below, so you can read them directly.";
   }
   clearStatus();
+  if (!splitThink(out).answer && !sm.ansNode.textContent.startsWith("Something")) sm.ansNode.textContent = "I ran out of room before I could write an answer. Please ask again, or read the linked reports below.";
   addSources(msgEl, reports.map(r => ({ url: r.url, label: r.src + " \u00b7 " + r.date })));
-  history.push({ who: "bot", text: out });
+  history.push({ who: "bot", text: splitThink(out).answer || out });
   sendBtn.disabled = false; qEl.disabled = false; qEl.focus();
 }
 
