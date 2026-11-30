@@ -56,6 +56,8 @@ h2{font-size:1.45rem;margin-bottom:10px;letter-spacing:-.01em}
 .srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .src{font:.75rem system-ui,sans-serif;color:var(--red);border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;text-decoration:none}
 .src:hover{border-color:var(--red)}
+.nrow{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:.85rem system-ui,sans-serif;color:var(--gray)}
+.nrow select{font:.9rem system-ui,sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--mist);color:var(--ink)}
 .basis{font:.78rem system-ui,sans-serif;color:var(--gray);margin-top:10px}
 .status{align-self:flex-start;color:var(--gray);font:.8rem system-ui,sans-serif;letter-spacing:.05em;padding:0 6px}
 .status .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--red);margin-right:4px;animation:blink 1.2s infinite}
@@ -116,7 +118,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     <div class="stat"><small>Model</small><b>In your browser</b></div>
     <div class="stat"><small>Source</small><b>ReliefWeb API</b></div>
     <div class="stat"><small>Cost</small><b>$0</b></div>
-    <div class="stat"><small>Reports read</small><b>5 per question</b></div>
+    <div class="stat"><small>Reports read</small><b id="kpiN">5 per question</b></div>
     <div class="stat"><small>One-time download</small><b>~1 GB</b></div>
   </div>
 
@@ -143,11 +145,14 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 
     <div class="chat" id="chat"></div>
 
+    <div class="nrow"><label for="nrep">Reports to read</label>
+      <select id="nrep"><option value="5" selected>5 newest (default)</option><option value="10">10 newest</option><option value="15">15 newest</option></select></div>
     <div class="ask">
       <input type="text" id="q" placeholder="Ask about a crisis, country or disaster&hellip;" disabled>
       <button id="sendBtn" disabled>Ask</button>
     </div>
-    <p class="note" style="margin-top:12px">Each answer is based on the 5 most recent ReliefWeb reports that match your search. It does not read all reports.</p>
+    <p class="note" style="margin-top:12px" id="basisNote">Each answer is based on the 5 most recent ReliefWeb reports that match your search. It does not read all reports.</p>
+    <p class="note"><b>About the model&rsquo;s memory.</b> The model can hold about 4,000 tokens at once, which is roughly 3,000 words. That has to fit your question, the reports and the answer. Five reports use about a third of it. If you pick 10 or 15 reports, the page trims each report to a shorter opening (500 or 300 characters instead of 800) so everything still fits. More reports means a slower first reply, and the small model may miss details.</p>
   </section>
 
   <section class="panel">
@@ -193,7 +198,14 @@ import * as webllm from "https://esm.run/@mlc-ai/web-llm@0.2.86";
 const params = new URLSearchParams(location.search);
 const MODEL = params.get("model") || "Qwen3-1.7B-q4f16_1-MLC";
 const MODEL_FALLBACK = params.get("model") ? null : "Qwen3-1.7B-q4f32_1-MLC";
-const BODY_CHARS = parseInt(params.get("body") || "800", 10);
+const nrepEl = document.getElementById("nrep");
+const nReports = () => parseInt(nrepEl.value, 10) || 5;
+const bodyChars = () => params.get("body") ? parseInt(params.get("body"), 10) : ({ 5: 800, 10: 500, 15: 300 }[nReports()] || 800);
+nrepEl.addEventListener("change", () => {
+  const n = nReports();
+  document.getElementById("kpiN").textContent = n + " per question";
+  document.getElementById("basisNote").textContent = "Each answer is based on the " + n + " most recent ReliefWeb reports that match your search. It does not read all reports.";
+});
 
 const $ = id => document.getElementById(id);
 const chatEl = $("chat"), qEl = $("q"), sendBtn = $("sendBtn");
@@ -291,19 +303,28 @@ async function searchReliefWeb(question) {
   if (kw.length + ph.length < 2 && lastKeywords.length) kw = [...new Set([...lastKeywords, ...kw])];
   if (kw.length || ph.length) lastKeywords = [...ph, ...kw];
   const q = [...ph.map(p => '"' + p + '"'), ...kw].join(" ") || question.slice(0, 60);
-  const u = new URL(params.get("rwbase") || "https://reliefweb-proxy.veritythink.workers.dev/");
-  u.searchParams.set("query[value]", q);
-  u.searchParams.set("limit", "5");
-  u.searchParams.set("sort[]", "date:desc");
-  ["title", "date.created", "source.name", "source.shortname", "url", "body"].forEach(f => u.searchParams.append("fields[include][]", f));
-  const r = await fetch(u.href);
-  if (!r.ok) throw new Error("ReliefWeb search failed (HTTP " + r.status + ")");
-  const j = await r.json();
+  // The relay returns at most 10 reports per call, so ask in pages of 10.
+  const want = nReports();
+  let data = [];
+  for (let off = 0; off < want; off += 10) {
+    const u = new URL(params.get("rwbase") || "https://reliefweb-proxy.veritythink.workers.dev/");
+    u.searchParams.set("query[value]", q);
+    u.searchParams.set("limit", String(Math.min(10, want - off)));
+    if (off) u.searchParams.set("offset", String(off));
+    u.searchParams.set("sort[]", "date:desc");
+    ["title", "date.created", "source.name", "source.shortname", "url", "body"].forEach(f => u.searchParams.append("fields[include][]", f));
+    const r = await fetch(u.href);
+    if (!r.ok) throw new Error("ReliefWeb search failed (HTTP " + r.status + ")");
+    const j = await r.json();
+    data = data.concat(j.data || []);
+    if (!j.data || j.data.length < Math.min(10, want - off)) break;
+  }
+  const j = { data };
   return (j.data || []).map(d => {
     const f = d.fields || {};
     const src = (f.source && f.source[0]) ? (f.source[0].shortname || f.source[0].name) : "ReliefWeb";
     const date = f.date && f.date.created ? f.date.created.slice(0, 10) : "";
-    const body = (f.body || "").replace(/\s+/g, " ").trim().slice(0, BODY_CHARS);
+    const body = (f.body || "").replace(/\s+/g, " ").trim().slice(0, bodyChars());
     return { title: f.title || "Untitled", src, date, url: f.url || "https://reliefweb.int/", body };
   });
 }
