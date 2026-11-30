@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<title>ReliefWeb Chatbot | The Workshop</title>
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17181e;--red:#d73a42;--paper:#fff;--mist:#f7f8fb;--line:#e6e7eb;--gray:#747577}
+*{box-sizing:border-box;margin:0}
+body{background:var(--mist);color:var(--ink);font-family:'PT Serif',Georgia,serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--red);text-decoration:none;transition:color .2s}a:hover{color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:22px 6vw 44px;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(circle at 80% 30%,#000,transparent 70%);mask-image:radial-gradient(circle at 80% 30%,#000,transparent 70%)}
+nav{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:.9rem;letter-spacing:.04em}
+nav a{color:#fff}nav a:hover{color:var(--red)}
+.brand{font-weight:700;font-size:1.45rem;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,Cantarell,"Helvetica Neue",Arial,sans-serif}.brand span{color:var(--red)}@media(max-width:800px){.brand{font-size:1.35rem}}
+.hd{position:relative;margin:34px auto 0;max-width:860px}
+.eyebrow{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red);font-weight:700}
+h1{font-size:clamp(2.2rem,5.5vw,3.6rem);line-height:1.05;letter-spacing:-.02em;margin:10px 0 12px}
+h1 em{color:var(--red)}
+.lede{color:#d1d1d2;max-width:660px;font-size:1.1rem}
+main{max-width:860px;margin:auto;padding:44px 6vw 70px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:34px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.stat b{display:block;font-size:1.5rem;line-height:1.2}
+.stat small{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);font-weight:700}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px;margin-bottom:22px}
+h2{font-size:1.45rem;margin-bottom:10px;letter-spacing:-.01em}
+.note{color:var(--gray);font-size:.9rem;margin-bottom:14px}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{position:relative;padding:0 0 18px 58px;counter-increment:s}
+.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:2px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:700;color:var(--red);font-size:1.3rem}
+.steps b{display:block;font-size:1.08rem}
+.rules{list-style:none;padding:0}
+.rules li{padding:10px 0 10px 30px;position:relative;border-bottom:1px solid var(--line)}
+.rules li:last-child{border-bottom:0}
+.rules li::before{content:"\00D7";position:absolute;left:4px;color:var(--red);font-weight:700}
+.rules li.yes::before{content:"\2713"}
+
+/* shared menu */
+.sm{display:flex;gap:26px;margin:0 auto 0 auto;font:.78rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.sm a{color:#fff;text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}.sm a:hover{color:#d73a42}.sm a.cur{border-bottom-color:#d73a42}
+@media(max-width:700px){.sm{gap:16px;flex-wrap:wrap}}
+
+/* chat */
+.chat{display:flex;flex-direction:column;gap:14px;margin:8px 0 18px}
+.msg{max-width:85%;padding:12px 16px;border-radius:14px;font-size:.98rem;line-height:1.55;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--mist);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg .who{display:block;font:.68rem system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:4px}
+.msg.user .who{color:rgba(255,255,255,.75)}
+.msg.bot .who{color:var(--gray)}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.src{font:.75rem system-ui,sans-serif;color:var(--red);border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;text-decoration:none}
+.src:hover{border-color:var(--red)}
+.nrow{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:.85rem system-ui,sans-serif;color:var(--gray)}
+.nrow select{font:.9rem system-ui,sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--mist);color:var(--ink)}
+.basis{font:.78rem system-ui,sans-serif;color:var(--gray);margin-top:10px}
+.status{align-self:flex-start;color:var(--gray);font:.8rem system-ui,sans-serif;letter-spacing:.05em;padding:0 6px}
+.status .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--red);margin-right:4px;animation:blink 1.2s infinite}
+.status .dot:nth-child(2){animation-delay:.2s}.status .dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.ask{display:flex;gap:10px;border-top:1px solid var(--line);padding-top:18px}
+.ask input{flex:1;font:1rem 'PT Serif',Georgia,serif;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--mist);color:var(--ink)}
+.ask input:focus{outline:2px solid var(--red);outline-offset:1px}
+.ask button{font:.8rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;font-weight:700;background:var(--ink);color:#fff;border:0;border-radius:12px;padding:0 22px;cursor:pointer}
+.ask button:hover:not(:disabled){background:var(--red)}
+.ask button:disabled{opacity:.45;cursor:default}
+.ask input:disabled{opacity:.6}
+@media(max-width:600px){.msg{max-width:100%}}
+
+/* start / download state */
+.startbox{text-align:center;padding:26px 10px 10px}
+.startbox p{color:var(--gray);font-size:.95rem;max-width:480px;margin:0 auto 18px}
+#startBtn{font:.85rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;font-weight:700;background:var(--red);color:#fff;border:0;border-radius:999px;padding:14px 34px;cursor:pointer}
+#startBtn:hover{background:var(--ink)}
+.dlbox{display:none;padding:10px 4px}
+.dlbox .bar{height:8px;background:var(--mist);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:14px 0 8px}
+.dlbox .bar i{display:block;height:100%;width:0%;background:var(--red);border-radius:999px;transition:width .3s}
+.dlbox .pct{font:700 .8rem system-ui,sans-serif;letter-spacing:.06em;color:var(--ink)}
+.dlbox .stage{font:.78rem system-ui,sans-serif;color:var(--gray);margin-top:2px;word-break:break-word}
+.dlbox .why{color:var(--gray);font-size:.9rem;margin-top:14px}
+.nosupport{display:none;padding:16px;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;background:var(--mist);font-size:.95rem}
+.alphatag{display:inline-block;margin-left:10px;vertical-align:middle;background:var(--red);color:#fff;font:700 .62rem system-ui,sans-serif;letter-spacing:.14em;text-transform:lowercase;padding:3px 10px;border-radius:999px}
+
+.thinktoggle{display:block;margin:6px 0 2px;font:.72rem system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gray);background:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;cursor:pointer}
+.thinktoggle:hover{color:var(--red);border-color:var(--red)}
+.thinkbox{font:.82rem system-ui,sans-serif;color:var(--gray);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:2px 0 8px;white-space:pre-wrap;max-height:180px;overflow:auto}
+/* back link */
+.backws{font:13px system-ui,sans-serif;margin:0;padding:28px 6vw 34px;max-width:1100px}
+.backws a{color:#17181e;text-decoration:none}.backws a:hover{color:#d73a42}
+footer{background:var(--ink);color:#d1d1d2;padding:34px 6vw;font-size:.88rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(--red)}.footLinks{display:flex;gap:24px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="sans">
+    <div class="brand">verity <span>&bull;</span> think</div>
+    <div class="sm">
+      <a href="/">Home</a><a href="https://veritythink.com/blog/">Blog</a><a href="/papers/">Reading Room</a><a href="/" class="cur">Workshop</a><a href="https://veritythink.com/about/">About</a>
+    </div>
+  </nav>
+  <div class="hd">
+    <div class="eyebrow">Project &middot; alpha</div>
+    <h1>Ask ReliefWeb. <em>In your own browser.</em></h1>
+    <p class="lede">A small language model downloads once and runs on your device. It turns your question into a ReliefWeb search, then summarizes only the real reports that come back, with links. No account needed. Your question is handled in your browser; only the search words the model writes go to ReliefWeb.</p>
+  </div>
+</header>
+
+<main>
+
+  <div class="row">
+    <div class="stat"><small>Model</small><b>In your browser</b></div>
+    <div class="stat"><small>Source</small><b>ReliefWeb API</b></div>
+    <div class="stat"><small>Cost</small><b>$0</b></div>
+    <div class="stat"><small>Reports read</small><b id="kpiN">5 per question</b></div>
+    <div class="stat"><small>One-time download</small><b>~1 GB</b></div>
+  </div>
+
+  <section class="panel">
+    <h2>Chat <span class="alphatag">alpha</span></h2>
+
+    <div class="startbox" id="startbox">
+      <p>The first start downloads a small language model (about 1&nbsp;GB) into your browser. This happens once; on later visits it loads in seconds. After that, the model runs on your device.</p>
+      <button id="startBtn">Start chat</button>
+    </div>
+
+    <div class="dlbox" id="dlbox">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <span class="pct" id="dlPct">0%</span>
+        <span class="stage" id="dlStage">Preparing&hellip;</span>
+      </div>
+      <div class="bar"><i id="dlBar"></i></div>
+      <p class="why">One-time download of the language model that will run on your device. It is stored in your browser&rsquo;s cache, so your next visit starts in seconds. What you type stays in your browser; the only outside call is a public ReliefWeb search using search words the model writes.</p>
+    </div>
+
+    <div class="nosupport" id="nosupport">
+      This chat needs a browser with WebGPU. It works in current Chrome, Edge and Safari, and in Firefox on Windows and recent Macs. Please try again in one of those, preferably on a laptop or desktop.
+    </div>
+
+    <div class="chat" id="chat"></div>
+
+    <div class="nrow"><label for="nrep">Reports to read</label>
+      <select id="nrep"><option value="5" selected>5 newest (default)</option><option value="10">10 newest</option><option value="15">15 newest</option></select></div>
+    <div class="ask">
+      <input type="text" id="q" placeholder="Ask about a crisis, country or disaster&hellip;" disabled>
+      <button id="sendBtn" disabled>Ask</button>
+    </div>
+    <p class="note" style="margin-top:12px" id="basisNote">Each answer is based on the 5 most recent ReliefWeb reports that match your search. It does not read all reports.</p>
+    <p class="note"><b>About the model&rsquo;s memory.</b> The model can hold about 4,000 tokens at once, which is roughly 3,000 words. That has to fit your question, the reports and the answer. Five reports use about a third of it. If you pick 10 or 15 reports, the page trims each report to a shorter opening (500 or 300 characters instead of 800) so everything still fits. More reports means a slower first reply, and the small model may miss details.</p>
+  </section>
+
+  <section class="panel">
+    <h2>How it works</h2>
+    <p class="note">The model runs on this page. The only outside calls are the one-time model download and the public ReliefWeb search.</p>
+    <ol class="steps">
+      <li><b>You ask in plain words.</b> The small model in your browser reads your question.</li>
+      <li><b>The page searches ReliefWeb.</b> Keywords from your question go to the public ReliefWeb API, newest reports first.</li>
+      <li><b>Real reports come back.</b> Titles, dates, sources and the opening of each report.</li>
+      <li><b>The model summarizes only those.</b> A short answer in plain language, with a link for every report used. If nothing matches, it says so.</li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h2>House rules</h2>
+    <ul class="rules">
+      <li class="yes">Every answer links to the real ReliefWeb reports it used.</li>
+      <li class="yes">No account, no tracking: what you type stays in your browser.</li>
+      <li class="yes">The model downloads once and is cached for later visits.</li>
+      <li>No made-up facts: if the search finds nothing, the answer says nothing was found.</li>
+      <li>No database: your question is not saved anywhere. Searches go through a small relay that only adds our ReliefWeb app name.</li>
+    </ul>
+  </section>
+
+</main>
+
+<div class="backws"><a href="/">&larr; Back to the Workshop</a></div>
+
+<footer>
+  <div>&copy; Andrej Verity &middot; verity&bull;think &middot; Humanitarian ideas. Technology. Possibility.</div>
+  <div class="footLinks">
+    <a href="https://veritythink.com/blog/">Blog</a><a href="/papers/">Reading Room</a><a href="/">Workshop</a><a href="https://veritythink.com/about/">About</a><a href="https://veritythink.com/contact/">Contact</a><a href="https://www.linkedin.com/in/andrejverity/">LinkedIn</a><a href="/privacy/">Privacy</a>
+  </div>
+</footer>
+
+<script type="module">
+import * as webllm from "https://esm.run/@mlc-ai/web-llm@0.2.86";
+
+// ReliefWeb requests go through the Cloudflare Worker proxy (origin-locked to this
+// site); the approved appname is stored as a Worker secret, not in this page.
+
+// Default model; override for testing with ?model=<webllm-id>
+const params = new URLSearchParams(location.search);
+const MODEL = params.get("model") || "Qwen3-1.7B-q4f16_1-MLC";
+const MODEL_FALLBACK = params.get("model") ? null : "Qwen3-1.7B-q4f32_1-MLC";
+const nrepEl = document.getElementById("nrep");
+const nReports = () => parseInt(nrepEl.value, 10) || 5;
+const bodyChars = () => params.get("body") ? parseInt(params.get("body"), 10) : ({ 5: 800, 10: 500, 15: 300 }[nReports()] || 800);
+nrepEl.addEventListener("change", () => {
+  const n = nReports();
+  document.getElementById("kpiN").textContent = n + " per question";
+  document.getElementById("basisNote").textContent = "Each answer is based on the " + n + " most recent ReliefWeb reports that match your search. It does not read all reports.";
+});
+
+const $ = id => document.getElementById(id);
+const chatEl = $("chat"), qEl = $("q"), sendBtn = $("sendBtn");
+let engine = null;
+let history = []; // {who:'you'|'bot', text}
+let lastKeywords = [];
+
+function addMsg(who, text) {
+  const d = document.createElement("div");
+  d.className = "msg " + (who === "you" ? "user" : "bot");
+  const w = document.createElement("span");
+  w.className = "who"; w.textContent = who === "you" ? "You" : "ReliefWeb Chatbot";
+  d.appendChild(w);
+  d.appendChild(document.createTextNode(text));
+  chatEl.appendChild(d);
+  d.scrollIntoView({behavior:"smooth", block:"nearest"});
+  return d;
+}
+function splitThink(raw) {
+  const t = raw.replace(/^\s+/, "");
+  if (!t.startsWith("<think>")) return { think: "", answer: raw };
+  const end = t.indexOf("</think>");
+  if (end === -1) return { think: t.slice(7), answer: "" };
+  return { think: t.slice(7, end), answer: t.slice(end + 8).replace(/^\s+/, "") };
+}
+function makeStreamMsg() {
+  const d = document.createElement("div");
+  d.className = "msg bot";
+  const w = document.createElement("span");
+  w.className = "who"; w.textContent = "ReliefWeb Chatbot";
+  d.appendChild(w);
+  const tg = document.createElement("button");
+  tg.type = "button"; tg.className = "thinktoggle"; tg.textContent = "Show thinking";
+  tg.style.display = "none";
+  const tb = document.createElement("div");
+  tb.className = "thinkbox"; tb.style.display = "none";
+  tg.addEventListener("click", () => {
+    const open = tb.style.display !== "none";
+    tb.style.display = open ? "none" : "block";
+    tg.textContent = open ? "Show thinking" : "Hide thinking";
+  });
+  d.appendChild(tg); d.appendChild(tb);
+  const ans = document.createTextNode("");
+  d.appendChild(ans);
+  chatEl.appendChild(d);
+  d.scrollIntoView({behavior:"smooth", block:"nearest"});
+  return { msgEl: d, ansNode: ans, thinkToggle: tg, thinkBox: tb };
+}
+function addSources(msgEl, items) {
+  if (!items.length) return;
+  const b = document.createElement("div"); b.className = "basis";
+  b.textContent = "Based on the " + items.length + " most recent ReliefWeb report" + (items.length === 1 ? "" : "s") + " matching your search, not all reports.";
+  msgEl.appendChild(b);
+  const s = document.createElement("div"); s.className = "srcs";
+  for (const it of items) {
+    const a = document.createElement("a");
+    a.className = "src"; a.href = it.url; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = it.label;
+    s.appendChild(a);
+  }
+  msgEl.appendChild(s);
+}
+function setStatus(text) {
+  clearStatus();
+  if (!text) return;
+  const d = document.createElement("div");
+  d.className = "status"; d.id = "statusline";
+  d.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span> ';
+  d.appendChild(document.createTextNode(text));
+  chatEl.appendChild(d);
+  d.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function clearStatus() { const s = $("statusline"); if (s) s.remove(); }
+
+// ---------- ReliefWeb search ----------
+const STOP = new Set(("what whats the a an and or of in on for to from at by with about any this that these those week only " +
+ "show tell give me is are was were be been do does did can could you your i we they it its there their how many much latest new " +
+ "news recent currently now today yesterday have has had get got find which who whom when where why will would should").split(" "));
+
+function keywords(text) {
+  return text.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/)
+    .filter(w => w.length > 2 && !STOP.has(w)).slice(0, 6);
+}
+// Multi-word capitalized names (e.g. "South Sudan") are quoted so the search
+// treats them as one phrase instead of loose words.
+function phrases(text) {
+  return (text.match(/[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)+/g) || [])
+    .filter(p => p.toLowerCase().split(/\s+/).some(w => w.length > 2 && !STOP.has(w)));
+}
+
+async function searchReliefWeb(question) {
+  const ph = phrases(question);
+  const phWords = new Set(ph.join(" ").toLowerCase().split(/\s+/));
+  let kw = keywords(question).filter(w => !phWords.has(w));
+  if (kw.length + ph.length < 2 && lastKeywords.length) kw = [...new Set([...lastKeywords, ...kw])];
+  if (kw.length || ph.length) lastKeywords = [...ph, ...kw];
+  const q = [...ph.map(p => '"' + p + '"'), ...kw].join(" ") || question.slice(0, 60);
+  // The relay returns at most 10 reports per call, so ask in pages of 10.
+  const want = nReports();
+  let data = [];
+  for (let off = 0; off < want; off += 10) {
+    const u = new URL(params.get("rwbase") || "https://reliefweb-proxy.veritythink.workers.dev/");
+    u.searchParams.set("query[value]", q);
+    u.searchParams.set("limit", String(Math.min(10, want - off)));
+    if (off) u.searchParams.set("offset", String(off));
+    u.searchParams.set("sort[]", "date:desc");
+    ["title", "date.created", "source.name", "source.shortname", "url", "body"].forEach(f => u.searchParams.append("fields[include][]", f));
+    const r = await fetch(u.href);
+    if (!r.ok) throw new Error("ReliefWeb search failed (HTTP " + r.status + ")");
+    const j = await r.json();
+    data = data.concat(j.data || []);
+    if (!j.data || j.data.length < Math.min(10, want - off)) break;
+  }
+  const j = { data };
+  return (j.data || []).map(d => {
+    const f = d.fields || {};
+    const src = (f.source && f.source[0]) ? (f.source[0].shortname || f.source[0].name) : "ReliefWeb";
+    const date = f.date && f.date.created ? f.date.created.slice(0, 10) : "";
+    const body = (f.body || "").replace(/\s+/g, " ").trim().slice(0, bodyChars());
+    return { title: f.title || "Untitled", src, date, url: f.url || "https://reliefweb.int/", body };
+  });
+}
+
+// ---------- model ----------
+function dlProgress(p) {
+  const pct = Math.round((p.progress || 0) * 100);
+  $("dlPct").textContent = pct + "%";
+  $("dlBar").style.width = pct + "%";
+  $("dlStage").textContent = (p.text || "").slice(0, 140);
+}
+
+async function startChat() {
+  $("startbox").style.display = "none";
+  if (!("gpu" in navigator)) { $("nosupport").style.display = "block"; return; }
+  const adapter = await navigator.gpu.requestAdapter().catch(() => null);
+  if (!adapter) { $("nosupport").style.display = "block"; return; }
+  $("dlbox").style.display = "block";
+  const CTX = parseInt(params.get("ctx") || "0", 10);
+  const engineConfig = { initProgressCallback: dlProgress };
+  if (CTX > 0) {
+    const ml = webllm.prebuiltAppConfig.model_list.map(m => ({ ...m }));
+    const entry = ml.find(m => m.model_id === MODEL || (MODEL_FALLBACK && m.model_id === MODEL_FALLBACK));
+    if (entry) entry.context_window_size = CTX;
+    engineConfig.appConfig = { model_list: ml };
+  }
+  try {
+    try {
+      engine = await webllm.CreateMLCEngine(MODEL, engineConfig);
+    } catch (e) {
+      if (!MODEL_FALLBACK) throw e;
+      engine = await webllm.CreateMLCEngine(MODEL_FALLBACK, engineConfig);
+    }
+  } catch (e) {
+    $("dlbox").style.display = "none";
+    $("nosupport").style.display = "block";
+    $("nosupport").textContent = "The model could not start in this browser (" + (e && e.message ? e.message.slice(0, 140) : "unknown error") + "). A current Chrome, Edge or Safari on a laptop usually works.";
+    return;
+  }
+  $("dlbox").style.display = "none";
+  qEl.disabled = false; sendBtn.disabled = false; qEl.focus();
+  addMsg("bot", "Ready. Ask me about a crisis, country or disaster, and I will search ReliefWeb and summarize what the latest reports say.");
+}
+
+const SYS = "You are the ReliefWeb chatbot on a humanitarian website. Answer the user's question ONLY from the ReliefWeb reports given below. " +
+  "Use 2 to 4 short sentences in plain language. Mention organizations and report dates when relevant. " +
+  "If the reports do not answer the question, say that nothing in the latest reports matches. Never invent numbers or events.";
+
+async function ask(question) {
+  addMsg("you", question);
+  history.push({ who: "you", text: question });
+  qEl.value = ""; sendBtn.disabled = true; qEl.disabled = true;
+
+  let reports = [];
+  setStatus("searching ReliefWeb\u2026");
+  try {
+    reports = await searchReliefWeb(question);
+  } catch (e) {
+    clearStatus();
+    addMsg("bot", "The ReliefWeb search did not respond just now. Please try again in a moment.");
+    sendBtn.disabled = false; qEl.disabled = false; qEl.focus();
+    return;
+  }
+  if (!reports.length) {
+    clearStatus();
+    const m = addMsg("bot", "I could not find any ReliefWeb reports matching that. Try naming a country, disaster or crisis differently.");
+    sendBtn.disabled = false; qEl.disabled = false; qEl.focus();
+    return;
+  }
+
+  const ctx = reports.map((r, i) =>
+    "Report " + (i + 1) + ": " + r.title + " (" + r.src + ", " + r.date + ")\n" + r.body
+  ).join("\n\n");
+  setStatus("summarizing " + reports.length + " reports\u2026");
+  const messages = [
+    { role: "system", content: SYS },
+    { role: "user", content: "Question: " + question + "\n\nReliefWeb reports:\n" + ctx }
+  ];
+  let out = "";
+  const sm = makeStreamMsg();
+  const msgEl = sm.msgEl;
+  try {
+    const stream = await engine.chat.completions.create({ messages, temperature: 0.2, max_tokens: 1024, stream: true, extra_body: { enable_thinking: false } });
+    let nchunk = 0;
+    for await (const chunk of stream) {
+      const delta = chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content;
+      if (delta) {
+        out += delta;
+        clearStatus();
+        const parts = splitThink(out);
+        if (parts.think) {
+          sm.thinkToggle.style.display = "";
+          sm.thinkBox.textContent = parts.think.trim();
+        }
+        sm.ansNode.textContent = parts.answer || (parts.think ? "(thinking\u2026)" : "");
+        msgEl.scrollIntoView({behavior:"smooth", block:"nearest"});
+      }
+    }
+  } catch (e) {
+    clearStatus();
+    sm.ansNode.textContent = "Something went wrong while writing the answer. The reports I found are linked below, so you can read them directly.";
+  }
+  clearStatus();
+  if (!splitThink(out).answer && !sm.ansNode.textContent.startsWith("Something")) sm.ansNode.textContent = "I ran out of room before I could write an answer. Please ask again, or read the linked reports below.";
+  addSources(msgEl, reports.map(r => ({ url: r.url, label: r.src + " \u00b7 " + r.date })));
+  history.push({ who: "bot", text: splitThink(out).answer || out });
+  sendBtn.disabled = false; qEl.disabled = false; qEl.focus();
+}
+
+$("startBtn").addEventListener("click", startChat);
+sendBtn.addEventListener("click", () => { const v = qEl.value.trim(); if (v) ask(v); });
+qEl.addEventListener("keydown", e => { if (e.key === "Enter") { const v = qEl.value.trim(); if (v) ask(v); } });
+</script>
+
+</body>
+</html>
