@@ -102,7 +102,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
   <div class="hd">
     <div class="eyebrow">Project &middot; alpha</div>
     <h1>Ask ReliefWeb. <em>In your own browser.</em></h1>
-    <p class="lede">A small language model downloads once and runs on your device. It turns your question into a ReliefWeb search, then summarizes only the real reports that come back, with links. No server, no account, nothing you type leaves your machine.</p>
+    <p class="lede">A small language model downloads once and runs on your device. It turns your question into a ReliefWeb search, then summarizes only the real reports that come back, with links. No account needed. Your question is handled in your browser; only the search words the model writes go to ReliefWeb.</p>
   </div>
 </header>
 
@@ -119,7 +119,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     <h2>Chat <span class="alphatag">alpha</span></h2>
 
     <div class="startbox" id="startbox">
-      <p>The first start downloads a small language model (about 1&nbsp;GB) into your browser. This happens once; on later visits it loads in seconds. After that, everything runs on your device.</p>
+      <p>The first start downloads a small language model (about 1&nbsp;GB) into your browser. This happens once; on later visits it loads in seconds. After that, the model runs on your device.</p>
       <button id="startBtn">Start chat</button>
     </div>
 
@@ -129,7 +129,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
         <span class="stage" id="dlStage">Preparing&hellip;</span>
       </div>
       <div class="bar"><i id="dlBar"></i></div>
-      <p class="why">One-time download of the language model that will run on your device. It is stored in your browser&rsquo;s cache, so your next visit starts in seconds. Your questions never leave your machine; the only outside call is a public search on ReliefWeb.</p>
+      <p class="why">One-time download of the language model that will run on your device. It is stored in your browser&rsquo;s cache, so your next visit starts in seconds. What you type stays in your browser; the only outside call is a public ReliefWeb search using search words the model writes.</p>
     </div>
 
     <div class="nosupport" id="nosupport">
@@ -146,7 +146,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 
   <section class="panel">
     <h2>How it works</h2>
-    <p class="note">Everything happens on this page. The only outside calls are the one-time model download and the public ReliefWeb API.</p>
+    <p class="note">The model runs on this page. The only outside calls are the one-time model download and the public ReliefWeb search.</p>
     <ol class="steps">
       <li><b>You ask in plain words.</b> The small model in your browser reads your question.</li>
       <li><b>The page searches ReliefWeb.</b> Keywords from your question go to the public ReliefWeb API, newest reports first.</li>
@@ -159,10 +159,10 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     <h2>House rules</h2>
     <ul class="rules">
       <li class="yes">Every answer links to the real ReliefWeb reports it used.</li>
-      <li class="yes">No account, no tracking: prompts never leave your device.</li>
+      <li class="yes">No account, no tracking: what you type stays in your browser.</li>
       <li class="yes">The model downloads once and is cached for later visits.</li>
       <li>No made-up facts: if the search finds nothing, the answer says nothing was found.</li>
-      <li>No server anywhere in the loop; the page is a static site plus one public API.</li>
+      <li>No database: your question is not saved anywhere. Searches go through a small relay that only adds our ReliefWeb app name.</li>
     </ul>
   </section>
 
