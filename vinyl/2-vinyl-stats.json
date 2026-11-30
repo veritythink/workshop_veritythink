@@ -1,0 +1,148 @@
+{
+ "records": 183,
+ "updated": "2026-11-29",
+ "oldest": {
+  "year": 1958,
+  "label": "Johnny Matthis - Merry Christmas"
+ },
+ "newest": {
+  "year": 2024,
+  "label": "Pearl Jam - Dark Matter; Within Temptation - Acoustic - The Artone Sessions"
+ },
+ "topGenre": {
+  "name": "Rock",
+  "count": 115
+ },
+ "bins": [
+  {
+   "y": 1955,
+   "n": 1
+  },
+  {
+   "y": 1960,
+   "n": 5
+  },
+  {
+   "y": 1965,
+   "n": 16
+  },
+  {
+   "y": 1970,
+   "n": 31
+  },
+  {
+   "y": 1975,
+   "n": 28
+  },
+  {
+   "y": 1980,
+   "n": 34
+  },
+  {
+   "y": 1985,
+   "n": 24
+  },
+  {
+   "y": 1990,
+   "n": 12
+  },
+  {
+   "y": 1995,
+   "n": 10
+  },
+  {
+   "y": 2000,
+   "n": 7
+  },
+  {
+   "y": 2005,
+   "n": 2
+  },
+  {
+   "y": 2010,
+   "n": 2
+  },
+  {
+   "y": 2015,
+   "n": 6
+  },
+  {
+   "y": 2020,
+   "n": 5
+  }
+ ],
+ "genres": [
+  {
+   "name": "Rock",
+   "n": 116
+  },
+  {
+   "name": "Pop",
+   "n": 53
+  },
+  {
+   "name": "Alternative",
+   "n": 24
+  },
+  {
+   "name": "Folk",
+   "n": 13
+  },
+  {
+   "name": "Hip-Hop",
+   "n": 11
+  },
+  {
+   "name": "New Wave",
+   "n": 11
+  },
+  {
+   "name": "Country",
+   "n": 10
+  },
+  {
+   "name": "Soft Rock",
+   "n": 9
+  },
+  {
+   "name": "Vocal",
+   "n": 7
+  },
+  {
+   "name": "Hard Rock",
+   "n": 6
+  },
+  {
+   "name": "Soul/R&B",
+   "n": 6
+  },
+  {
+   "name": "Soundtrack",
+   "n": 6
+  },
+  {
+   "name": "Rock & Roll",
+   "n": 5
+  },
+  {
+   "name": "Christmas",
+   "n": 2
+  },
+  {
+   "name": "Disco",
+   "n": 2
+  },
+  {
+   "name": "Blues",
+   "n": 1
+  },
+  {
+   "name": "Classical",
+   "n": 1
+  },
+  {
+   "name": "Metal",
+   "n": 1
+  }
+ ]
+}

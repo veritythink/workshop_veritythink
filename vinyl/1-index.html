@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<title>Vinyl | Verity Think Workshop</title>
+<link href="https://fonts.googleapis.com/css?family=PT+Serif:400,400i,700&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--ink:#17181e;--red:#d73a42;--paper:#fff;--mist:#f7f8fb;--line:#e6e7eb;--gray:#747577}
+*{box-sizing:border-box;margin:0}
+body{background:var(--mist);color:var(--ink);font-family:'PT Serif',Georgia,serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.sans,button,input,select,textarea,table{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--red);text-decoration:none}a:hover{color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:22px 6vw 40px;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:48px 48px}
+nav{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:.9rem;letter-spacing:.04em}
+nav a{color:#fff}nav a:hover{color:var(--red)}.brand{font-weight:700;font-size:1.45rem;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,Cantarell,"Helvetica Neue",Arial,sans-serif}.brand span{color:var(--red)}@media(max-width:800px){.brand{font-size:1.35rem}}
+.hd{position:relative;margin:30px auto 0;max-width:1000px}
+.eyebrow{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red);font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.05;letter-spacing:-.02em;margin:8px 0 10px}h1 em{color:var(--red)}
+.lede{color:#d1d1d2;max-width:640px}
+main{max-width:1000px;margin:auto;padding:30px 6vw 50px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:20px}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+.stat span{font-size:1.5rem;font-weight:700}.stat small{display:block;color:var(--gray);font-size:.85rem;line-height:1.3}
+h2{font-size:1.1rem;margin-bottom:10px}
+#chart{width:100%;height:auto;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:3px 12px;font-size:.82rem;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,textarea{border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:.92rem;background:#fff;color:var(--ink)}
+button{border:0;border-radius:6px;padding:8px 14px;background:var(--red);color:#fff;font-size:.9rem;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);padding:4px 10px;font-size:.8rem}
+button.tab{background:#fff;color:var(--ink);border:1px solid var(--line)}button.tab.on{background:var(--ink);color:#fff}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gray);cursor:pointer;white-space:nowrap}
+td.g{color:var(--gray)}
+.status{padding:10px 14px;border-radius:8px;background:#eef;margin-bottom:14px;font-size:.9rem}.status.bad{background:#fde8e8}
+.pill{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:12px;font-size:.72rem;background:var(--ink);color:#fff}
+dialog{border:0;border-radius:10px;padding:20px;max-width:520px;width:92vw}dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog label{display:block;font-size:.78rem;color:var(--gray);margin-top:10px}dialog input,dialog select{width:100%}
+.grow{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:.85rem}.grow .gn{width:110px;text-align:right;flex:none}.grow .gb{height:16px;background:#d73a42;border-radius:3px;min-width:3px}.grow .gv{color:var(--gray)}@media(max-width:560px){.grow .gn{width:84px}}
+.footer{max-width:1000px;margin:0 auto;padding:10px 6vw 40px;font-size:.78rem;color:var(--gray)}
+.footer a{color:var(--gray)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:.9rem}
+footer{background:var(--ink);color:#d1d1d2;padding:34px 6vw;font-size:.88rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(--red)}.footLinks{display:flex;gap:24px;flex-wrap:wrap}
+
+/* shared menu */
+.mt{display:none}.mb{display:none;cursor:pointer;color:#fff;font:.8rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.sm{display:flex;gap:26px;margin:0 auto 0 auto;font:.78rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.sm a{color:#fff;text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}.sm a:hover{color:#d73a42}.sm a.cur{border-bottom-color:#d73a42}
+@media(max-width:700px){nav.sans,.topnav{flex-wrap:wrap}.mb{display:block;margin-left:auto}.sm{display:none;width:100%;flex-direction:column;gap:0;padding:10px 0 0;margin:0}.mt:checked~.sm{display:flex}.sm a{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.15)}.sm a.cur{border-bottom-color:#d73a42}}
+</style></head><body>
+<header><nav class="sans"><a class="brand" href="https://veritythink.com/">verity<span>&bull;</span>think</a><input type="checkbox" id="mt" class="mt"><label for="mt" class="mb" aria-label="Menu">Menu &#9776;</label><span class="sm"><a href="https://veritythink.com/">Home</a><a href="https://blog.veritythink.com/">Blog</a><a href="https://veritythink.com/papers/">Reading Room</a><a href="https://workshop.veritythink.com/" class="cur" aria-current="page">Workshop</a><a href="https://veritythink.com/about/">About</a></span></nav>
+<div class="hd"><div class="eyebrow sans">Project</div><h1>The <em>vinyl</em> shelf</h1>
+<p class="lede">A record collection in numbers: how many, how old, and which eras and genres dominate the shelf. The full list opens with a Google sign-in.</p></div></header>
+<main>
+<div id="status" class="status hidden"></div>
+<div class="stats" id="stats"></div>
+<div class="panel"><h2>Albums by five-year period (original release year)</h2><svg id="chart" viewBox="0 0 900 260" role="img" aria-label="Albums per five years"></svg></div>
+<div class="panel"><h2>Records by genre</h2><p class="sans" style="color:var(--gray);font-size:.85rem;margin-bottom:10px">A record can carry several genres, so the bars add up to more than the record count.</p><div id="gchart" role="img" aria-label="Records per genre"></div></div>
+<div id="out" class="panel sans" style="text-align:center;color:var(--gray)"><p><b style="color:var(--ink)">Sign in with Google to see the full list</b><br>The list, search and genre filter are for signed-in visitors. The Want list is private.</p></div>
+<div id="signin-area" class="panel" style="display:flex;justify-content:center"><div id="gbtn"></div></div>
+<div id="app" class="hidden">
+  <div class="top sans"><span id="who"></span><button class="ghost" id="signout" type="button">Sign out</button></div>
+  <div class="panel">
+    <div class="bar"><button class="tab on" id="tab-c" type="button">Collection</button><button class="tab hidden" id="tab-w" type="button">Want list</button>
+      <input id="q" type="search" placeholder="Search artist, title, comment" style="flex:1;min-width:180px">
+      <button id="addbtn" class="hidden" type="button">Add record</button></div>
+    <div class="chips" id="chips"></div>
+    <div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <p class="sans" id="count" style="color:var(--gray);font-size:.82rem;margin-top:8px"></p>
+  </div>
+</div>
+</main>
+<p class="backws"><a href="https://workshop.veritythink.com/">&larr; Back to the Workshop</a> &nbsp;&middot;&nbsp; <a href="#" id="loginlink">Sign in</a></p><style>.backws{font:13px system-ui,sans-serif;margin:0;padding:28px 6vw 34px;max-width:1100px}.backws a{color:#17181e;text-decoration:none}.backws a:hover{color:#d73a42}</style>
+<footer class="sans"><span>&copy; Andrej Verity &middot; verity&bull;think &middot; Humanitarian ideas. Technology. Possibility.</span><div class="footLinks"><a href="https://blog.veritythink.com/">Blog</a><a href="https://veritythink.com/papers/">Reading Room</a><a href="https://workshop.veritythink.com/">Workshop</a><a href="https://veritythink.com/about/">About</a><a href="https://veritythink.com/contact/">Contact</a><a href="https://www.linkedin.com/in/andrejverity/">LinkedIn</a><a href="https://workshop.veritythink.com/privacy/">Privacy</a></div></footer>
+<dialog id="dlg"><form id="form" method="dialog"><h2 id="dtitle"></h2><div id="fields"></div>
+<div style="margin-top:16px;display:flex;gap:8px;justify-content:space-between"><span><button type="button" class="ghost" id="del">Delete</button></span><span><button type="button" class="ghost" id="cancel">Cancel</button> <button type="submit">Save</button></span></div></form></dialog>
+<script>
+(function(){
+var CLIENT_ID='410104533080-hf6usfgcbdcjaho8f70sbokssjcp0k90.apps.googleusercontent.com';
+var API='https://script.google.com/macros/s/AKfycbzmwnQAXIPhhPu5Tsngw08iYy7MB6Mxn16tGFAfuBgv9uCImAgCVbsFjCqleyFQcqe9/exec';
+var token=null,role=null,data={collection:[],want:null},genres=[],kind='collection',activeG={},sortKey='artist',sortDir=1,editing=null;
+var $=function(i){return document.getElementById(i)};
+if(API.indexOf('__API_URL__')===0||API.indexOf('http')!==0)$('loginlink').style.display='none';
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function show(m,bad){var s=$('status');s.textContent=m;s.className='status sans'+(bad?' bad':'')}
+function hideS(){$('status').className='status hidden'}
+function call(b){if(token)b.token=token;return fetch(API,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.json()})}
+var COLS={collection:[['artist','Artist'],['title','Title'],['year','Year'],['releaseYear','Pressing'],['condition','Cond.'],['genre','Genre'],['discogs','Discogs']],
+ want:[['artist','Artist'],['title','Title'],['year','Year'],['genre','Genre'],['discogs','Discogs']]};
+var FIELDS={collection:[['artist','Artist'],['title','Title'],['year','Year (original release)'],['releaseYear','Release year (your copy)'],['condition','Condition'],['albumNumber','Album number'],['location','Location'],['comment','Comment'],['discogs','Discogs link (blank = auto search link)'],['genre','Genre (comma-separated)']],
+ want:[['artist','Artist'],['title','Title'],['year','Year (original release)'],['comment','Comment'],['discogs','Discogs link (blank = auto search link)'],['genre','Genre (comma-separated)']]};
+function tags(r){return String(r.genre||'').split(',').map(function(x){return x.trim()}).filter(Boolean)}
+function rows(){return (kind==='want'?data.want:data.collection)||[]}
+var ST=null;
+function stats(){
+  var s=$('stats');s.textContent='';if(!ST)return;
+  function card(h,v,sub){var d=el('div','stat sans');d.appendChild(el('b','',h));d.appendChild(el('span','',v));if(sub)d.appendChild(el('small','',sub));s.appendChild(d)}
+  card('Records',String(ST.records),'in the collection');
+  if(ST.oldest)card('Oldest album',String(ST.oldest.year),ST.oldest.label);
+  if(ST.newest)card('Newest album',String(ST.newest.year),ST.newest.label);
+  if(ST.topGenre)card('Top genre',ST.topGenre.name,ST.topGenre.count+' records');
+}
+function chart(){
+  var svg=$('chart');svg.textContent='';if(!ST||!ST.bins||!ST.bins.length)return;var bins=ST.bins;
+  var max=Math.max.apply(null,bins.map(function(b){return b.n})),W=900,H=260,pl=30,pb=34,bw=(W-pl)/bins.length,NS='http://www.w3.org/2000/svg';
+  function mk(t,a,x){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;svg.appendChild(e);return e}
+  mk('line',{x1:pl,x2:W,y1:H-pb,y2:H-pb,stroke:'#e6e7eb'});
+  bins.forEach(function(b,i){var h=(H-pb-24)*b.n/max,x=pl+i*bw+4;
+    mk('rect',{x:x,y:H-pb-h,width:bw-8,height:h,fill:'#d73a42',rx:3});
+    if(b.n)mk('text',{x:x+(bw-8)/2,y:H-pb-h-5,'text-anchor':'middle','font-size':12,fill:'#17181e'},b.n);
+    mk('text',{x:x+(bw-8)/2,y:H-12,'text-anchor':'middle','font-size':11,fill:'#747577'},String(b.y))});
+}
+function gchart(){
+  var c=$('gchart');c.textContent='';if(!ST||!ST.genres||!ST.genres.length)return;
+  var max=ST.genres[0].n;
+  ST.genres.forEach(function(g){var r=el('div','grow sans'),a=el('span','gn',g.name),b=el('span','gb'),v=el('span','gv',String(g.n));b.style.width=(g.n/max*62)+'%';r.appendChild(a);r.appendChild(b);r.appendChild(v);c.appendChild(r)});
+}
+function loadPublic(){fetch('vinyl-stats.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){ST=j;stats();chart();gchart()}).catch(function(){}).then(function(){if(API.indexOf('http')!==0)return;return fetch(API).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.stats&&j.stats.records){var gg=ST&&ST.genres;ST=j.stats;if(!ST.genres&&gg)ST.genres=gg;stats();chart();gchart()}}).catch(function(){})})}
+loadPublic();
+function chips(){
+  var c=$('chips');c.textContent='';var set={};rows().forEach(function(r){tags(r).forEach(function(t){set[t]=(set[t]||0)+1})});
+  Object.keys(set).sort().forEach(function(t){var b=el('button','chip sans'+(activeG[t]?' on':''),t+' '+set[t]);b.type='button';b.onclick=function(){activeG[t]=!activeG[t];render()};c.appendChild(b)});
+}
+function render(){
+  chips();var cols=COLS[kind],th=$('thead'),tb=$('tbody');th.textContent='';tb.textContent='';
+  var tr=el('tr');cols.forEach(function(c){var h=el('th','',c[1]+(sortKey===c[0]?(sortDir>0?' \u25b4':' \u25be'):''));h.onclick=function(){if(sortKey===c[0])sortDir=-sortDir;else{sortKey=c[0];sortDir=1}render()};tr.appendChild(h)});
+  if(canEdit())tr.appendChild(el('th'));th.appendChild(tr);
+  var q=$('q').value.trim().toLowerCase(),on=Object.keys(activeG).filter(function(k){return activeG[k]});
+  var L=rows().filter(function(r){
+    if(q&&[r.artist,r.title,r.comment,r.genre].join(' ').toLowerCase().indexOf(q)<0)return false;
+    if(on.length){var t=tags(r);if(!on.every(function(g){return t.indexOf(g)>=0}))return false}return true});
+  L.sort(function(a,b){var x=a[sortKey],y=b[sortKey];if(typeof x==='number'&&typeof y==='number')return (x-y)*sortDir;return String(x).toLowerCase().localeCompare(String(y).toLowerCase())*sortDir});
+  L.forEach(function(r){var row=el('tr');cols.forEach(function(c){var td=el('td',c[0]==='genre'?'g':'');
+    if(c[0]==='discogs'){if(r.discogs){var a=el('a','','Discogs');a.href=r.discogs;a.target='_blank';a.rel='noopener';td.appendChild(a)}}else td.textContent=r[c[0]]==null?'':r[c[0]];row.appendChild(td)});
+    if(canEdit()){var td=el('td'),b=el('button','ghost','Edit');b.type='button';b.onclick=function(){openDlg(r)};td.appendChild(b);row.appendChild(td)}
+    tb.appendChild(row)});
+  $('count').textContent=L.length+' of '+rows().length+' shown';
+}
+function openDlg(r){
+  editing=r||null;var f=$('fields');f.textContent='';$('dtitle').textContent=(r?'Edit':'Add')+(kind==='want'?' want-list record':' record');
+  FIELDS[kind].forEach(function(p){var l=el('label','',p[1]);var i=el('input');i.id='f_'+p[0];i.value=r&&r[p[0]]!=null?r[p[0]]:'';if(p[0]==='genre')i.setAttribute('list','gl');l.appendChild(i);f.appendChild(l)});
+  var dl=el('datalist');dl.id='gl';genres.forEach(function(g){var o=el('option');o.value=g;dl.appendChild(o)});f.appendChild(dl);
+  $('del').parentNode.classList.toggle('hidden',!r);$('dlg').showModal();
+}
+function rec(){var o={};FIELDS[kind].forEach(function(p){o[p[0]]=$('f_'+p[0]).value.trim()});return o}
+function after(r){if(r.ok){$('dlg').close();hideS();reload()}else show(r.error==='row_changed_reload'?'The sheet changed since this page loaded. Reloading.':'Could not save: '+r.error,true),r.error==='row_changed_reload'&&reload()}
+function reload(){call({action:'list'}).then(function(r){if(!r.ok){if(r.error==='invalid_token')out('Your sign-in expired. Please sign in again.');else show('Could not load the records ('+r.error+').',true);return}
+  data.collection=r.collection||[];data.want=r.want||null;genres=r.genres||[];if(r.stats){var gg=ST&&ST.genres;ST=r.stats;if(!ST.genres&&gg)ST.genres=gg;stats();chart();gchart()}render()}).catch(function(){show('Could not reach the data service.',true)})}
+function out(m){token=null;role=null;$('app').classList.add('hidden');$('out').classList.remove('hidden');$('signin-area').classList.remove('hidden');show(m,true)}
+function canEdit(){return role==='admin'||role==='editor'}
+$('form').onsubmit=function(e){e.preventDefault();var b={action:editing?'edit':'add',kind:kind,record:rec()};if(editing){b.row=editing.row;b.was={artist:editing.artist,title:editing.title}}call(b).then(after).catch(function(){show('Could not reach the data service.',true)})};
+$('cancel').onclick=function(){$('dlg').close()};
+$('del').onclick=function(){if(!editing||!confirm('Delete "'+editing.title+'" by '+editing.artist+' from the sheet?'))return;call({action:'delete',kind:kind,row:editing.row,was:{artist:editing.artist,title:editing.title}}).then(after)};
+$('addbtn').onclick=function(){openDlg(null)};
+$('q').oninput=render;
+function tab(k){kind=k;activeG={};$('tab-c').classList.toggle('on',k==='collection');$('tab-w').classList.toggle('on',k==='want');render()}
+$('tab-c').onclick=function(){tab('collection')};$('tab-w').onclick=function(){tab('want')};
+$('signout').onclick=function(){if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();token=null;role=null;data={collection:[],want:null};$('app').classList.add('hidden');$('out').classList.remove('hidden');$('signin-area').classList.add('hidden');hideS()};
+function onCred(resp){token=resp.credential;
+  call({action:'whoami'}).then(function(r){
+    if(!r.ok){out(r.error==='blocked'?'This Google account has been blocked from this page.':'Sign-in could not be verified.');return}
+    role=r.role;$('out').classList.add('hidden');$('signin-area').classList.add('hidden');$('app').classList.remove('hidden');hideS();
+    $('who').textContent='Signed in as '+r.email;var p=el('span','pill',r.role);$('who').appendChild(p);
+    $('tab-w').classList.toggle('hidden',!r.want);$('addbtn').classList.toggle('hidden',!canEdit());reload()
+  }).catch(function(){out('Could not reach the data service.')})}
+$('loginlink').onclick=function(e){e.preventDefault();$('signin-area').classList.remove('hidden');init();$('signin-area').scrollIntoView({behavior:'smooth'})};
+var inited=false;function init(){if(inited)return;if(window.google&&google.accounts&&google.accounts.id){inited=true;google.accounts.id.initialize({client_id:CLIENT_ID,callback:onCred,use_fedcm_for_prompt:true});google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',text:'signin_with'})}else setTimeout(init,300)}
+if(API.indexOf('http')===0)init();
+window.__vinylCred=onCred;
+})();
+</script>
+<script src="https://veritythink.com/nav.js" defer></script>
+</body></html>
