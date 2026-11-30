@@ -180,9 +180,8 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 <script type="module">
 import * as webllm from "https://esm.run/@mlc-ai/web-llm@0.2.86";
 
-// Approved ReliefWeb appname (non-secret, public read API). Stored in GitHub as
-// repo variable RELIEFWEB_APPNAME; embedded here because this page is fully client-side.
-const RW_APPNAME = "AndrejVerity-HumanitarianMonitor-Agent-7K42";
+// ReliefWeb requests go through the Cloudflare Worker proxy (origin-locked to this
+// site); the approved appname is stored as a Worker secret, not in this page.
 
 // Default model; override for testing with ?model=<webllm-id>
 const params = new URLSearchParams(location.search);
@@ -245,8 +244,7 @@ async function searchReliefWeb(question) {
   if (kw.length < 2 && lastKeywords.length) kw = [...new Set([...lastKeywords, ...kw])];
   if (kw.length) lastKeywords = kw;
   const q = kw.join(" ") || question.slice(0, 60);
-  const u = new URL(params.get("rwbase") || "https://api.reliefweb.int/v2/reports");
-  u.searchParams.set("appname", RW_APPNAME);
+  const u = new URL(params.get("rwbase") || "https://reliefweb-proxy.veritythink.workers.dev/");
   u.searchParams.set("query[value]", q);
   u.searchParams.set("limit", "5");
   u.searchParams.set("sort[]", "date:desc");
