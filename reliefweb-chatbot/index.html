@@ -152,7 +152,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
       <button id="sendBtn" disabled>Ask</button>
     </div>
     <p class="note" style="margin-top:12px" id="basisNote">Each answer is based on the 5 most recent ReliefWeb reports that match your search. It does not read all reports.</p>
-    <p class="note"><b>About the model&rsquo;s memory.</b> The model can hold about 4,000 tokens at once, which is roughly 3,000 words. That has to fit your question, the reports and the answer. Five reports use about a third of it. If you pick 10 or 15 reports, the page trims each report to a shorter opening (500 or 300 characters instead of 800) so everything still fits. More reports means a slower first reply, and the small model may miss details.</p>
+    <p class="note"><b>About the model&rsquo;s memory.</b> The model can hold about 8,000 tokens at once, which is roughly 6,000 words. That has to fit your question, the reports and the answer. Five reports use about a sixth of it. If you pick 10 or 15 reports, the page trims each report to a shorter opening (500 or 300 characters instead of 800) so everything still fits. More reports means a slower first reply, and the small model may miss details.</p>
   </section>
 
   <section class="panel">
@@ -394,12 +394,12 @@ async function startChat() {
   const adapter = await navigator.gpu.requestAdapter().catch(() => null);
   if (!adapter) { $("nosupport").style.display = "block"; return; }
   $("dlbox").style.display = "block";
-  const CTX = parseInt(params.get("ctx") || "0", 10);
+  const CTX = parseInt(params.get("ctx") || "8192", 10);
   const engineConfig = { initProgressCallback: dlProgress };
   if (CTX > 0) {
-    const ml = webllm.prebuiltAppConfig.model_list.map(m => ({ ...m }));
+    const ml = webllm.prebuiltAppConfig.model_list.map(m => ({ ...m, overrides: { ...(m.overrides || {}) } }));
     const entry = ml.find(m => m.model_id === MODEL || (MODEL_FALLBACK && m.model_id === MODEL_FALLBACK));
-    if (entry) entry.context_window_size = CTX;
+    if (entry) entry.overrides.context_window_size = CTX;
     engineConfig.appConfig = { model_list: ml };
   }
   try {
@@ -421,7 +421,7 @@ async function startChat() {
 }
 
 const SYS = "You are the ReliefWeb chatbot on a humanitarian website. Answer the user's question ONLY from the ReliefWeb reports given below. " +
-  "Use 2 to 4 short sentences in plain language. Mention organizations and report dates when relevant. " +
+  "Write one to three short paragraphs in plain language, about 100 to 200 words in total. Mention organizations and report dates when relevant. " +
   "If the reports do not answer the question, say that nothing in the latest reports matches. Never invent numbers or events.";
 
 async function ask(question) {
@@ -458,7 +458,7 @@ async function ask(question) {
   const sm = makeStreamMsg();
   const msgEl = sm.msgEl;
   try {
-    const stream = await engine.chat.completions.create({ messages, temperature: 0.2, max_tokens: 1024, stream: true, extra_body: { enable_thinking: false } });
+    const stream = await engine.chat.completions.create({ messages, temperature: 0.2, max_tokens: 2048, stream: true, extra_body: { enable_thinking: false } });
     let nchunk = 0;
     for await (const chunk of stream) {
       const delta = chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content;
@@ -466,11 +466,12 @@ async function ask(question) {
         out += delta;
         clearStatus();
         const parts = splitThink(out);
-        if (parts.think) {
+        const thinkText = parts.think.trim();
+        if (thinkText) {
           sm.thinkToggle.style.display = "";
-          sm.thinkBox.textContent = parts.think.trim();
+          sm.thinkBox.textContent = thinkText;
         }
-        sm.ansNode.textContent = parts.answer || (parts.think ? "(thinking\u2026)" : "");
+        sm.ansNode.textContent = parts.answer || (thinkText ? "(thinking\u2026)" : "");
         msgEl.scrollIntoView({behavior:"smooth", block:"nearest"});
       }
     }
