@@ -257,7 +257,7 @@ function makeStreamMsg() {
 function addSources(msgEl, items) {
   if (!items.length) return;
   const b = document.createElement("div"); b.className = "basis";
-  b.textContent = "Based on the " + items.length + " most recent ReliefWeb report" + (items.length === 1 ? "" : "s") + " matching your search, not all reports.";
+  b.textContent = "Based on the " + items.length + " most recent ReliefWeb report" + (items.length === 1 ? "" : "s") + " matching your search, not all reports. Search area: " + lastScope + ".";
   msgEl.appendChild(b);
   const s = document.createElement("div"); s.className = "srcs";
   for (const it of items) {
@@ -283,7 +283,8 @@ function clearStatus() { const s = $("statusline"); if (s) s.remove(); }
 // ---------- ReliefWeb search ----------
 const STOP = new Set(("what whats the a an and or of in on for to from at by with about any this that these those week only " +
  "show tell give me is are was were be been do does did can could you your i we they it its there their how many much latest new " +
- "news recent currently now today yesterday have has had get got find which who whom when where why will would should").split(" "));
+ "news recent currently now today yesterday have has had get got find which who whom when where why will would should " +
+ "last then try again focus definitely please more also just really actually situation happening going region regions").split(" "));
 
 function keywords(text) {
   return text.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/)
@@ -296,29 +297,79 @@ function phrases(text) {
     .filter(p => p.toLowerCase().split(/\s+/).some(w => w.length > 2 && !STOP.has(w)));
 }
 
-async function searchReliefWeb(question) {
-  const ph = phrases(question);
-  const phWords = new Set(ph.join(" ").toLowerCase().split(/\s+/));
-  let kw = keywords(question).filter(w => !phWords.has(w));
-  if (kw.length + ph.length < 2 && lastKeywords.length) kw = [...new Set([...lastKeywords, ...kw])];
-  if (kw.length || ph.length) lastKeywords = [...ph, ...kw];
-  const q = [...ph.map(p => '"' + p + '"'), ...kw].join(" ") || question.slice(0, 60);
-  // The relay returns at most 10 reports per call, so ask in pages of 10.
-  const want = nReports();
-  let data = [];
-  for (let off = 0; off < want; off += 10) {
-    const u = new URL(params.get("rwbase") || "https://reliefweb-proxy.veritythink.workers.dev/");
-    u.searchParams.set("query[value]", q);
-    u.searchParams.set("limit", String(Math.min(10, want - off)));
-    if (off) u.searchParams.set("offset", String(off));
-    u.searchParams.set("sort[]", "date:desc");
-    ["title", "date.created", "source.name", "source.shortname", "url", "body"].forEach(f => u.searchParams.append("fields[include][]", f));
-    const r = await fetch(u.href);
-    if (!r.ok) throw new Error("ReliefWeb search failed (HTTP " + r.status + ")");
-    const j = await r.json();
-    data = data.concat(j.data || []);
-    if (!j.data || j.data.length < Math.min(10, want - off)) break;
+// Country names -> ReliefWeb country codes (ISO3). Used to filter the search by country.
+const COUNTRIES = [["united kingdom of great britain and northern ireland","GBR"],["hong kong special administrative region of china","HKG"],["commonwealth of the northern mariana islands","MNP"],["democratic republic of sao tome and principe","STP"],["macao special administrative region of china","MAC"],["south georgia and the south sandwich islands","SGS"],["democratic socialist republic of sri lanka","LKA"],["federal democratic republic of ethiopia","ETH"],["people's democratic republic of algeria","DZA"],["democratic people's republic of korea","PRK"],["independent state of papua new guinea","PNG"],["federal democratic republic of nepal","NPL"],["united states minor outlying islands","UMI"],["virgin islands of the united states","VIR"],["democratic republic of timor-leste","TLS"],["republic of bosnia and herzegovina","BIH"],["heard island and mcdonald islands","HMD"],["bolivarian republic of venezuela","VEN"],["democratic republic of the congo","COD"],["lao people's democratic republic","LAO"],["republic of the marshall islands","MHL"],["saint vincent and the grenadines","VCT"],["islamic republic of afghanistan","AFG"],["people's republic of bangladesh","BGD"],["republic of trinidad and tobago","TTO"],["british indian ocean territory","IOT"],["federated states of micronesia","FSM"],["islamic republic of mauritania","MRT"],["occupied palestinian territory","PSE"],["plurinational state of bolivia","BOL"],["socialist republic of viet nam","VNM"],["federative republic of brazil","BRA"],["holy see (vatican city state)","VAT"],["principality of liechtenstein","LIE"],["republic of equatorial guinea","GNQ"],["democratic republic of congo","COD"],["islamic republic of pakistan","PAK"],["commonwealth of the bahamas","BHS"],["eastern republic of uruguay","URY"],["falkland islands (malvinas)","FLK"],["federal republic of germany","DEU"],["federal republic of nigeria","NGA"],["federal republic of somalia","SOM"],["french southern territories","ATF"],["hashemite kingdom of jordan","JOR"],["republic of north macedonia","MKD"],["republic of the philippines","PHL"],["united republic of tanzania","TZA"],["independent state of samoa","WSM"],["kingdom of the netherlands","NLD"],["people's republic of china","CHN"],["saint martin (french part)","MAF"],["grand duchy of luxembourg","LUX"],["republic of c\u00f4te d'ivoire","CIV"],["republic of guinea-bissau","GNB"],["saint pierre and miquelon","SPM"],["sint maarten (dutch part)","SXM"],["central african republic","CAF"],["commonwealth of dominica","DMA"],["islamic republic of iran","IRN"],["northern mariana islands","MNP"],["republic of sierra leone","SLE"],["republic of south africa","ZAF"],["turks and caicos islands","TCA"],["united states of america","USA"],["cocos (keeling) islands","CCK"],["kingdom of saudi arabia","SAU"],["principality of andorra","AND"],["republic of el salvador","SLV"],["republic of south sudan","SSD"],["arab republic of egypt","EGY"],["bosnia and herzegovina","BIH"],["british virgin islands","VGB"],["principality of monaco","MCO"],["republic of azerbaijan","AZE"],["republic of cabo verde","CPV"],["republic of costa rica","CRI"],["republic of kazakhstan","KAZ"],["republic of madagascar","MDG"],["republic of mozambique","MOZ"],["republic of san marino","SMR"],["republic of seychelles","SYC"],["republic of tajikistan","TJK"],["republic of the gambia","GMB"],["republic of uzbekistan","UZB"],["svalbard and jan mayen","SJM"],["the state of palestine","PSE"],["republic of guatemala","GTM"],["republic of indonesia","IDN"],["republic of lithuania","LTU"],["republic of mauritius","MUS"],["republic of nicaragua","NIC"],["republic of singapore","SGP"],["republic of the congo","COG"],["republic of the niger","NER"],["republic of the sudan","SDN"],["saint kitts and nevis","KNA"],["sao tome and principe","STP"],["united mexican states","MEX"],["republic of botswana","BWA"],["republic of bulgaria","BGR"],["republic of cameroon","CMR"],["republic of colombia","COL"],["republic of djibouti","DJI"],["republic of honduras","HND"],["republic of kiribati","KIR"],["republic of maldives","MDV"],["republic of paraguay","PRY"],["republic of slovenia","SVN"],["republic of suriname","SUR"],["republic of zimbabwe","ZWE"],["syrian arab republic","SYR"],["the state of eritrea","ERI"],["union of the comoros","COM"],["united arab emirates","ARE"],["antigua and barbuda","ATG"],["kingdom of cambodia","KHM"],["kingdom of eswatini","SWZ"],["kingdom of thailand","THA"],["portuguese republic","PRT"],["republic of albania","ALB"],["republic of armenia","ARM"],["republic of austria","AUT"],["republic of belarus","BLR"],["republic of burundi","BDI"],["republic of croatia","HRV"],["republic of ecuador","ECU"],["republic of estonia","EST"],["republic of finland","FIN"],["republic of iceland","ISL"],["republic of liberia","LBR"],["republic of moldova","MDA"],["republic of myanmar","MMR"],["republic of namibia","NAM"],["republic of senegal","SEN"],["republic of tunisia","TUN"],["republic of t\u00fcrkiye","TUR"],["republic of vanuatu","VUT"],["swiss confederation","CHE"],["trinidad and tobago","TTO"],["argentine republic","ARG"],["dominican republic","DOM"],["kingdom of bahrain","BHR"],["kingdom of belgium","BEL"],["kingdom of denmark","DNK"],["kingdom of lesotho","LSO"],["kingdom of morocco","MAR"],["republic of angola","AGO"],["republic of cyprus","CYP"],["republic of guinea","GIN"],["republic of guyana","GUY"],["republic of latvia","LVA"],["republic of malawi","MWI"],["republic of panama","PAN"],["republic of poland","POL"],["republic of serbia","SRB"],["republic of uganda","UGA"],["republic of zambia","ZMB"],["russian federation","RUS"],["brunei darussalam","BRN"],["congo-brazzaville","COG"],["equatorial guinea","GNQ"],["gabonese republic","GAB"],["hellenic republic","GRC"],["kingdom of bhutan","BTN"],["kingdom of norway","NOR"],["kingdom of sweden","SWE"],["lebanese republic","LBN"],["republic of benin","BEN"],["republic of chile","CHL"],["republic of congo","COG"],["republic of ghana","GHA"],["republic of haiti","HTI"],["republic of india","IND"],["republic of kenya","KEN"],["republic of malta","MLT"],["republic of nauru","NRU"],["republic of palau","PLW"],["republic of yemen","YEM"],["rwandese republic","RWA"],["sultanate of oman","OMN"],["togolese republic","TGO"],["wallis and futuna","WLF"],["christmas island","CXR"],["french polynesia","PYF"],["italian republic","ITA"],["kingdom of spain","ESP"],["kingdom of tonga","TON"],["marshall islands","MHL"],["papua new guinea","PNG"],["republic of chad","TCD"],["republic of cuba","CUB"],["republic of fiji","FJI"],["republic of iraq","IRQ"],["republic of mali","MLI"],["republic of peru","PER"],["saint barth\u00e9lemy","BLM"],["french republic","FRA"],["kyrgyz republic","KGZ"],["north macedonia","MKD"],["slovak republic","SVK"],["solomon islands","SLB"],["state of israel","ISR"],["state of kuwait","KWT"],["american samoa","ASM"],["cayman islands","CYM"],["czech republic","CZE"],["norfolk island","NFK"],["state of qatar","QAT"],["united kingdom","GBR"],["western sahara","ESH"],["bouvet island","BVT"],["cote d'ivoire","CIV"],["c\u00f4te d'ivoire","CIV"],["faroe islands","FRO"],["french guiana","GUF"],["guinea-bissau","GNB"],["liechtenstein","LIE"],["new caledonia","NCL"],["united states","USA"],["\u00e5land islands","ALA"],["burkina faso","BFA"],["cook islands","COK"],["saudi arabia","SAU"],["sierra leone","SLE"],["south africa","ZAF"],["turkmenistan","TKM"],["afghanistan","AFG"],["el salvador","SLV"],["isle of man","IMN"],["ivory coast","CIV"],["netherlands","NLD"],["new zealand","NZL"],["north korea","PRK"],["philippines","PHL"],["puerto rico","PRI"],["saint lucia","LCA"],["south korea","KOR"],["south sudan","SSD"],["switzerland","CHE"],["timor-leste","TLS"],["antarctica","ATA"],["azerbaijan","AZE"],["bangladesh","BGD"],["cabo verde","CPV"],["cape verde","CPV"],["costa rica","CRI"],["east timor","TLS"],["guadeloupe","GLP"],["kazakhstan","KAZ"],["kyrgyzstan","KGZ"],["luxembourg","LUX"],["madagascar","MDG"],["mauritania","MRT"],["micronesia","FSM"],["montenegro","MNE"],["montserrat","MSR"],["mozambique","MOZ"],["san marino","SMR"],["seychelles","SYC"],["tajikistan","TJK"],["the gambia","GMB"],["uzbekistan","UZB"],["argentina","ARG"],["australia","AUS"],["gibraltar","GIB"],["greenland","GRL"],["guatemala","GTM"],["hong kong","HKG"],["indonesia","IDN"],["lithuania","LTU"],["macedonia","MKD"],["mauritius","MUS"],["nicaragua","NIC"],["palestine","PSE"],["singapore","SGP"],["sri lanka","LKA"],["swaziland","SWZ"],["venezuela","VEN"],["west bank","PSE"],["anguilla","AIA"],["barbados","BRB"],["botswana","BWA"],["bulgaria","BGR"],["cambodia","KHM"],["cameroon","CMR"],["colombia","COL"],["djibouti","DJI"],["dominica","DMA"],["dr congo","COD"],["eswatini","SWZ"],["ethiopia","ETH"],["guernsey","GGY"],["honduras","HND"],["kiribati","KIR"],["malaysia","MYS"],["maldives","MDV"],["mongolia","MNG"],["pakistan","PAK"],["paraguay","PRY"],["pitcairn","PCN"],["portugal","PRT"],["slovakia","SVK"],["slovenia","SVN"],["suriname","SUR"],["tanzania","TZA"],["thailand","THA"],["viet nam","VNM"],["zimbabwe","ZWE"],["albania","ALB"],["algeria","DZA"],["andorra","AND"],["armenia","ARM"],["austria","AUT"],["bahamas","BHS"],["bahrain","BHR"],["belarus","BLR"],["belgium","BEL"],["bermuda","BMU"],["bolivia","BOL"],["britain","GBR"],["burundi","BDI"],["comoros","COM"],["croatia","HRV"],["cura\u00e7ao","CUW"],["czechia","CZE"],["denmark","DNK"],["ecuador","ECU"],["eritrea","ERI"],["estonia","EST"],["finland","FIN"],["georgia","GEO"],["germany","DEU"],["grenada","GRD"],["hungary","HUN"],["iceland","ISL"],["ireland","IRL"],["jamaica","JAM"],["lebanon","LBN"],["lesotho","LSO"],["liberia","LBR"],["mayotte","MYT"],["moldova","MDA"],["morocco","MAR"],["myanmar","MMR"],["namibia","NAM"],["nigeria","NGA"],["romania","ROU"],["r\u00e9union","REU"],["senegal","SEN"],["somalia","SOM"],["tokelau","TKL"],["tunisia","TUN"],["turkiye","TUR"],["t\u00fcrkiye","TUR"],["ukraine","UKR"],["uruguay","URY"],["vanuatu","VUT"],["vietnam","VNM"],["angola","AGO"],["belize","BLZ"],["bhutan","BTN"],["brazil","BRA"],["brunei","BRN"],["canada","CAN"],["cyprus","CYP"],["france","FRA"],["gambia","GMB"],["greece","GRC"],["guinea","GIN"],["guyana","GUY"],["israel","ISR"],["jordan","JOR"],["kuwait","KWT"],["latvia","LVA"],["malawi","MWI"],["mexico","MEX"],["monaco","MCO"],["norway","NOR"],["panama","PAN"],["poland","POL"],["russia","RUS"],["rwanda","RWA"],["serbia","SRB"],["sweden","SWE"],["taiwan","TWN"],["turkey","TUR"],["tuvalu","TUV"],["uganda","UGA"],["zambia","ZMB"],["aruba","ABW"],["benin","BEN"],["burma","MMR"],["chile","CHL"],["china","CHN"],["congo","COD"],["egypt","EGY"],["gabon","GAB"],["ghana","GHA"],["haiti","HTI"],["india","IND"],["italy","ITA"],["japan","JPN"],["kenya","KEN"],["libya","LBY"],["macao","MAC"],["malta","MLT"],["nauru","NRU"],["nepal","NPL"],["niger","NER"],["palau","PLW"],["qatar","QAT"],["samoa","WSM"],["spain","ESP"],["sudan","SDN"],["syria","SYR"],["tonga","TON"],["yemen","YEM"],["chad","TCD"],["cuba","CUB"],["fiji","FJI"],["gaza","PSE"],["iran","IRN"],["iraq","IRQ"],["laos","LAO"],["mali","MLI"],["niue","NIU"],["oman","OMN"],["peru","PER"],["togo","TGO"],["drc","COD"],["uk","GBR"]];
+const REGIONS = [["southern africa","Southern Africa",["AGO","BWA","LSO","MDG","MWI","MOZ","NAM","SWZ","ZMB","ZWE","ZAF"]],["central america","Central America",["BLZ","CRI","SLV","GTM","HND","NIC","PAN"]],["south-east asia","Southeast Asia",["IDN","KHM","LAO","MMR","MYS","PHL","THA","TLS","VNM"]],["western balkans","Western Balkans",["ALB","BIH","MKD","MNE","SRB"]],["horn of africa","Horn of Africa",["DJI","ERI","ETH","KEN","SOM"]],["central africa","Central Africa",["CAF","CMR","COD","COG","GAB","GNQ","TCD"]],["southeast asia","Southeast Asia",["IDN","KHM","LAO","MMR","MYS","PHL","THA","TLS","VNM"]],["central sahel","Central Sahel",["BFA","MLI","NER"]],["north africa","North Africa",["DZA","EGY","LBY","MAR","TUN"]],["central asia","Central Asia",["KAZ","KGZ","TJK","TKM","UZB"]],["great lakes","Great Lakes",["BDI","COD","RWA","TZA","UGA"]],["east africa","East Africa",["BDI","DJI","ERI","ETH","KEN","RWA","SOM","SSD","TZA","UGA"]],["west africa","West Africa",["BEN","BFA","CIV","GHA","GIN","GMB","GNB","LBR","MLI","MRT","NER","NGA","SEN","SLE","TGO"]],["middle east","Middle East",["IRN","IRQ","ISR","JOR","LBN","PSE","SYR","YEM"]],["south asia","South Asia",["AFG","BGD","BTN","IND","LKA","MDV","NPL","PAK"]],["lake chad","Lake Chad basin",["CMR","TCD","NER","NGA"]],["maghreb","Maghreb",["DZA","LBY","MRT","MAR","TUN"]],["balkans","Western Balkans",["ALB","BIH","MKD","MNE","SRB"]],["levant","Levant",["JOR","LBN","PSE","SYR"]],["sahel","Sahel",["BFA","CMR","TCD","GMB","MLI","MRT","NER","NGA","SEN"]]];
+const COUNTRY_RX = COUNTRIES.map(([n, iso]) => [new RegExp("(^|[^a-z])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![a-z])", "gi"), iso]);
+const ISO_NAME = {};
+for (const [n, iso] of COUNTRIES) if (!ISO_NAME[iso] || n.length < ISO_NAME[iso].toLowerCase().length) ISO_NAME[iso] = n.replace(/\b[a-z]/g, c => c.toUpperCase());
+const REGION_RX = REGIONS.map(([n, label, isos]) => [new RegExp("(^|[^a-z])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![a-z])", "gi"), label, isos]);
+// Finds regions first (e.g. "Sahel"), then country names (longest first, so "South Sudan"
+// is not read as "Sudan"). Returns the codes found, the region labels, and the text with those names taken out.
+function findCountries(text) {
+  let rest = text; const iso = []; const regions = [];
+  for (const [rx, label, isos] of REGION_RX) {
+    rx.lastIndex = 0;
+    if (rx.test(rest)) { if (!regions.includes(label)) regions.push(label); isos.forEach(c => { if (!iso.includes(c)) iso.push(c); }); rx.lastIndex = 0; rest = rest.replace(rx, "$1 "); }
   }
+  for (const [rx, code] of COUNTRY_RX) {
+    rx.lastIndex = 0;
+    if (rx.test(rest)) { if (!iso.includes(code)) iso.push(code); rx.lastIndex = 0; rest = rest.replace(rx, "$1 "); }
+  }
+  return { iso, rest, regions };
+}
+let lastScope = "", lastRegions = [];
+function describeScope(iso, regions) {
+  if (!iso.length) return "all countries (no country or region found in your question)";
+  if (regions.length) return regions.join(", ") + " (" + iso.length + " countries)";
+  return iso.map(c => ISO_NAME[c] || c).join(", ");
+}
+let lastIso = [];
+
+async function searchReliefWeb(question) {
+  const fc = findCountries(question);
+  let iso = fc.iso;
+  const ph = phrases(fc.rest);
+  const phWords = new Set(ph.join(" ").toLowerCase().split(/\s+/));
+  let kw = keywords(fc.rest).filter(w => !phWords.has(w));
+  const own = kw.length + ph.length;
+  const follow = own < 2 && lastKeywords.length;
+  if (follow) kw = [...new Set([...lastKeywords, ...kw])];
+  // Keep the earlier country only for a short follow-up that names no topic of its own.
+  if (!iso.length && own === 0 && lastIso.length) iso = lastIso;
+  if (kw.length || ph.length) lastKeywords = [...ph, ...kw];
+  if (fc.iso.length) lastRegions = fc.regions;
+  if (iso.length) lastIso = iso;
+  lastScope = describeScope(iso, fc.iso.length ? fc.regions : lastRegions);
+  const q = [...ph.map(p => '"' + p + '"'), ...kw].join(" ");
+  const want = nReports();
+  // The relay returns at most 10 reports per call, so ask in pages of 10.
+  // First require every search word (AND). If that finds nothing, fall back to any word (OR).
+  async function run(operator) {
+    let data = [];
+    for (let off = 0; off < want; off += 10) {
+      const u = new URL(params.get("rwbase") || "https://reliefweb-proxy.veritythink.workers.dev/");
+      if (q) { u.searchParams.set("query[value]", q); u.searchParams.set("query[operator]", operator); }
+      else if (!iso.length) u.searchParams.set("query[value]", question.slice(0, 60));
+      iso.forEach((c, i) => {
+        u.searchParams.set("filter[conditions][" + i + "][field]", "primary_country.iso3");
+        u.searchParams.set("filter[conditions][" + i + "][value]", c);
+      });
+      if (iso.length > 1) u.searchParams.set("filter[operator]", "OR");
+      u.searchParams.set("limit", String(Math.min(10, want - off)));
+      if (off) u.searchParams.set("offset", String(off));
+      u.searchParams.set("sort[]", "date:desc");
+      ["title", "date.created", "source.name", "source.shortname", "url", "body"].forEach(f => u.searchParams.append("fields[include][]", f));
+      const r = await fetch(u.href);
+      if (!r.ok) throw new Error("ReliefWeb search failed (HTTP " + r.status + ")");
+      const j = await r.json();
+      data = data.concat(j.data || []);
+      if (!j.data || j.data.length < Math.min(10, want - off)) break;
+    }
+    return data;
+  }
+  let data = await run("AND");
+  if (!data.length && q) data = await run("OR");
   const j = { data };
   return (j.data || []).map(d => {
     const f = d.fields || {};
