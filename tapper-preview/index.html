@@ -27,12 +27,16 @@ main{max-width:960px;margin:auto;padding:44px 6vw 70px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px;margin-bottom:22px}
 h2{font-size:1.45rem;margin-bottom:10px;letter-spacing:-.01em}
 .note{color:var(--gray);font-size:.9rem;margin-bottom:14px}
-/* game frame */
-.gameframe{position:relative;width:100%;aspect-ratio:4/5;background:#0d0805;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
-@media(max-width:700px){.gameframe{aspect-ratio:287/600}}
-.gameframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;overflow:hidden}
+/* play card */
+.playcard{position:relative;display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0d0805}
+.playcard img{display:block;width:100%;height:auto}
+.playbadge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;background:rgba(13,8,5,.85);border:2px solid #d9a441;border-radius:999px;padding:14px 30px;color:#f4c95d;font:700 1.05rem system-ui,sans-serif;letter-spacing:.1em;transition:transform .15s,background .15s;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.playcard:hover .playbadge{transform:translate(-50%,-50%) scale(1.07);background:rgba(13,8,5,.95)}
 .gamelinks{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;font:.85rem system-ui,sans-serif}
 .gamelinks a{font-weight:700}
+.pwa{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:.95rem}
+.pwa p{margin-bottom:8px}
+.pwa p:last-child{margin-bottom:0}
 /* controls */
 .ctl{display:none}
 .ctl.on{display:block}
@@ -71,12 +75,17 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 <main>
 
   <section class="panel">
-    <div class="gameframe">
-      <iframe src="https://veritythink.github.io/tapper/" title="Tapper: Plus Edition" loading="lazy" allow="autoplay" scrolling="no"></iframe>
-    </div>
+    <a class="playcard" href="https://veritythink.github.io/tapper/" target="_blank" rel="noopener">
+      <img src="tapper-screen.png" alt="Tapper: Plus Edition - the arcade cabinet mid-game, customers sliding along the bars" width="950" height="970">
+      <span class="playbadge">&#9654; PLAY</span>
+    </a>
     <div class="gamelinks">
-      <a href="https://veritythink.github.io/tapper/" target="_blank" rel="noopener">Open full screen &#8599;</a>
+      <a href="https://veritythink.github.io/tapper/" target="_blank" rel="noopener">Play in a new tab &#8599;</a>
       <span style="color:var(--gray)">Best with sound on.</span>
+    </div>
+    <div class="pwa">
+      <p>Tapper is also a progressive web app: save it to your phone's home screen and it plays offline, like a native app.</p>
+      <p><strong>iPhone:</strong> open the game in Safari, tap the Share button, then choose <em>Add to Home Screen</em>. <strong>Android:</strong> open the game in Chrome, tap the three-dot menu, then choose <em>Add to Home screen</em>.</p>
     </div>
   </section>
 
@@ -88,6 +97,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
         <li><span><kbd>&#8593;</kbd> <kbd>&#8595;</kbd></span> Run along the bar</li>
         <li><span><kbd>Space</kbd></span> Pour and serve a beer</li>
         <li><span><kbd>P</kbd></span> Pause</li>
+        <li><span><kbd>M</kbd></span> Mute</li>
       </ul>
     </div>
     <div class="ctl" id="ctlTouch">
@@ -95,7 +105,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
         <li><span>Tap the left or right edge</span> Move between bars</li>
         <li><span>Tap above or below the bartender</span> Run along the bar</li>
         <li><span>Tap the mug button</span> Pour and serve a beer</li>
-        <li><span>Tap the pause button</span> Pause</li>
+        <li><span>Big buttons below the screen</span> Pause and sound on/off</li>
       </ul>
     </div>
     <p class="note" style="margin-top:14px;margin-bottom:0">Sound starts after your first key press or tap, and only while your phone is not in silent mode.</p>
