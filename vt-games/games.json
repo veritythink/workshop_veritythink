@@ -1,0 +1,9 @@
+{
+  "games": [
+    {"name": "Pac-Man", "year": "1980", "path": "/vt-games/pacman/", "blurb": "Maze, dots, four ghosts."},
+    {"name": "Frogger", "year": "1981", "path": "/vt-games/frogger/", "blurb": "Cross the road and the river."},
+    {"name": "Donkey Kong", "year": "1981", "path": "/vt-games/donkey-kong/", "blurb": "Climb the girders, dodge barrels."},
+    {"name": "Space Invaders", "year": "1978", "path": "/vt-games/space-invaders/", "blurb": "Hold the line."},
+    {"name": "Tapper", "year": "1983", "path": "/vt-games/tapper/", "blurb": "Serve the drinks."}
+  ]
+}

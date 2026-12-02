@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VT Games</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b0b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VT Games">
+<style>
+:root{--bg:#0b0b12;--card:#181826;--ink:#f4f1e8;--dim:#9a9ab0;--red:#d93a46;--gold:#ffd24a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;min-height:100%}
+body{padding:max(20px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
+header{max-width:760px;margin:0 auto 20px}
+h1{font-size:1.9rem;letter-spacing:.06em;margin:.2em 0 .1em}
+h1 em{color:var(--red);font-style:normal}
+.sub{color:var(--dim);font-size:.9rem;margin:0}
+main{max-width:760px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:0;list-style:none;margin:0}
+.tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:var(--card);border:2px solid #2a2a40;border-radius:16px;padding:18px 10px 14px;color:var(--ink);text-decoration:none;transition:transform .08s,border-color .15s}
+.tile:active{transform:scale(.97)}
+.tile:hover,.tile:focus-visible{border-color:var(--gold);outline:none}
+.tile img{width:88px;height:88px;border-radius:18px;image-rendering:auto;background:#000}
+.tile b{font-size:1rem}
+.tile span{color:var(--dim);font-size:.75rem}
+.status{margin:22px 0 6px;font-size:.85rem;color:var(--dim)}
+.status strong{color:var(--gold)}
+
+.hero{max-width:760px;margin:0 auto 26px}
+.eyebrow{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--red);font-weight:700;margin:0 0 6px}
+.lede{font-size:1.05rem;line-height:1.55;margin:.9em 0 0;max-width:34em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.chips li{border:1px solid #2a2a40;background:var(--card);border-radius:999px;padding:6px 12px;font-size:.75rem;color:var(--dim)}
+.how{max-width:34em;color:var(--dim);font-size:.85rem;line-height:1.6;margin:16px 0 0}
+h2{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin:0 0 12px;font-weight:700}
+.tile{cursor:pointer}
+#home[hidden],#play[hidden]{display:none}
+#play{position:fixed;inset:0;background:#000;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px;height:calc(46px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0;background:#0b0b12;border-bottom:1px solid #2a2a40;flex:0 0 auto}
+.bar button{font:inherit;color:var(--ink);background:var(--card);border:1px solid #2a2a40;border-radius:10px;height:34px;padding:0 12px;cursor:pointer}
+.bar button:active{border-color:var(--gold)}
+.bar .title{flex:1;text-align:center;font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .nav{display:flex;gap:6px}
+#frame{flex:1 1 auto;width:100%;border:0;background:#000;display:block}
+footer{max-width:760px;margin:26px auto 0;color:var(--dim);font-size:.75rem;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="home">
+<header class="hero">
+  <p class="eyebrow"><a href="https://workshop.veritythink.com" style="color:inherit;text-decoration:none">Verity&bull;think Workshop</a></p>
+  <h1>VT <em>Games</em></h1>
+  <p class="sub">Arcade classics, rebuilt from scratch.</p>
+  <p class="lede">Five old favourites remade for your phone and browser, with original code, art and sound. Tap a screen and you are playing.</p>
+  <ul class="chips"><li>5 games</li><li>Touch and keyboard</li><li>Works offline</li><li>No ads, no sign-in</li></ul>
+  <p class="how">Add VT Games to your home screen once and every game comes with it. Or install any single game from its own page.</p>
+</header>
+<main>
+  <h2>Pick a game</h2>
+  <ul class="grid" id="grid"></ul>
+  <p class="status" id="status">Checking offline copies&hellip;</p>
+</main>
+<footer id="foot">Fan remakes with original code, art and sound. Not affiliated with the rights holders. Each game also installs on its own from its page. <a href="https://workshop.veritythink.com/games/" style="color:var(--gold)">About these games</a></footer>
+</div>
+<div id="play" hidden>
+  <div class="bar">
+    <button id="home-btn" type="button" aria-label="Back to VT Games home">&lsaquo; Games</button>
+    <div class="title" id="game-title"></div>
+    <div class="nav"><button id="prev" type="button" aria-label="Previous game">&#9664;</button><button id="next" type="button" aria-label="Next game">&#9654;</button></div>
+  </div>
+  <iframe id="frame" title="Game" allow="autoplay; fullscreen" ></iframe>
+</div>
+<script>
+(async function () {
+  const grid = document.getElementById('grid'), status = document.getElementById('status');
+  let games = [];
+  try { games = (await (await fetch('games.json', {cache: 'no-cache'})).json()).games; }
+  catch (e) { status.textContent = 'Could not load the game list.'; return; }
+  games.forEach((g, i) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a'); a.className = 'tile'; a.href = g.path;
+    const img = document.createElement('img'); img.src = g.path + 'icon-192.png'; img.alt = ''; img.width = 88; img.height = 88; img.loading = 'lazy';
+    const b = document.createElement('b'); b.textContent = g.name;
+    const s = document.createElement('span'); s.textContent = g.year + ' \u00b7 ' + g.blurb;
+    a.append(img, b, s); a.dataset.i = i; li.appendChild(a); grid.appendChild(li);
+  });
+
+  // In-launcher play: the game runs in a frame under a thin bar, so Home and game switching are always there.
+  // The games themselves are untouched, which keeps single-game installs exactly as they are.
+  const home = document.getElementById('home'), play = document.getElementById('play'), frame = document.getElementById('frame'), gtitle = document.getElementById('game-title');
+  let cur = -1;
+  function slug(g) { return g.path.replace(/\//g, ''); }
+  function show() {
+    const m = location.hash.match(/^#\/?([a-z0-9-]+)/); const i = m ? games.findIndex(g => slug(g) === m[1]) : -1;
+    if (i < 0) { cur = -1; play.hidden = true; home.hidden = false; frame.src = 'about:blank'; document.title = 'VT Games'; return; }
+    home.hidden = true; play.hidden = false; gtitle.textContent = games[i].name; document.title = games[i].name + ' | VT Games';
+    if (cur !== i) { cur = i; frame.src = games[i].path; frame.onload = () => { try { frame.contentWindow.focus(); } catch (e) {} }; }
+  }
+  function go(i) { const n = (i + games.length) % games.length; location.hash = '#/' + slug(games[n]); }
+  grid.addEventListener('click', e => { const a = e.target.closest('a.tile'); if (!a) return; e.preventDefault(); go(+a.dataset.i); });
+  document.getElementById('home-btn').addEventListener('click', () => { location.hash = ''; history.replaceState(null, '', location.pathname); show(); });
+  document.getElementById('prev').addEventListener('click', () => go(cur - 1));
+  document.getElementById('next').addEventListener('click', () => go(cur + 1));
+  window.addEventListener('hashchange', show);
+  show();
+  if (!('serviceWorker' in navigator)) { status.textContent = 'Offline play needs a newer browser.'; return; }
+  try { await navigator.serviceWorker.register('sw.js', {scope: './'}); } catch (e) {}
+  // Ask each game to install its own worker. Each game keeps its own cache, so nothing is shared or evicted.
+  const results = await Promise.all(games.map(async g => {
+    try {
+      const reg = await navigator.serviceWorker.register(g.path + 'sw.js', {scope: g.path});
+      const w = reg.installing || reg.waiting || reg.active;
+      if (w && w.state !== 'activated') {
+        await new Promise(res => { w.addEventListener('statechange', () => { if (w.state === 'activated' || w.state === 'redundant') res(); }); setTimeout(res, 15000); });
+      }
+      return !!reg.active;
+    } catch (e) { return false; }
+  }));
+  const ok = results.filter(Boolean).length;
+  status.innerHTML = ok === games.length ? '<strong>' + ok + ' of ' + games.length + '</strong> games saved for offline play.' : '<strong>' + ok + ' of ' + games.length + '</strong> games saved for offline play. Open the launcher online again to finish.';
+})();
+</script>
+</body>
+</html>

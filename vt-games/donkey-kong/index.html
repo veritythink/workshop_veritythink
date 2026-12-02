@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Donkey Kong (fan remake) | The Workshop</title>
+<meta name="theme-color" content="#0b0b12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kong">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0b12;color:#fff;font-family:system-ui,sans-serif;overscroll-behavior:none}
+#wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px}
+canvas{display:block;background:#000;border:2px solid #2a2a40;border-radius:6px;image-rendering:pixelated;touch-action:none}
+#bar{display:flex;gap:8px;align-items:center;font-size:12px}
+#bar button,#bar a{background:#1b1b2b;color:#cfd0e6;border:1px solid #3a3a58;border-radius:8px;padding:8px 14px;font:12px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.shotmode #bar,.shotmode #fan,.shotmode #pad{display:none!important}
+.shotmode #wrap{justify-content:flex-start}
+#fan{font-size:10px;color:#7d7e99;text-align:center;max-width:420px;line-height:1.35}
+#pad{display:none;width:100%;max-width:460px;justify-content:space-between;align-items:center;padding:4px 14px 8px}
+body.touch #pad{display:flex}
+.dp{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:3px}
+.dp button,.fire{background:#232338;border:2px solid #4a4a70;color:#fff;border-radius:14px;font-size:22px;touch-action:none}
+.dp button.on,.fire.on{background:#d73a42;border-color:#ff7b82}
+.dp .u{grid-area:1/2}.dp .l{grid-area:2/1}.dp .r{grid-area:2/3}.dp .d{grid-area:3/2}
+.fire{width:92px;height:92px;border-radius:50%;font:12px 'Press Start 2P',monospace}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="pad">
+    <div class="dp"><button class="u" data-k="up">&#9650;</button><button class="l" data-k="left">&#9664;</button><button class="r" data-k="right">&#9654;</button><button class="d" data-k="down">&#9660;</button></div>
+    <button class="fire" data-k="fire">JUMP</button>
+  </div>
+  <div id="bar"><button id="bPause">Pause</button><button id="bMute">Sound on</button><a href="https://workshop.veritythink.com/donkey-kong/">Workshop page</a></div>
+  <p id="fan">Donkey Kong is a fan remake of the 1981 arcade game, a tribute project not affiliated with, endorsed by, or connected to the rights holders. Original code and artwork.</p>
+</div>
+<script>
+/* Shared arcade shell: scaling, input (keys, d-pad, swipe), sound, hi-score, fixed-step loop. */
+const A = (() => {
+  const q = new URLSearchParams(location.search);
+  const a = {
+    demo: q.has('demo'),
+    held: { left: 0, right: 0, up: 0, down: 0, fire: 0 },
+    edge: {},
+    dirEvents: [],
+    muted: false, paused: false,
+    touch: ('ontouchstart' in window) || navigator.maxTouchPoints > 0,
+    hi: 0, key: 'arcade'
+  };
+  let cv, ctx, W, H, audio = null, game = null, last = 0, acc = 0;
+  const KEYMAP = {
+    ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right',
+    ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down',
+    ' ': 'fire', Enter: 'fire', z: 'fire', Z: 'fire'
+  };
+  function press(n) { if (!a.held[n]) a.edge[n] = true; a.held[n] = 1; if (n !== 'fire') a.dirEvents.push(n); wake(); }
+  function release(n) { a.held[n] = 0; }
+  function wake() {
+    if (!audio) {
+      try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = false; }
+    } else if (audio && audio.state === 'suspended') audio.resume();
+  }
+  a.hit = n => !!a.edge[n];
+  a.takeDir = () => a.dirEvents.shift();
+  a.beep = (f, d = 0.08, type = 'square', vol = 0.06, slide = 0) => {
+    if (a.muted || !audio) return;
+    try {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) { }
+  };
+  a.seq = (notes, step = 0.07, type = 'square') => notes.forEach((f, i) => setTimeout(() => f && a.beep(f, step * 1.2, type), i * step * 1000));
+  a.saveHi = s => { if (s > a.hi) { a.hi = s; try { localStorage.setItem(a.key + '-hi', s); } catch (e) { } } };
+  function fit() {
+    const pad = document.getElementById('pad'), bar = document.getElementById('bar'), fan = document.getElementById('fan');
+    const availW = window.innerWidth - 8;
+    let availH = window.innerHeight - bar.offsetHeight - fan.offsetHeight - (a.touch ? pad.offsetHeight : 0) - 14;
+    const s = Math.max(0.2, Math.min(availW / W, availH / H));
+    cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
+  }
+  a.init = g => {
+    game = g; W = g.w; H = g.h; a.key = g.key;
+    try { a.hi = +localStorage.getItem(a.key + '-hi') || 0; } catch (e) { }
+    cv = document.getElementById('c'); cv.width = W; cv.height = H; ctx = cv.getContext('2d'); a.ctx = ctx; a.W = W; a.H = H;
+    if (a.touch) document.body.classList.add('touch'); if (q.has('shot')) document.body.classList.add('shotmode');
+    addEventListener('keydown', e => {
+      if (e.key === 'p' || e.key === 'P') { a.paused = !a.paused; return; }
+      if (e.key === 'm' || e.key === 'M') { a.muted = !a.muted; return; }
+      const n = KEYMAP[e.key]; if (n) { e.preventDefault(); if (!e.repeat) press(n); }
+    });
+    addEventListener('keyup', e => { const n = KEYMAP[e.key]; if (n) release(n); });
+    document.querySelectorAll('[data-k]').forEach(b => {
+      const n = b.dataset.k;
+      const dn = e => { e.preventDefault(); press(n); b.classList.add('on'); };
+      const up = e => { e.preventDefault(); release(n); b.classList.remove('on'); };
+      b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up);
+      b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
+    });
+    document.getElementById('bPause').onclick = e => { a.paused = !a.paused; e.target.textContent = a.paused ? 'Resume' : 'Pause'; };
+    document.getElementById('bMute').onclick = e => { a.muted = !a.muted; e.target.textContent = a.muted ? 'Sound off' : 'Sound on'; };
+    // swipe on canvas, tap = fire
+    let sx = 0, sy = 0, st = 0;
+    cv.addEventListener('pointerdown', e => { wake(); sx = e.clientX; sy = e.clientY; st = performance.now(); });
+    cv.addEventListener('pointerup', e => {
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.hypot(dx, dy) > 24) { const n = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); a.edge[n] = true; a.dirEvents.push(n); a.swipe = n; }
+      else if (a.touch) { a.edge.fire = true; }
+    });
+    cv.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    document.addEventListener('touchmove', e => { if (e.target.closest('#wrap')) e.preventDefault(); }, { passive: false });
+    addEventListener('resize', fit); fit(); setTimeout(fit, 300);
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !a.demo) navigator.serviceWorker.register('sw.js').catch(() => { });
+    g.init && g.init();
+    requestAnimationFrame(loop);
+  };
+  const STEP = 1 / 60;
+  function loop(t) {
+    const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
+    if (!a.paused) {
+      acc += dt * (+q.get('ff') || 1);
+      let n = 0; while (acc >= STEP && n++ < 2000) { game.update(STEP); a.edge = {}; acc -= STEP; }
+    } else a.edge = {};
+    game.draw(ctx);
+    if (a.paused) {
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff'; ctx.font = '16px "Press Start 2P",monospace'; ctx.textAlign = 'center'; ctx.fillText('PAUSED', W / 2, H / 2);
+    }
+    requestAnimationFrame(loop);
+  }
+  a.text = (s, x, y, size = 10, col = '#fff', al = 'left') => {
+    ctx.font = size + 'px "Press Start 2P",monospace'; ctx.textAlign = al; ctx.fillStyle = col; ctx.fillText(s, x, y);
+  };
+  a.rnd = (n) => Math.floor(Math.random() * n);
+  return a;
+})();
+
+</script>
+<script>
+/* Donkey Kong fan remake (tribute to the 1981 arcade game). Original code and artwork. */
+const W_ = 336, OY = 38, PH = 400, H_ = PH + OY + 30;
+// girders: level 0 is the bottom. dir = the way barrels roll (downhill).
+const G = [
+  { xl: 0, yl: 388, xr: 336, yr: 380, dir: -1 },
+  { xl: 0, yl: 316, xr: 312, yr: 328, dir: 1 },
+  { xl: 24, yl: 270, xr: 336, yr: 258, dir: -1 },
+  { xl: 0, yl: 198, xr: 312, yr: 210, dir: 1 },
+  { xl: 24, yl: 148, xr: 336, yr: 136, dir: -1 },
+  { xl: 0, yl: 80, xr: 260, yr: 90, dir: 1 },
+  { xl: 112, yl: 46, xr: 204, yr: 46, dir: 1 }
+];
+const LAD = [
+  { x: 270, lo: 0 }, { x: 100, lo: 0 }, { x: 60, lo: 1 }, { x: 226, lo: 1 }, { x: 290, lo: 2 }, { x: 112, lo: 2 },
+  { x: 48, lo: 3 }, { x: 200, lo: 3 }, { x: 236, lo: 4 }, { x: 100, lo: 4 }, { x: 150, lo: 5 }
+];
+const HAMMERS = [{ lv: 1, x: 250 }, { lv: 3, x: 70 }];
+const yAt = (lv, x) => { const g = G[lv]; return g.yl + (g.yr - g.yl) * (Math.max(g.xl, Math.min(g.xr, x)) - g.xl) / (g.xr - g.xl); };
+let p, barrels, spawnT, score, lives, level, state, stateT, bonus, bonusT, hammers, ladderLast, toast = [], t0 = 0, apeT = 0, jumpedOver = new Set();
+
+function newRun() {
+  p = { x: 30, lv: 0, y: yAt(0, 30), mode: 'g', face: 1, vy: 0, vx: 0, air: 0, lad: null, hammer: 0, dead: 0, step: 0 };
+  barrels = []; spawnT = 1.5; hammers = HAMMERS.map(h => ({ ...h, taken: false })); bonus = 5000; bonusT = 0; jumpedOver = new Set();
+  state = 'play'; stateT = 0;
+}
+function newGame() { score = 0; lives = 3; level = 1; newRun(); }
+function ladderNear(lv, x, dirUp) {
+  return LAD.find(l => Math.abs(l.x - x) < 8 && (dirUp ? l.lo === lv : l.lo === lv - 1));
+}
+function die() { if (p.dead) return; p.dead = 0.001; state = 'dying'; stateT = 1.4; A.seq([392, 330, 262, 196, 130], 0.12, 'sawtooth'); }
+function float(t, x, y) { toast.push({ t, x, y, life: 0.9 }); }
+const game = {
+  w: W_, h: H_, key: 'kong-fan',
+  init() { score = 0; lives = 3; level = 1; newRun(); state = 'title'; if (A.demo) newGame(); },
+  update(dt) {
+    t0 += dt; A.saveHi(score); stateT -= dt; apeT += dt;
+    toast.forEach(f => { f.life -= dt; f.y -= 20 * dt; }); toast = toast.filter(f => f.life > 0);
+    if (state === 'title') { if (A.hit('fire') || A.takeDir()) newGame(); return; }
+    if (state === 'over') { if (stateT < 0 && (A.hit('fire') || A.takeDir())) state = 'title'; return; }
+    if (state === 'won') { if (stateT <= 0) { level++; newRun(); } return; }
+    if (state === 'dying') { p.dead += dt; if (stateT <= 0) { lives--; if (lives <= 0) { state = 'over'; stateT = 1.2; } else newRun(); } return; }
+    A.dirEvents.length = 0;
+    let L = A.held.left, R = A.held.right, U = A.held.up, D = A.held.down, J = A.edge.fire;
+    if (A.demo) { const b = bot(); L = b.L; R = b.R; U = b.U; D = b.D; J = b.J; }
+    // bonus timer
+    bonusT += dt; if (bonusT > 2) { bonusT = 0; bonus = Math.max(0, bonus - 100); if (!bonus) { die(); return; } }
+    // player
+    if (p.hammer > 0) { p.hammer -= dt; }
+    if (p.mode === 'g') {
+      const mv = (R - L) * 66 * (p.hammer > 0 ? 0.8 : 1);
+      if (mv) { p.face = mv > 0 ? 1 : -1; p.x = Math.max(G[p.lv].xl + 4, Math.min(G[p.lv].xr - 4, p.x + mv * dt)); p.step += dt * 9; }
+      p.y = yAt(p.lv, p.x);
+      if (p.hammer <= 0) {
+        if (U) { const l = ladderNear(p.lv, p.x, true); if (l) { p.mode = 'l'; p.x = l.x; p.lad = l; } }
+        else if (D) { const l = ladderNear(p.lv, p.x, false); if (l) { p.mode = 'l'; p.x = l.x; p.lad = l; p.lv--; p.lad = l; p.lv = l.lo; p.y = yAt(l.lo + 1, l.x); p.up = false; } }
+        if (J && p.mode === 'g') { p.mode = 'a'; p.vy = -190; p.vx = (R - L) * 66; p.air = 0; A.beep(480, 0.14, 'square', 0.05, 300); }
+      }
+      hammers.forEach(h => { if (!h.taken && h.lv === p.lv && Math.abs(h.x - p.x) < 12 && p.hammer <= 0) { h.taken = true; p.hammer = 8; A.seq([660, 880, 1100], 0.07); } });
+    } else if (p.mode === 'l') {
+      const l = p.lad, top = yAt(l.lo + 1, l.x), bot = yAt(l.lo, l.x);
+      const mv = (D - U) * 52 * dt; if (mv) p.step += dt * 9;
+      p.y = Math.max(top, Math.min(bot, p.y + mv));
+      if (p.y <= top + 0.5 && U) { p.mode = 'g'; p.lv = l.lo + 1; p.y = top; if (p.lv === 6) { winLevel(); return; } }
+      else if (p.y >= bot - 0.5 && D) { p.mode = 'g'; p.lv = l.lo; p.y = bot; }
+      p.lad = l;
+    } else if (p.mode === 'a') {
+      p.air += dt; p.vy += 640 * dt; p.x = Math.max(G[p.lv].xl + 4, Math.min(G[p.lv].xr - 4, p.x + p.vx * dt)); p.y += p.vy * dt;
+      const gy = yAt(p.lv, p.x);
+      if (p.vy > 0 && p.y >= gy) { p.y = gy; p.mode = 'g'; p.vy = 0; }
+    }
+    // spawn barrels
+    spawnT -= dt;
+    if (spawnT <= 0) { barrels.push({ lv: 5, x: 74, y: yAt(5, 74) - 6, dir: 1, st: 'roll', vy: 0, rot: 0, id: Math.random() }); spawnT = Math.max(1.1, 2.6 - level * 0.25) + Math.random() * 0.8; A.beep(180, 0.1, 'triangle', 0.05, -80); apeT = 0; }
+    // barrels
+    const sp = 62 + level * 6;
+    barrels.forEach(b => {
+      b.rot += dt * 8 * b.dir;
+      if (b.st === 'roll') {
+        b.x += b.dir * sp * dt; b.y = yAt(b.lv, b.x) - 6;
+        const g = G[b.lv];
+        if (b.lv === 0 && b.x < 22) { b.dead = true; return; }
+        if ((b.dir > 0 && b.x > g.xr) || (b.dir < 0 && b.x < g.xl)) { b.st = 'fall'; b.vy = 0; return; }
+        const lad = LAD.find(l => l.lo === b.lv - 1 && Math.abs(l.x - b.x) < 2 && b.lv > 0);
+        if (lad && !b.skip) { if (Math.random() < 0.3) { b.st = 'lad'; b.x = lad.x; b.lad = lad; return; } b.skip = lad.x; }
+        if (b.skip && Math.abs(b.skip - b.x) > 6) b.skip = 0;
+      } else if (b.st === 'fall') {
+        b.vy += 500 * dt; b.y += b.vy * dt; b.x += b.dir * 10 * dt;
+        const ny = yAt(b.lv - 1, b.x) - 6, g = G[b.lv - 1];
+        if (b.y >= ny && b.x > g.xl - 2 && b.x < g.xr + 2) { b.lv--; b.y = ny; b.st = 'roll'; b.dir = G[b.lv].dir; b.skip = 0; }
+        else if (b.y > PH + 20) b.dead = true;
+      } else if (b.st === 'lad') {
+        b.y += 55 * dt; const ny = yAt(b.lad.lo, b.x) - 6;
+        if (b.y >= ny) { b.lv = b.lad.lo; b.y = ny; b.st = 'roll'; b.dir = G[b.lv].dir; b.skip = b.lad.x; }
+      }
+      // jump-over score
+      if (p.mode === 'a' && b.lv === p.lv && b.st === 'roll' && Math.abs(b.x - p.x) < 14 && b.y - p.y > -2 && !jumpedOver.has(b.id)) { jumpedOver.add(b.id); score += 100; float('100', p.x, p.y + OY - 24); A.beep(1000, 0.06, 'square', 0.05); }
+      // hit
+      const py = p.y - 10;
+      if (p.hammer > 0 && p.mode === 'g' && b.lv === p.lv && Math.abs(b.x - (p.x + p.face * 14)) < 17 && Math.abs(b.y - py) < 16) { b.dead = true; score += 300; float('300', b.x, b.y + OY - 12); A.seq([220, 440, 880], 0.04, 'sawtooth'); }
+      else if (!b.dead && Math.hypot(b.x - p.x, b.y - py) < 11 && p.mode !== 'l' || (!b.dead && p.mode === 'l' && Math.hypot(b.x - p.x, b.y - py) < 9)) { if (p.hammer <= 0 || p.mode !== 'g') die(); }
+    });
+    barrels = barrels.filter(b => !b.dead);
+  },
+  draw(ctx) {
+    ctx.fillStyle = '#05050c'; ctx.fillRect(0, 0, W_, H_);
+    A.text('SCORE', 8, 14, 8, '#ff7b82'); A.text(String(score).padStart(6, '0'), 8, 30, 10);
+    A.text('HIGH', W_ - 8, 14, 8, '#ff7b82', 'right'); A.text(String(Math.max(A.hi, score)).padStart(6, '0'), W_ - 8, 30, 10, '#fff', 'right');
+    A.text('BONUS', W_ / 2, 14, 8, '#7df9ff', 'center'); A.text(String(bonus).padStart(4, '0'), W_ / 2, 30, 10, bonus < 1000 ? '#ff4d4d' : '#ffd23f', 'center');
+    ctx.save(); ctx.translate(0, OY);
+    // girders
+    G.forEach((g, lv) => {
+      ctx.fillStyle = '#d64550'; ctx.beginPath(); ctx.moveTo(g.xl, g.yl); ctx.lineTo(g.xr, g.yr); ctx.lineTo(g.xr, g.yr + 8); ctx.lineTo(g.xl, g.yl + 8); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#7a1f28'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let x = g.xl + 6; x < g.xr - 6; x += 14) { const y0 = yAt(lv, x), y1 = yAt(lv, x + 7); ctx.moveTo(x, y0 + 7); ctx.lineTo(x + 7, y1 + 1); ctx.moveTo(x, y0 + 1); ctx.lineTo(x + 7, y1 + 7); }
+      ctx.stroke(); ctx.fillStyle = '#ffb3b8'; ctx.fillRect(g.xl, g.yl, g.xr - g.xl, 0); ctx.strokeStyle = '#ff8b92'; ctx.beginPath(); ctx.moveTo(g.xl, g.yl + .5); ctx.lineTo(g.xr, g.yr + .5); ctx.stroke();
+    });
+    // ladders
+    LAD.forEach(l => {
+      const top = yAt(l.lo + 1, l.x), bot = yAt(l.lo, l.x);
+      ctx.strokeStyle = '#7df9ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(l.x - 6, top + 1); ctx.lineTo(l.x - 6, bot); ctx.moveTo(l.x + 6, top + 1); ctx.lineTo(l.x + 6, bot);
+      for (let y = top + 6; y < bot - 2; y += 8) { ctx.moveTo(l.x - 6, y); ctx.lineTo(l.x + 6, y); } ctx.stroke();
+    });
+    // oil drum
+    ctx.fillStyle = '#2f64d8'; ctx.fillRect(4, yAt(0, 14) - 26, 24, 26); ctx.fillStyle = '#9ec0ff'; ctx.fillRect(4, yAt(0, 14) - 20, 24, 2); ctx.fillRect(4, yAt(0, 14) - 8, 24, 2);
+    A.text('OIL', 16, yAt(0, 14) - 11, 5, '#fff', 'center');
+    const fl = Math.floor(t0 * 8) % 2; ctx.fillStyle = '#ff9f1c'; ctx.beginPath(); ctx.moveTo(8, yAt(0, 14) - 26); ctx.lineTo(12, yAt(0, 14) - 38 - fl * 3); ctx.lineTo(16, yAt(0, 14) - 28); ctx.lineTo(21, yAt(0, 14) - 40 + fl * 3); ctx.lineTo(24, yAt(0, 14) - 26); ctx.fill();
+    // hammers
+    hammers.forEach(h => { if (!h.taken) { const y = yAt(h.lv, h.x); ctx.fillStyle = '#b97a3a'; ctx.fillRect(h.x - 1, y - 12, 3, 12); ctx.fillStyle = '#ffd23f'; ctx.fillRect(h.x - 6, y - 18, 13, 8); } });
+    // princess + ape
+    const py = yAt(6, 160); ctx.fillStyle = '#ff7bd5'; ctx.fillRect(156, py - 14, 10, 14); ctx.fillStyle = '#ffd9a0'; ctx.fillRect(158, py - 22, 7, 8); ctx.fillStyle = '#6b3a1d'; ctx.fillRect(156, py - 24, 11, 4);
+    if (Math.floor(t0 * 2) % 2) A.text('HELP!', 190, py - 20, 6, '#7df9ff');
+    drawApe(ctx, 38, yAt(5, 38));
+    // barrels
+    barrels.forEach(b => {
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.fillStyle = '#b4672a'; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#ffd08a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.moveTo(0, -6); ctx.lineTo(0, 6); ctx.stroke(); ctx.restore();
+    });
+    // stacked barrels near ape
+    for (let i = 0; i < 3; i++) { ctx.fillStyle = '#b4672a'; ctx.fillRect(6 + i * 9, yAt(5, 10) - 12, 8, 12); ctx.fillStyle = '#ffd08a'; ctx.fillRect(6 + i * 9, yAt(5, 10) - 8, 8, 1); }
+    // player
+    if (state !== 'title') drawMan(ctx);
+    toast.forEach(f => A.text(f.t, f.x, f.y - OY, 7, '#fff', 'center'));
+    ctx.restore();
+    for (let i = 0; i < lives - 1; i++) { ctx.fillStyle = '#ff4d4d'; ctx.fillRect(10 + i * 16, H_ - 22, 8, 6); ctx.fillStyle = '#2f64d8'; ctx.fillRect(10 + i * 16, H_ - 16, 8, 8); }
+    A.text('LEVEL ' + level, W_ - 8, H_ - 10, 9, '#cfd0e6', 'right');
+    if (state === 'over') A.text('GAME OVER', W_ / 2, H_ / 2, 14, '#ff4d4d', 'center');
+    if (state === 'won') A.text('LEVEL CLEAR!', W_ / 2, H_ / 2, 14, '#ffd23f', 'center');
+    if (state === 'title') {
+      ctx.fillStyle = 'rgba(0,0,0,.76)'; ctx.fillRect(0, 130, W_, 220);
+      A.text('DONKEY', W_ / 2, 190, 26, '#ff9f1c', 'center'); A.text('KONG', W_ / 2, 228, 26, '#ff9f1c', 'center');
+      A.text('FAN REMAKE', W_ / 2, 256, 9, '#ff7b82', 'center');
+      A.text(A.touch ? 'TAP TO START' : 'PRESS SPACE', W_ / 2, 298, 10, '#fff', 'center');
+      A.text(A.touch ? 'pad to climb, JUMP the barrels' : 'arrows to move, space to jump', W_ / 2, 322, 7, '#9aa0c8', 'center');
+    }
+  }
+};
+function winLevel() { state = 'won'; stateT = 2; score += bonus; A.seq([523, 659, 784, 1047, 1319], 0.1); float('+' + bonus, p.x, p.y + OY - 30); }
+function drawApe(ctx, x, y) {
+  const th = apeT < 0.5; ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = '#7a4a22'; ctx.fillRect(-18, -34, 36, 34); ctx.fillStyle = '#9a6430'; ctx.fillRect(-12, -30, 24, 16);
+  ctx.fillStyle = '#7a4a22'; ctx.fillRect(-10, -50, 22, 18); ctx.fillStyle = '#e8b27a'; ctx.fillRect(-6, -44, 14, 10);
+  ctx.fillStyle = '#fff'; ctx.fillRect(-4, -46, 3, 3); ctx.fillRect(2, -46, 3, 3); ctx.fillStyle = '#000'; ctx.fillRect(-3, -45, 1, 2); ctx.fillRect(3, -45, 1, 2);
+  ctx.fillStyle = '#7a4a22'; ctx.fillRect(th ? 14 : -26, -30, 12, 8); ctx.fillRect(th ? -26 : 14, -30, 12, 8); ctx.fillRect(-18, -4, 10, 4); ctx.fillRect(8, -4, 10, 4);
+  ctx.restore();
+}
+function drawMan(ctx) {
+  ctx.save(); ctx.translate(p.x, p.y);
+  if (p.dead) { ctx.rotate(p.dead * 8); ctx.translate(0, -8); ctx.globalAlpha = Math.max(0, 1 - p.dead * 0.6); }
+  ctx.scale(p.face, 1);
+  const walk = p.mode !== 'a' && Math.floor(p.step) % 2;
+  if (p.mode === 'l') {
+    const f = Math.floor(p.step) % 2; ctx.fillStyle = '#2f64d8'; ctx.fillRect(-5, -12, 10, 10); ctx.fillStyle = '#ff4d4d'; ctx.fillRect(-5, -20, 10, 9); ctx.fillStyle = '#ffd9a0'; ctx.fillRect(f ? -8 : 4, -24, 3, 6); ctx.fillRect(f ? 4 : -8, -18, 3, 6); ctx.fillStyle = '#ff4d4d'; ctx.fillRect(-5, -26, 10, 4); ctx.fillStyle = '#6b3a1d'; ctx.fillRect(-4, -12, 3, 8 + f * 2); ctx.fillRect(1, -12, 3, 8 + (1 - f) * 2);
+  } else {
+    ctx.fillStyle = '#2f64d8'; ctx.fillRect(-5, -10, 10, 8); ctx.fillRect(walk ? -6 : -4, -4, 4, 4); ctx.fillRect(walk ? 2 : 0, -4, 4, 4);
+    ctx.fillStyle = '#ff4d4d'; ctx.fillRect(-5, -18, 10, 9); ctx.fillStyle = '#ffd9a0'; ctx.fillRect(-3, -25, 8, 7); ctx.fillStyle = '#ff4d4d'; ctx.fillRect(-4, -27, 9, 3); ctx.fillRect(1, -25, 7, 2);
+    ctx.fillStyle = '#ffd9a0'; ctx.fillRect(p.mode === 'a' ? 3 : 4, p.mode === 'a' ? -24 : -17, 4, 3);
+    if (p.hammer > 0) {
+      const up = Math.floor(t0 * 8) % 2; ctx.fillStyle = '#b97a3a';
+      if (up) { ctx.fillRect(5, -34, 3, 16); ctx.fillStyle = '#ffd23f'; ctx.fillRect(1, -40, 11, 7); } else { ctx.fillRect(6, -16, 14, 3); ctx.fillStyle = '#ffd23f'; ctx.fillRect(18, -20, 8, 11); }
+    }
+  }
+  ctx.restore();
+}
+function bot() {
+  const o = { L: 0, R: 0, U: 0, D: 0, J: 0 };
+  if (p.mode === 'a') return o;
+  if (p.mode === 'l') { o.U = 1; return o; }
+  // jump incoming barrel
+  const bar = barrels.find(b => b.lv === p.lv && b.st === 'roll' && Math.abs(b.x - p.x) < 26 && b.dir * (p.x - b.x) < 0 && p.hammer <= 0);
+  if (bar && Math.random() < 0.7) { o.J = 1; return o; }
+  if (p.lv === 5) { const l = LAD.find(q => q.lo === 5); if (Math.abs(l.x - p.x) < 3) o.U = 1; else if (l.x > p.x) o.R = 1; else o.L = 1; return o; }
+  const lads = LAD.filter(l => l.lo === p.lv && l.x >= G[p.lv].xl && l.x <= G[p.lv].xr);
+  const l = lads.reduce((b, q) => !b || Math.abs(q.x - p.x) < Math.abs(b.x - p.x) ? q : b, null);
+  if (!l) return o;
+  if (Math.abs(l.x - p.x) < 3) o.U = 1; else if (l.x > p.x) o.R = 1; else o.L = 1;
+  return o;
+}
+A.init(game);
+
+</script>
+</body>
+</html>

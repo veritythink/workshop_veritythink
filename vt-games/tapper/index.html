@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Tapper - Arcade Classic (1983) - Plus Edition</title>
+  <meta name="theme-color" content="#17181e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tapper">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+
+    body {
+      margin: 0;
+      padding: 12px 6px;
+      min-height: 100vh;
+      background-color: #0d0805;
+      background-image:
+        radial-gradient(circle at 50% 30%, #2a1f18 0%, #080503 100%),
+        repeating-linear-gradient(45deg, #110d0a 0px, #110d0a 10px, #0a0705 10px, #0a0705 20px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #fff;
+      justify-content: center;
+      overflow-y: auto;
+      font-family: "Press Start 2P", monospace;
+    }
+
+    /* --- ARCADE CABINET WRAPPER (responsive) --- */
+    #arcade-cabinet {
+      position: relative;
+      width: min(920px, 100%);
+      background: linear-gradient(180deg, #3d2314 0%, #1c0d06 100%);
+      border: clamp(6px, 1.5vw, 12px) solid #5a3821;
+      border-radius: 20px;
+      box-shadow:
+        0 0 50px rgba(0, 0, 0, 0.9),
+        inset 0 0 25px rgba(0, 0, 0, 0.8),
+        inset 0 0 10px rgba(255, 200, 100, 0.2);
+      padding: clamp(8px, 2vw, 20px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #arcade-cabinet::before, #arcade-cabinet::after {
+      content: '';
+      position: absolute;
+      top: 10%;
+      bottom: 10%;
+      width: 14px;
+      background: linear-gradient(90deg, #d4af37, #fff6cc, #aa820a);
+      border-radius: 6px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+    }
+    #arcade-cabinet::before { left: -18px; }
+    #arcade-cabinet::after { right: -18px; }
+    @media (max-width: 980px) {
+      #arcade-cabinet::before, #arcade-cabinet::after { display: none; }
+    }
+
+    /* --- ARCADE MARQUEE --- */
+    #marquee {
+      width: 100%;
+      height: clamp(56px, 10vw, 90px);
+      background: linear-gradient(180deg, #8b0000 0%, #4a0000 100%);
+      border: 4px solid #d4af37;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 20px #ff3300, inset 0 0 15px rgba(255, 255, 255, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #marquee-title {
+      font-size: clamp(22px, 5.5vw, 42px);
+      color: #ffea00;
+      text-shadow: 4px 4px 0px #b30000, -2px -2px 0px #fff, 0 0 15px #ffaa00;
+      letter-spacing: 4px;
+      z-index: 2;
+    }
+
+    .tap-decor {
+      position: absolute;
+      width: clamp(30px, 6vw, 50px);
+      height: clamp(42px, 8.5vw, 70px);
+      background: linear-gradient(135deg, #cc9900, #ffe680, #806000);
+      border-radius: 8px;
+      border: 2px solid #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+    }
+    .tap-decor.left { left: 20px; }
+    .tap-decor.right { right: 20px; }
+    .tap-decor .tap-handle {
+      width: 12px;
+      height: 35px;
+      background: #8b0000;
+      border-radius: 4px;
+      border: 1px solid #ffcc00;
+    }
+
+    /* --- SCREEN CRT BEZEL --- */
+    #screen-bezel {
+      position: relative;
+      width: 100%;
+      background: #000;
+      padding: clamp(8px, 1.8vw, 16px);
+      border-radius: 30px;
+      border: 8px solid #222;
+      box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.1), 0 0 15px rgba(0, 0, 0, 0.8);
+    }
+
+    #screen-wrap { position: relative; width: 100%; max-width: 640px; margin: 0 auto; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-color: #000;
+      border-radius: 20px;
+      border: 12px solid #1a110b;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.9), inset 0 0 15px rgba(255, 255, 255, 0.1);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: none;
+    }
+
+    /* CRT Scanline Overlay (tracks the canvas content box at any size) */
+    #crt-overlay {
+      position: absolute;
+      inset: 12px;
+      border-radius: 12px;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+      background-size: 100% 4px, 6px 100%;
+      pointer-events: none;
+      box-shadow: inset 0 0 80px rgba(0,0,0,0.6);
+    }
+
+    /* Woodgrain Control Panel Deck */
+    .control-panel {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      height: clamp(84px, 16vw, 140px);
+      margin: 12px auto 0;
+      background: linear-gradient(180deg, #6a3416 0%, #3d1c0a 100%);
+      border: 4px solid #221006;
+      border-top: 6px solid #8f4820;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.8);
+      display: flex;
+      justify-content: space-evenly;
+      align-items: flex-end;
+      padding-bottom: 12px;
+    }
+
+    .drink-holder {
+      position: absolute;
+      top: 10px;
+      width: clamp(30px, 6vw, 52px);
+      height: clamp(58px, 12vw, 110px);
+      background: linear-gradient(90deg, #a88434 0%, #f7e08b 40%, #85621d 100%);
+      border-radius: 8px;
+      border: 2px solid #4a340a;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.7);
+    }
+    .drink-holder.left { left: 8px; }
+    .drink-holder.right { right: 8px; }
+    .drink-rim {
+      width: 100%;
+      height: 24px;
+      background: radial-gradient(ellipse at center, #1a1005 60%, #c49a3c 100%);
+      border-radius: 50%;
+      border: 2px solid #d8ac47;
+    }
+
+    .control-group { display: flex; flex-direction: column; align-items: center; z-index: 2; }
+    .center-group { margin: 0 20px; }
+
+    .joystick { position: relative; width: 60px; height: 65px; display: flex; justify-content: center; align-items: flex-end; transform: scale(clamp(0.6, 1.4vw, 1)); transform-origin: bottom center; }
+    .washer { position: absolute; bottom: 0; width: 46px; height: 14px; background: radial-gradient(ellipse, #111 50%, #444 100%); border-radius: 50%; }
+    .stick { position: absolute; bottom: 8px; width: 10px; height: 38px; background: linear-gradient(90deg, #999, #fff, #555); border-radius: 2px; }
+    .ball-top { position: absolute; top: 0; width: 32px; height: 32px; background: radial-gradient(circle at 35% 35%, #ff4d4d, #990000 70%, #4a0000 100%); border-radius: 50%; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6); }
+
+    .tap-handle { display: flex; flex-direction: column; align-items: center; transform: scale(clamp(0.6, 1.4vw, 1)); transform-origin: bottom center; }
+    .tap-top {
+      width: 26px; height: 42px;
+      background: linear-gradient(180deg, #ffffff 0%, #e6e6e6 70%, #cc0000 70%, #990000 100%);
+      border: 2px solid #222; border-radius: 4px;
+      font-family: monospace; font-size: 9px; font-weight: bold; color: #fff;
+      text-align: center; line-height: 28px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.5);
+    }
+    .tap-stem { width: 8px; height: 18px; background: linear-gradient(90deg, #888, #fff, #444); }
+    .tap-base { width: 28px; height: 10px; background: #111; border-radius: 3px; }
+
+    .brass-plate {
+      margin-top: 6px; padding: 2px 10px;
+      background: linear-gradient(180deg, #ebd181 0%, #a88134 100%);
+      border: 1px solid #573e0e; border-radius: 3px;
+      color: #2b1a03; font-family: sans-serif; font-size: 10px; font-weight: bold; letter-spacing: 1px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    .move-plate { margin-bottom: 6px; }
+
+    /* --- CABINET LOWER CONTROLS BANNER --- */
+    #controls-banner {
+      width: 100%;
+      margin-top: 15px;
+      background: linear-gradient(180deg, #111 0%, #222 100%);
+      border: 3px solid #d4af37;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-around;
+      align-items: center;
+      font-size: clamp(8px, 1.6vw, 11px);
+      color: #aaa;
+    }
+
+    /* Platform-specific help: touch help only on coarse pointers.
+       Rules use the banner IDs so they outrank #controls-banner's display:flex. */
+    #controls-banner-touch { display: none; }
+    body.is-touch #controls-banner { display: none; }
+    body.is-touch #controls-banner-touch { display: flex; }
+    #controls-banner-touch {
+      width: 100%;
+      margin-top: 15px;
+      background: linear-gradient(180deg, #111 0%, #222 100%);
+      border: 3px solid #d4af37;
+      border-radius: 10px;
+      padding: 12px;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-around;
+      align-items: center;
+      font-size: clamp(8px, 1.6vw, 11px);
+      color: #aaa;
+    }
+
+    .key-badge {
+      background: #333; color: #ffea00;
+      padding: 4px 8px; border-radius: 4px; border: 1px solid #666;
+      font-size: clamp(7px, 1.4vw, 10px);
+      display: inline-block; margin: 2px;
+    }
+  
+    /* Large pause/mute buttons for touch: the canvas HUD icons are too small to hit on phones */
+    .touch-actions { display: flex; gap: 10px; width: 100%; justify-content: center; margin-top: 10px; }
+    .touch-action-btn {
+      font-family: "Press Start 2P", monospace;
+      font-size: 11px;
+      padding: 14px 18px;
+      min-height: 48px;
+      min-width: 118px;
+      background: linear-gradient(180deg, #d4af37 0%, #a8842a 100%);
+      color: #1c0d06;
+      border: 2px solid #6b5118;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .touch-action-btn:active { transform: translateY(1px); }
+  </style>
+</head>
+<body>
+
+  <div id="arcade-cabinet">
+    <div id="marquee">
+      <div class="tap-decor left"><div class="tap-handle"></div></div>
+      <div id="marquee-title">TAPPER</div>
+      <div class="tap-decor right"><div class="tap-handle"></div></div>
+    </div>
+
+    <div id="screen-bezel">
+      <div id="screen-wrap">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div id="crt-overlay"></div>
+      </div>
+      <div class="control-panel">
+        <div class="drink-holder left"><div class="drink-rim"></div></div>
+        <div class="control-group">
+          <div class="tap-handle"><div class="tap-top">BUD</div><div class="tap-stem"></div><div class="tap-base"></div></div>
+          <div class="brass-plate">POUR</div>
+        </div>
+        <div class="control-group center-group">
+          <div class="brass-plate move-plate">MOVE BARTENDER</div>
+          <div class="joystick"><div class="ball-top"></div><div class="stick"></div><div class="washer"></div></div>
+        </div>
+        <div class="control-group">
+          <div class="tap-handle"><div class="tap-top">BUD</div><div class="tap-stem"></div><div class="tap-base"></div></div>
+          <div class="brass-plate">POUR</div>
+        </div>
+        <div class="drink-holder right"><div class="drink-rim"></div></div>
+      </div>
+    </div>
+
+    <div id="controls-banner" class="kbd-help">
+      <div><span class="key-badge">UP / DOWN</span> Lane</div>
+      <div><span class="key-badge">LEFT / RIGHT</span> Run</div>
+      <div><span class="key-badge">SPACE</span> Pour (hold to keep pouring)</div>
+      <div><span class="key-badge">P</span> Pause</div>
+      <div><span class="key-badge">M</span> Mute</div>
+    </div>
+    <div id="controls-banner-touch" class="touch-help">
+      <div><span class="key-badge">TAP A BAR</span> Run there</div>
+      <div><span class="key-badge">HOLD RIGHT END</span> Pour</div>
+      <div class="touch-actions">
+        <button type="button" id="btn-pause" class="touch-action-btn">&#9208; PAUSE</button>
+        <button type="button" id="btn-mute" class="touch-action-btn">&#128266; SOUND</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ============================================================================
+// AUDIO ENGINE (WEB AUDIO API SYNTHESIZER)
+// ============================================================================
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.isMuted = false;
+    this.musicInterval = null;
+    this.themeWave = 'square';
+    this.themeTempo = 1;
+    this.themeTranspose = 0;
+  }
+
+  toggleMute() {
+    this.isMuted = !this.isMuted;
+    if (!this.isMuted && this.ctx) this.playTip(); // audible "sound is on" confirmation
+    if (typeof updateTouchButtons === 'function') updateTouchButtons();
+  }
+
+  init() {
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (!this.unlocked) {
+      this.unlocked = true;
+      // Silent one-sample blip inside the user gesture unlocks audio on iOS/Android
+      try {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0;
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.01);
+      } catch (e) {}
+    }
+  }
+
+  playMusic(theme) {
+    this.init();
+    this.stopMusic();
+    if (theme) {
+      this.themeWave = theme.wave;
+      this.themeTempo = theme.tempo;
+      this.themeTranspose = theme.transpose;
+    }
+    // "Oh! Susanna" 8-bit melody notes in Hz
+    const base = [
+      261.63, 293.66, 329.63, 392.00, 392.00, 440.00, 392.00, 329.63,
+      261.63, 293.66, 329.63, 329.63, 293.66, 261.63, 293.66,
+      261.63, 293.66, 329.63, 392.00, 392.00, 440.00, 392.00, 329.63,
+      261.63, 293.66, 329.63, 329.63, 293.66, 293.66, 261.63
+    ];
+    const mult = Math.pow(2, this.themeTranspose / 12);
+    const notes = base.map(n => n * mult);
+    let noteIndex = 0;
+
+    this.musicInterval = setInterval(() => {
+      if (gameState !== 'PLAYING' || this.isMuted) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = this.themeWave;
+      osc.frequency.setValueAtTime(notes[noteIndex], this.ctx.currentTime);
+      gain.gain.setValueAtTime(0.025, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.18);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.18);
+      noteIndex = (noteIndex + 1) % notes.length;
+    }, 200 / this.themeTempo);
+  }
+
+  stopMusic() {
+    if (this.musicInterval) {
+      clearInterval(this.musicInterval);
+      this.musicInterval = null;
+    }
+  }
+
+  blip(freqA, freqB, dur, type, vol) {
+    if (!this.ctx || this.isMuted) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqA, this.ctx.currentTime);
+    if (freqB) osc.frequency.exponentialRampToValueAtTime(freqB, this.ctx.currentTime + dur);
+    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + dur);
+  }
+
+  playPour() {
+    if (!this.ctx || this.isMuted) return;
+    const bufferSize = this.ctx.sampleRate * 0.15;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(400, this.ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(1200, this.ctx.currentTime + 0.15);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start();
+  }
+
+  playCatch() {
+    if (!this.ctx || this.isMuted) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(523.25, this.ctx.currentTime);
+    osc.frequency.setValueAtTime(659.25, this.ctx.currentTime + 0.05);
+    osc.frequency.setValueAtTime(783.99, this.ctx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(); osc.stop(this.ctx.currentTime + 0.2);
+  }
+
+  playCrash() { this.blip(300, 40, 0.3, 'sawtooth', 0.4); }
+  playTip() {
+    if (!this.ctx || this.isMuted) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(987.77, this.ctx.currentTime);
+    osc.frequency.setValueAtTime(1318.51, this.ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(); osc.stop(this.ctx.currentTime + 0.25);
+  }
+  playStep() { this.blip(150, 80, 0.04, 'triangle', 0.15); }
+  playLevelStart() { this.blip(392, 784, 0.25, 'square', 0.2); }
+}
+
+const sound = new SoundEngine();
+
+
+// Show touch instructions on phones/tablets, keyboard instructions elsewhere
+const IS_TOUCH = (navigator.maxTouchPoints > 0) ||
+  (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+if (IS_TOUCH) document.body.classList.add('is-touch');
+
+// ============================================================================
+// THEMES - one per level, cycling (like the original's different bars)
+// ============================================================================
+const THEMES = [
+  {
+    name: 'SALOON', wave: 'square', tempo: 1.0, transpose: 0,
+    wall: '#1c0f0a', barTop: '#8b4513', barTrim: '#d4af37', barFront: '#5c2c0c',
+    keg: '#a52a2a', door: '#5c3a21',
+    patrons: ['cowboy', 'prospector', 'lady']
+  },
+  {
+    name: 'SPORTS BAR', wave: 'triangle', tempo: 1.15, transpose: 2,
+    wall: '#0a1a26', barTop: '#1a4a8a', barTrim: '#c0c0c0', barFront: '#0d2c55',
+    keg: '#cc6600', door: '#2a4a6a',
+    patrons: ['jock', 'fan', 'coach']
+  },
+  {
+    name: 'PUNK CLUB', wave: 'sawtooth', tempo: 1.3, transpose: 5,
+    wall: '#1a0a1a', barTop: '#3a3a3a', barTrim: '#ff00aa', barFront: '#222222',
+    keg: '#660066', door: '#3a1a3a',
+    patrons: ['mohawk', 'spike', 'rocker']
+  },
+  {
+    name: 'SPACE BAR', wave: 'sine', tempo: 1.45, transpose: 7,
+    wall: '#050512', barTop: '#2a2a5a', barTrim: '#00ffcc', barFront: '#16163a',
+    keg: '#006666', door: '#1a1a3a',
+    patrons: ['alien', 'robot', 'astronaut']
+  }
+];
+
+// ============================================================================
+// GAME INITIALIZATION & CONSTANTS
+// ============================================================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const LANES = 4;
+const LANE_Y = [160, 260, 360, 460];
+const BAR_LEFT = 140;
+const BAR_RIGHT = 680;
+const TAP_X = 690;
+
+// 'TITLE', 'PLAYING', 'LEVEL_INTRO', 'LEVEL_COMPLETE', 'PAUSED', 'GAMEOVER'
+let gameState = 'TITLE';
+let score = 0;
+let lives = 3;
+let level = 1;
+let spawnTimer = 0;
+let levelCustomersLeft = 0;
+let shakeT = 0;
+let stateTimer = 0;
+let newHighScore = false;
+
+let highScore = 0;
+try { highScore = parseInt(localStorage.getItem('tapper_highscore') || '0', 10) || 0; } catch (e) {}
+function saveHighScore() {
+  try { localStorage.setItem('tapper_highscore', String(highScore)); } catch (e) {}
+}
+
+const player = { lane: 0, x: TAP_X, isPouring: false, pourProgress: 0, speed: 6, targetX: null };
+
+let customers = [];
+let fullMugs = [];
+let emptyMugs = [];
+let tips = [];
+let particles = [];
+
+let wantPour = false;   // touch: pouring requested once at the tap
+let pointerDown = false;
+
+function currentTheme() { return THEMES[(level - 1) % THEMES.length]; }
+
+// ============================================================================
+// INPUT - KEYBOARD
+// ============================================================================
+const keys = {};
+
+window.addEventListener('keydown', (e) => {
+  sound.init();
+
+  if (e.key === 'm' || e.key === 'M') { sound.toggleMute(); return; }
+
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+    e.preventDefault();
+  }
+
+  if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+    togglePause();
+    return;
+  }
+
+  if (gameState === 'TITLE' || gameState === 'GAMEOVER') {
+    if (e.key === ' ' || e.key === 'Enter') {
+      resetGame();
+      gameState = 'LEVEL_INTRO';
+      stateTimer = 110;
+      sound.playLevelStart();
+    }
+    return;
+  }
+
+  if (gameState !== 'PLAYING') return;
+
+  if (!keys[e.key]) {
+    keys[e.key] = true;
+    if (e.key === 'ArrowUp' && player.lane > 0) {
+      player.lane--;
+      player.targetX = null;
+      sound.playStep();
+    } else if (e.key === 'ArrowDown' && player.lane < LANES - 1) {
+      player.lane++;
+      player.targetX = null;
+      sound.playStep();
+    }
+  }
+});
+
+window.addEventListener('keyup', (e) => { keys[e.key] = false; });
+
+function togglePause() {
+  if (gameState === 'PLAYING') {
+    gameState = 'PAUSED';
+    sound.stopMusic();
+  } else if (gameState === 'PAUSED') {
+    gameState = 'PLAYING';
+    sound.playMusic(currentTheme());
+  }
+  updateTouchButtons();
+}
+
+
+// Large touch buttons for pause and mute (canvas HUD icons are too small on phones)
+function updateTouchButtons() {
+  const pb = document.getElementById('btn-pause');
+  if (pb) pb.textContent = gameState === 'PAUSED' ? '\u25b6 RESUME' : '\u23f8 PAUSE';
+  const mb = document.getElementById('btn-mute');
+  if (mb) mb.textContent = sound.isMuted ? '\ud83d\udd07 MUTED' : '\ud83d\udd0a SOUND';
+}
+(function wireTouchButtons() {
+  const pb = document.getElementById('btn-pause');
+  if (pb) pb.addEventListener('click', () => { sound.init(); togglePause(); });
+  const mb = document.getElementById('btn-mute');
+  if (mb) mb.addEventListener('click', () => { sound.init(); sound.toggleMute(); });
+})();
+
+// Auto-pause when the tab loses focus
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && gameState === 'PLAYING') togglePause();
+});
+
+// ============================================================================
+// INPUT - POINTER (touch + mouse), in canvas coordinates
+// ============================================================================
+function pointerPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (canvas.width / rect.width),
+    y: (e.clientY - rect.top) * (canvas.height / rect.height)
+  };
+}
+
+// HUD icon hitboxes (canvas coords): pause and mute
+const PAUSE_BOX = { x: 752, y: 18, w: 36, h: 36 };
+const MUTE_BOX = { x: 700, y: 18, w: 36, h: 36 };
+function inBox(p, b) { return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h; }
+
+function nearestLane(y) {
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i < LANES; i++) {
+    const d = Math.abs(y - LANE_Y[i]);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  return best;
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  sound.init();
+  pointerDown = true;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  const p = pointerPos(e);
+
+  if (inBox(p, MUTE_BOX)) { sound.toggleMute(); return; }
+
+  if (gameState === 'TITLE' || gameState === 'GAMEOVER') {
+    resetGame();
+    gameState = 'LEVEL_INTRO';
+    stateTimer = 110;
+    sound.playLevelStart();
+    return;
+  }
+
+  if (inBox(p, PAUSE_BOX)) { togglePause(); return; }
+  if (gameState !== 'PLAYING') return;
+
+  applyPointerMove(p, true);
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!pointerDown || gameState !== 'PLAYING') return;
+  e.preventDefault();
+  applyPointerMove(pointerPos(e), false);
+});
+
+function endPointer(e) {
+  pointerDown = false;
+  wantPour = false;
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+
+function applyPointerMove(p, isTap) {
+  // Right end of the bar: run to the tap and pour
+  if (p.x >= TAP_X - 90) {
+    player.targetX = TAP_X;
+    wantPour = true;
+  } else {
+    player.targetX = Math.max(BAR_LEFT + 20, Math.min(TAP_X, p.x));
+    wantPour = false;
+  }
+  const lane = nearestLane(p.y);
+  if (lane !== player.lane) {
+    player.lane = lane;
+    sound.playStep();
+  }
+}
+
+// ============================================================================
+// GAME LOGIC
+// ============================================================================
+function resetGame() {
+  score = 0;
+  lives = 3;
+  level = 1;
+  newHighScore = false;
+  startLevel();
+}
+
+function startLevel() {
+  customers = [];
+  fullMugs = [];
+  emptyMugs = [];
+  tips = [];
+  particles = [];
+  player.lane = 0;
+  player.x = TAP_X;
+  player.targetX = null;
+  player.isPouring = false;
+  player.pourProgress = 0;
+  wantPour = false;
+  levelCustomersLeft = 6 + level * 3;
+  spawnTimer = 0;
+  sound.playMusic(currentTheme());
+}
+
+function spawnCustomer() {
+  if (levelCustomersLeft <= 0) return;
+  const theme = currentTheme();
+
+  // Avoid two customers spawning stacked in the same lane
+  let lane = Math.floor(Math.random() * LANES);
+  let blocked = false;
+  for (let tries = 0; tries < LANES; tries++) {
+    blocked = customers.some(c => c.lane === lane && c.state === 'walking' && c.x < BAR_LEFT + 70);
+    if (!blocked) break;
+    lane = (lane + 1) % LANES;
+  }
+  if (blocked) return; // every lane has a fresh customer at the door; wait a cycle
+
+  const type = theme.patrons[Math.floor(Math.random() * theme.patrons.length)];
+  customers.push({
+    lane: lane,
+    x: BAR_LEFT,
+    speed: 0.6 + Math.random() * 0.4 + level * 0.12,
+    state: 'walking',
+    drinkTimer: 0,
+    type: type
+  });
+  levelCustomersLeft--;
+}
+
+function update() {
+  if (gameState === 'LEVEL_INTRO') {
+    stateTimer--;
+    if (stateTimer <= 0) gameState = 'PLAYING';
+    return;
+  }
+  if (gameState !== 'PLAYING') return;
+
+  if (shakeT > 0) shakeT--;
+
+  // Spawning
+  spawnTimer++;
+  if (spawnTimer > Math.max(70, 170 - level * 12)) {
+    spawnCustomer();
+    spawnTimer = 0;
+  }
+
+  // Movement: keyboard arrows move directly; touch sets a target to run to
+  if (keys['ArrowLeft']) {
+    player.targetX = null;
+    player.x = Math.max(BAR_LEFT + 20, player.x - player.speed);
+  } else if (keys['ArrowRight']) {
+    player.targetX = null;
+    player.x = Math.min(TAP_X, player.x + player.speed);
+  } else if (player.targetX !== null) {
+    const dx = player.targetX - player.x;
+    if (Math.abs(dx) <= player.speed) {
+      player.x = player.targetX;
+      if (!wantPour) player.targetX = null;
+    } else {
+      player.x += Math.sign(dx) * player.speed;
+    }
+  }
+
+  // Pouring: short timed pour so the progress bar actually fills, then serve
+  const pourRequested = (keys[' '] || wantPour) && player.x >= TAP_X - 10;
+  if (pourRequested) {
+    if (!player.isPouring) {
+      player.isPouring = true;
+      player.pourProgress = 0;
+      sound.playPour();
+    }
+    player.pourProgress += 1 / 14;
+    if (player.pourProgress >= 1) {
+      fullMugs.push({ lane: player.lane, x: TAP_X - 25, speed: 4.5 });
+      player.pourProgress = 0;
+      player.isPouring = false;
+      if (wantPour) wantPour = false; // touch pours one mug per press-hold cycle start
+    }
+  } else {
+    player.isPouring = false;
+    player.pourProgress = 0;
+  }
+
+  // Full mugs sliding toward the customers
+  for (let i = fullMugs.length - 1; i >= 0; i--) {
+    const mug = fullMugs[i];
+    mug.x -= mug.speed;
+
+    let served = false;
+    for (const c of customers) {
+      if (c.lane === mug.lane && c.state === 'walking' && Math.abs(c.x - mug.x) < 25) {
+        c.state = 'drinking';
+        c.drinkTimer = Math.max(35, 65 - level * 4);
+        served = true;
+        score += 100;
+        sound.playCatch();
+        if (Math.random() < 0.3) {
+          tips.push({ lane: c.lane, x: c.x, value: 1000 + level * 250, life: 480 });
+        }
+        break;
+      }
+    }
+
+    if (served) {
+      fullMugs.splice(i, 1);
+      continue;
+    }
+
+    if (mug.x <= BAR_LEFT - 10) {
+      createSpillParticles(BAR_LEFT, LANE_Y[mug.lane]);
+      sound.playCrash();
+      shakeT = 12;
+      fullMugs.splice(i, 1);
+      loseLife();
+      return;
+    }
+  }
+
+  // Customers
+  for (let i = customers.length - 1; i >= 0; i--) {
+    const c = customers[i];
+
+    if (c.state === 'walking') {
+      c.x += c.speed;
+      if (c.x >= TAP_X - 20) {
+        customers.splice(i, 1);
+        sound.playCrash();
+        shakeT = 12;
+        loseLife();
+        return;
+      }
+    } else if (c.state === 'drinking') {
+      c.x -= 1.5;
+      c.drinkTimer--;
+      if (c.x <= BAR_LEFT) {
+        customers.splice(i, 1); // pushed out the door, no empty mug
+      } else if (c.drinkTimer <= 0) {
+        emptyMugs.push({ lane: c.lane, x: c.x + 10, speed: 3.0 });
+        customers.splice(i, 1);
+      }
+    }
+  }
+
+  // Empty mugs sliding back toward the bartender
+  for (let i = emptyMugs.length - 1; i >= 0; i--) {
+    const mug = emptyMugs[i];
+    mug.x += mug.speed;
+
+    if (player.lane === mug.lane && Math.abs(player.x - mug.x) < 25) {
+      emptyMugs.splice(i, 1);
+      score += 100;
+      sound.playCatch();
+      continue;
+    }
+
+    if (mug.x >= TAP_X + 15) {
+      createSpillParticles(TAP_X, LANE_Y[mug.lane]);
+      sound.playCrash();
+      shakeT = 12;
+      emptyMugs.splice(i, 1);
+      loseLife();
+      return;
+    }
+  }
+
+  // Tips: collect, expire with a blink
+  for (let i = tips.length - 1; i >= 0; i--) {
+    const t = tips[i];
+    t.life--;
+    if (t.life <= 0) { tips.splice(i, 1); continue; }
+    if (player.lane === t.lane && Math.abs(player.x - t.x) < 20) {
+      score += t.value;
+      sound.playTip();
+      tips.splice(i, 1);
+    }
+  }
+
+  // Particles with gravity
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.25;
+    p.life--;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  // Level clear
+  if (levelCustomersLeft <= 0 && customers.length === 0 && fullMugs.length === 0 && emptyMugs.length === 0) {
+    level++;
+    gameState = 'LEVEL_INTRO';
+    stateTimer = 110;
+    sound.playLevelStart();
+    startLevel();
+  }
+}
+
+function createSpillParticles(x, y) {
+  for (let i = 0; i < 24; i++) {
+    particles.push({
+      x: x,
+      y: y,
+      vx: (Math.random() - 0.5) * 8,
+      vy: (Math.random() - 1.2) * 6,
+      life: 30,
+      color: Math.random() < 0.5 ? '#ffea00' : (Math.random() < 0.5 ? '#ffffff' : '#ffaa00')
+    });
+  }
+}
+
+function loseLife() {
+  lives--;
+  sound.stopMusic();
+  if (lives <= 0) {
+    gameState = 'GAMEOVER';
+    if (score > highScore) {
+      highScore = score;
+      newHighScore = true;
+      saveHighScore();
+    }
+  } else {
+    customers = [];
+    fullMugs = [];
+    emptyMugs = [];
+    tips = [];
+    particles = [];
+    player.x = TAP_X;
+    player.targetX = null;
+    wantPour = false;
+    gameState = 'LEVEL_INTRO';
+    stateTimer = 60;
+  }
+}
+
+// ============================================================================
+// RENDERING
+// ============================================================================
+function draw() {
+  ctx.save();
+  if (shakeT > 0 && gameState === 'PLAYING') {
+    ctx.translate((Math.random() - 0.5) * shakeT, (Math.random() - 0.5) * shakeT);
+  }
+
+  ctx.fillStyle = '#0a0a16';
+  ctx.fillRect(-20, -20, canvas.width + 40, canvas.height + 40);
+
+  if (gameState === 'TITLE') {
+    drawTitleScreen();
+    ctx.restore();
+    return;
+  }
+
+  drawSaloonBackground();
+
+  for (const tip of tips) {
+    if (tip.life < 120 && Math.floor(tip.life / 10) % 2 === 0) continue; // blink before expiring
+    ctx.fillStyle = '#ffea00';
+    ctx.beginPath();
+    ctx.arc(tip.x, LANE_Y[tip.lane] + 8, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.font = '8px "Press Start 2P"';
+    ctx.fillText('$', tip.x - 3, LANE_Y[tip.lane] + 11);
+  }
+
+  for (const c of customers) drawCustomer(c);
+  for (const mug of fullMugs) drawMug(mug.x, LANE_Y[mug.lane] + 4, true);
+  for (const mug of emptyMugs) drawMug(mug.x, LANE_Y[mug.lane] + 4, false);
+
+  drawBartender();
+
+  for (const p of particles) {
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 4, 4);
+  }
+
+  drawHUD();
+
+  if (gameState === 'LEVEL_INTRO') {
+    const theme = currentTheme();
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(0, 220, canvas.width, 150);
+    ctx.fillStyle = '#ffea00';
+    ctx.font = '24px "Press Start 2P"';
+    ctx.textAlign = 'center';
+    ctx.fillText('LEVEL ' + level, canvas.width / 2, 275);
+    ctx.fillStyle = '#00ffcc';
+    ctx.font = '18px "Press Start 2P"';
+    ctx.fillText(theme.name, canvas.width / 2, 320);
+    if (lives < 3 || levelCustomersLeft !== 6 + level * 3) {
+      ctx.fillStyle = '#aaa';
+      ctx.font = '10px "Press Start 2P"';
+      ctx.fillText('GET READY', canvas.width / 2, 350);
+    }
+  } else if (gameState === 'LEVEL_COMPLETE') {
+    ctx.fillStyle = '#ffea00';
+    ctx.font = '20px "Press Start 2P"';
+    ctx.textAlign = 'center';
+    ctx.fillText('LEVEL CLEAR!', canvas.width / 2, 280);
+  } else if (gameState === 'PAUSED') {
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffea00';
+    ctx.font = '28px "Press Start 2P"';
+    ctx.textAlign = 'center';
+    ctx.fillText('PAUSED', canvas.width / 2, 280);
+    ctx.fillStyle = '#fff';
+    ctx.font = '12px "Press Start 2P"';
+    ctx.fillText(IS_TOUCH ? 'TAP THE PAUSE ICON TO RESUME' : 'PRESS P OR TAP TO RESUME', canvas.width / 2, 330);
+  } else if (gameState === 'GAMEOVER') {
+    ctx.fillStyle = '#ff3333';
+    ctx.font = '28px "Press Start 2P"';
+    ctx.textAlign = 'center';
+    ctx.fillText('GAME OVER', canvas.width / 2, 250);
+    if (newHighScore) {
+      ctx.fillStyle = '#ffea00';
+      ctx.font = '14px "Press Start 2P"';
+      ctx.fillText('NEW HIGH SCORE!', canvas.width / 2, 300);
+    }
+    ctx.fillStyle = '#fff';
+    ctx.font = '14px "Press Start 2P"';
+    ctx.fillText('SCORE: ' + score, canvas.width / 2, 340);
+    ctx.fillText('BEST: ' + highScore, canvas.width / 2, 370);
+    ctx.font = '12px "Press Start 2P"';
+    ctx.fillText('PRESS SPACE / TAP TO RESTART', canvas.width / 2, 430);
+  }
+
+  ctx.restore();
+}
+
+function drawSaloonBackground() {
+  const theme = currentTheme();
+
+  ctx.fillStyle = theme.wall;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Space theme gets stars
+  if (theme.name === 'SPACE BAR') {
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 40; i++) {
+      const sx = (i * 197) % canvas.width;
+      const sy = (i * 89) % canvas.height;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+  }
+
+  // Top banner (Budweiser branding kept per Andrej)
+  ctx.fillStyle = '#8b0000';
+  ctx.fillRect(250, 20, 300, 50);
+  ctx.strokeStyle = '#d4af37';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(250, 20, 300, 50);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '16px "Press Start 2P"';
+  ctx.textAlign = 'center';
+  ctx.fillText('BUDWEISER', 400, 52);
+
+  for (let i = 0; i < LANES; i++) {
+    const y = LANE_Y[i];
+
+    // Door on the left
+    ctx.fillStyle = theme.door;
+    ctx.fillRect(BAR_LEFT - 40, y - 35, 30, 45);
+    ctx.fillStyle = theme.barTrim;
+    ctx.fillRect(BAR_LEFT - 35, y - 20, 5, 5);
+
+    // Bar counter
+    ctx.fillStyle = theme.barTop;
+    ctx.fillRect(BAR_LEFT, y, BAR_RIGHT - BAR_LEFT, 18);
+    ctx.fillStyle = theme.barTrim;
+    ctx.fillRect(BAR_LEFT, y, BAR_RIGHT - BAR_LEFT, 4);
+    ctx.fillStyle = theme.barFront;
+    ctx.fillRect(BAR_LEFT, y + 18, BAR_RIGHT - BAR_LEFT, 12);
+
+    // Keg / tap on the right wall
+    ctx.fillStyle = theme.keg;
+    ctx.beginPath();
+    ctx.arc(TAP_X + 25, y - 10, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = theme.barTrim;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = theme.barTrim;
+    ctx.fillRect(TAP_X + 5, y - 15, 12, 6);
+    ctx.fillRect(TAP_X + 8, y - 28, 6, 18);
+  }
+}
+
+function drawBartender() {
+  const baseY = LANE_Y[player.lane] - 38;
+  const baseX = player.x - 12;
+
+  ctx.fillStyle = '#8b4513';
+  ctx.fillRect(baseX + 6, baseY + 30, 6, 14);
+  ctx.fillRect(baseX + 14, baseY + 30, 6, 14);
+  ctx.fillStyle = '#d4af37';
+  ctx.fillRect(baseX + 4, baseY + 42, 9, 5);
+  ctx.fillRect(baseX + 13, baseY + 42, 9, 5);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(baseX + 2, baseY + 14, 6, 12);
+  ctx.fillRect(baseX + 18, baseY + 14, 6, 12);
+  ctx.fillStyle = '#1e3f8a';
+  ctx.fillRect(baseX + 7, baseY + 12, 12, 18);
+  ctx.fillStyle = '#ffaa00';
+  ctx.fillRect(baseX + 12, baseY + 18, 2, 2);
+  ctx.fillRect(baseX + 12, baseY + 23, 2, 2);
+  ctx.fillStyle = '#ffcc99';
+  ctx.fillRect(baseX + 8, baseY + 2, 10, 11);
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(baseX + 7, baseY, 12, 4);
+  ctx.fillStyle = '#cc0000';
+  ctx.fillRect(baseX + 9, baseY + 11, 8, 4);
+
+  // Pouring progress bar (now actually fills)
+  if (player.isPouring) {
+    ctx.fillStyle = '#222';
+    ctx.fillRect(baseX - 4, baseY - 10, 32, 6);
+    ctx.fillStyle = '#ffea00';
+    ctx.fillRect(baseX - 3, baseY - 9, 30 * Math.min(1, player.pourProgress), 4);
+  }
+}
+
+function drawCustomer(c) {
+  const y = LANE_Y[c.lane] - 28;
+  const x = c.x;
+  const r = (fill) => { ctx.fillStyle = fill; };
+
+  switch (c.type) {
+    // --- SALOON ---
+    case 'cowboy':
+      r('#006600'); ctx.fillRect(x - 14, y - 16, 28, 5); ctx.fillRect(x - 8, y - 22, 16, 7);
+      r('#ffcc99'); ctx.fillRect(x - 8, y - 11, 16, 10);
+      r('#cc3300'); ctx.fillRect(x - 10, y - 1, 20, 18);
+      break;
+    case 'prospector':
+      r('#777777'); ctx.fillRect(x - 10, y - 18, 20, 6);          // grey hair
+      r('#ffcc99'); ctx.fillRect(x - 8, y - 12, 16, 8);
+      r('#dddddd'); ctx.fillRect(x - 6, y - 4, 12, 6);             // beard
+      r('#7a5c2e'); ctx.fillRect(x - 10, y + 1, 20, 16);           // brown coat
+      break;
+    case 'lady':
+      r('#aa3366'); ctx.fillRect(x - 11, y - 20, 22, 8);           // bonnet
+      r('#ffcc99'); ctx.fillRect(x - 8, y - 13, 16, 9);
+      r('#dd5599'); ctx.fillRect(x - 11, y - 4, 22, 21);           // dress
+      break;
+    // --- SPORTS BAR ---
+    case 'jock':
+      r('#ffffff'); ctx.fillRect(x - 10, y - 20, 20, 4);           // headband
+      r('#5a3a1a'); ctx.fillRect(x - 10, y - 24, 20, 5);           // hair
+      r('#ffcc99'); ctx.fillRect(x - 8, y - 16, 16, 10);
+      r('#00aa44'); ctx.fillRect(x - 10, y - 6, 20, 20);           // jersey
+      r('#ffffff'); ctx.fillRect(x - 3, y - 4, 6, 8);              // number stripe
+      break;
+    case 'fan':
+      r('#cc0000'); ctx.fillRect(x - 10, y - 20, 20, 6);           // cap
+      ctx.fillRect(x + 6, y - 17, 10, 3);                          // cap brim
+      r('#f3a17c'); ctx.fillRect(x - 8, y - 14, 16, 10);
+      r('#0055aa'); ctx.fillRect(x - 10, y - 4, 20, 18);
+      break;
+    case 'coach':
+      r('#333333'); ctx.fillRect(x - 9, y - 20, 18, 6);            // hair
+      r('#e0986c'); ctx.fillRect(x - 8, y - 14, 16, 10);
+      r('#eeeeee'); ctx.fillRect(x - 10, y - 4, 20, 18);           // polo
+      r('#c0c0c0'); ctx.fillRect(x - 2, y - 2, 4, 6);              // whistle
+      break;
+    // --- PUNK CLUB ---
+    case 'mohawk':
+      r('#ff00aa'); ctx.fillRect(x - 3, y - 26, 6, 12);            // mohawk
+      r('#e0986c'); ctx.fillRect(x - 8, y - 14, 16, 10);
+      r('#222222'); ctx.fillRect(x - 10, y - 4, 20, 18);
+      r('#c0c0c0'); ctx.fillRect(x - 12, y - 4, 3, 3); ctx.fillRect(x + 9, y - 4, 3, 3); // shoulder spikes
+      break;
+    case 'spike':
+      r('#00ffcc'); ctx.fillRect(x - 10, y - 22, 4, 8); ctx.fillRect(x - 2, y - 24, 4, 10); ctx.fillRect(x + 6, y - 22, 4, 8); // spikes
+      r('#f3a17c'); ctx.fillRect(x - 8, y - 14, 16, 10);
+      r('#8e44ad'); ctx.fillRect(x - 12, y - 4, 24, 18);           // leather vest
+      break;
+    case 'rocker':
+      r('#111111'); ctx.fillRect(x - 12, y - 20, 24, 10);          // big hair
+      ctx.fillRect(x - 12, y - 10, 4, 12); ctx.fillRect(x + 8, y - 10, 4, 12);
+      r('#e0986c'); ctx.fillRect(x - 8, y - 12, 16, 8);
+      r('#aa0000'); ctx.fillRect(x - 10, y - 4, 20, 18);           // red jacket
+      break;
+    // --- SPACE BAR ---
+    case 'alien':
+      r('#33ff66'); ctx.fillRect(x - 8, y - 18, 16, 14);           // big green head
+      ctx.fillRect(x - 4, y - 24, 2, 6); ctx.fillRect(x + 2, y - 24, 2, 6); // antennae
+      r('#003300'); ctx.fillRect(x - 5, y - 13, 4, 4); ctx.fillRect(x + 2, y - 13, 4, 4); // eyes
+      r('#226622'); ctx.fillRect(x - 9, y - 4, 18, 18);
+      break;
+    case 'robot':
+      r('#99aabb'); ctx.fillRect(x - 9, y - 20, 18, 14);           // boxy head
+      r('#ff0000'); ctx.fillRect(x - 5, y - 15, 4, 3); ctx.fillRect(x + 1, y - 15, 4, 3); // eyes
+      r('#ffea00'); ctx.fillRect(x - 1, y - 24, 2, 4);             // antenna light
+      r('#667788'); ctx.fillRect(x - 10, y - 6, 20, 20);           // body
+      r('#334455'); ctx.fillRect(x - 4, y, 8, 8);                  // chest panel
+      break;
+    case 'astronaut':
+      r('#eeeeee'); ctx.fillRect(x - 11, y - 22, 22, 18);          // helmet
+      r('#88ccff'); ctx.fillRect(x - 7, y - 17, 14, 9);            // visor
+      r('#dddddd'); ctx.fillRect(x - 10, y - 4, 20, 18);           // suit
+      r('#cc0000'); ctx.fillRect(x - 2, y, 4, 4);                  // chest light
+      break;
+    default:
+      r('#ffcc99'); ctx.fillRect(x - 8, y - 14, 16, 10);
+      r('#0055aa'); ctx.fillRect(x - 10, y - 4, 20, 18);
+  }
+
+  if (c.state === 'drinking') drawMug(x + 12, y + 8, true);
+}
+
+function drawMug(x, y, isFull) {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x - 6, y - 10, 12, 14);
+  if (isFull) {
+    ctx.fillStyle = '#ffaa00';
+    ctx.fillRect(x - 4, y - 6, 8, 9);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x - 5, y - 10, 10, 4);
+  } else {
+    ctx.fillStyle = '#1c0f0a';
+    ctx.fillRect(x - 4, y - 8, 8, 11);
+  }
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 5, y - 7, 4, 8);
+}
+
+function drawHUD() {
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffff00';
+  ctx.font = '14px "Press Start 2P"';
+  ctx.fillText('SCORE: ' + score, 30, 40);
+
+  ctx.textAlign = 'right';
+  ctx.fillText('LEVEL: ' + level, MUTE_BOX.x - 16, 40);
+
+  ctx.textAlign = 'left';
+  ctx.font = '10px "Press Start 2P"';
+  ctx.fillStyle = '#aaa';
+  ctx.fillText('BEST: ' + Math.max(highScore, score), 30, 62);
+
+  // Mute icon
+  ctx.fillStyle = sound.isMuted ? '#ff3333' : '#888888';
+  ctx.fillRect(MUTE_BOX.x + 8, MUTE_BOX.y + 10, 8, 14);
+  ctx.beginPath();
+  ctx.moveTo(MUTE_BOX.x + 16, MUTE_BOX.y + 10);
+  ctx.lineTo(MUTE_BOX.x + 26, MUTE_BOX.y + 4);
+  ctx.lineTo(MUTE_BOX.x + 26, MUTE_BOX.y + 30);
+  ctx.lineTo(MUTE_BOX.x + 16, MUTE_BOX.y + 24);
+  ctx.fill();
+  if (sound.isMuted) {
+    ctx.strokeStyle = '#ff3333';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(MUTE_BOX.x + 4, MUTE_BOX.y + 4);
+    ctx.lineTo(MUTE_BOX.x + 32, MUTE_BOX.y + 30);
+    ctx.stroke();
+  }
+
+  // Pause icon
+  ctx.fillStyle = gameState === 'PAUSED' ? '#ffea00' : '#888888';
+  ctx.fillRect(PAUSE_BOX.x + 9, PAUSE_BOX.y + 8, 6, 18);
+  ctx.fillRect(PAUSE_BOX.x + 21, PAUSE_BOX.y + 8, 6, 18);
+
+  // Lives
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffff00';
+  ctx.font = '14px "Press Start 2P"';
+  ctx.fillText('LIVES:', 30, 580);
+  for (let i = 0; i < lives; i++) drawMug(130 + i * 22, 574, true);
+}
+
+function drawTitleScreen() {
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffea00';
+  ctx.font = '36px "Press Start 2P"';
+  ctx.fillText('TAPPER', canvas.width / 2, 160);
+
+  drawMug(canvas.width / 2, 225, true);
+
+  ctx.fillStyle = '#00ffcc';
+  ctx.font = '12px "Press Start 2P"';
+  ctx.fillText('PLUS EDITION', canvas.width / 2, 285);
+
+  ctx.fillStyle = '#fff';
+  ctx.font = '12px "Press Start 2P"';
+  ctx.fillText('SERVE BEERS & COLLECT MUGS', canvas.width / 2, 330);
+  ctx.fillText('4 BARS: SALOON, SPORTS, PUNK, SPACE', canvas.width / 2, 360);
+
+  ctx.fillStyle = '#aaa';
+  ctx.font = '9px "Press Start 2P"';
+  if (IS_TOUCH) {
+    ctx.fillText('TAP A BAR TO RUN THERE', canvas.width / 2, 392);
+    ctx.fillText('HOLD THE RIGHT END TO POUR', canvas.width / 2, 412);
+  } else {
+    ctx.fillText('ARROWS MOVE - SPACE POURS - P PAUSES', canvas.width / 2, 392);
+  }
+
+  if (highScore > 0) {
+    ctx.fillStyle = '#ffea00';
+    ctx.font = '12px "Press Start 2P"';
+    ctx.fillText('HIGH SCORE: ' + highScore, canvas.width / 2, 440);
+  }
+
+  ctx.fillStyle = '#00ffcc';
+  ctx.font = '14px "Press Start 2P"';
+  ctx.fillText(IS_TOUCH ? 'TAP TO START' : 'PRESS SPACE TO START', canvas.width / 2, 475);
+
+  ctx.fillStyle = '#aaa';
+  ctx.font = '10px "Press Start 2P"';
+  if (IS_TOUCH) {
+    ctx.fillText('SOUND STARTS AFTER YOUR FIRST TAP', canvas.width / 2, 505);
+    ctx.fillText('CHECK SILENT MODE / VOLUME', canvas.width / 2, 525);
+  } else {
+    ctx.fillText('1983 BALLY MIDWAY ARCADE REMAKE', canvas.width / 2, 520);
+  }
+}
+
+// ============================================================================
+// MAIN GAME LOOP
+// ============================================================================
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+requestAnimationFrame(gameLoop);
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js'); });
+}
+</script>
+</body>
+</html>

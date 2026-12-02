@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Space Invaders (fan remake) | The Workshop</title>
+<meta name="theme-color" content="#0b0b12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Invaders">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0b12;color:#fff;font-family:system-ui,sans-serif;overscroll-behavior:none}
+#wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px}
+canvas{display:block;background:#000;border:2px solid #2a2a40;border-radius:6px;image-rendering:pixelated;touch-action:none}
+#bar{display:flex;gap:8px;align-items:center;font-size:12px}
+#bar button,#bar a{background:#1b1b2b;color:#cfd0e6;border:1px solid #3a3a58;border-radius:8px;padding:8px 14px;font:12px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.shotmode #bar,.shotmode #fan,.shotmode #pad{display:none!important}
+.shotmode #wrap{justify-content:flex-start}
+#fan{font-size:10px;color:#7d7e99;text-align:center;max-width:420px;line-height:1.35}
+#pad{display:none;width:100%;max-width:460px;justify-content:space-between;align-items:center;padding:4px 14px 8px}
+body.touch #pad{display:flex}
+.dp{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:3px}
+.dp button,.fire{background:#232338;border:2px solid #4a4a70;color:#fff;border-radius:14px;font-size:22px;touch-action:none}
+.dp button.on,.fire.on{background:#d73a42;border-color:#ff7b82}
+.dp .u{grid-area:1/2}.dp .l{grid-area:2/1}.dp .r{grid-area:2/3}.dp .d{grid-area:3/2}
+.fire{width:92px;height:92px;border-radius:50%;font:12px 'Press Start 2P',monospace}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="pad">
+    <div class="dp"><button class="u" data-k="up">&#9650;</button><button class="l" data-k="left">&#9664;</button><button class="r" data-k="right">&#9654;</button><button class="d" data-k="down">&#9660;</button></div>
+    <button class="fire" data-k="fire">FIRE</button>
+  </div>
+  <div id="bar"><button id="bPause">Pause</button><button id="bMute">Sound on</button><a href="https://workshop.veritythink.com/space-invaders/">Workshop page</a></div>
+  <p id="fan">Space Invaders is a fan remake of the 1978 arcade game, a tribute project not affiliated with, endorsed by, or connected to the rights holders. Original code and artwork.</p>
+</div>
+<script>
+/* Shared arcade shell: scaling, input (keys, d-pad, swipe), sound, hi-score, fixed-step loop. */
+const A = (() => {
+  const q = new URLSearchParams(location.search);
+  const a = {
+    demo: q.has('demo'),
+    held: { left: 0, right: 0, up: 0, down: 0, fire: 0 },
+    edge: {},
+    dirEvents: [],
+    muted: false, paused: false,
+    touch: ('ontouchstart' in window) || navigator.maxTouchPoints > 0,
+    hi: 0, key: 'arcade'
+  };
+  let cv, ctx, W, H, audio = null, game = null, last = 0, acc = 0;
+  const KEYMAP = {
+    ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right',
+    ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down',
+    ' ': 'fire', Enter: 'fire', z: 'fire', Z: 'fire'
+  };
+  function press(n) { if (!a.held[n]) a.edge[n] = true; a.held[n] = 1; if (n !== 'fire') a.dirEvents.push(n); wake(); }
+  function release(n) { a.held[n] = 0; }
+  function wake() {
+    if (!audio) {
+      try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = false; }
+    } else if (audio && audio.state === 'suspended') audio.resume();
+  }
+  a.hit = n => !!a.edge[n];
+  a.takeDir = () => a.dirEvents.shift();
+  a.beep = (f, d = 0.08, type = 'square', vol = 0.06, slide = 0) => {
+    if (a.muted || !audio) return;
+    try {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) { }
+  };
+  a.seq = (notes, step = 0.07, type = 'square') => notes.forEach((f, i) => setTimeout(() => f && a.beep(f, step * 1.2, type), i * step * 1000));
+  a.saveHi = s => { if (s > a.hi) { a.hi = s; try { localStorage.setItem(a.key + '-hi', s); } catch (e) { } } };
+  function fit() {
+    const pad = document.getElementById('pad'), bar = document.getElementById('bar'), fan = document.getElementById('fan');
+    const availW = window.innerWidth - 8;
+    let availH = window.innerHeight - bar.offsetHeight - fan.offsetHeight - (a.touch ? pad.offsetHeight : 0) - 14;
+    const s = Math.max(0.2, Math.min(availW / W, availH / H));
+    cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
+  }
+  a.init = g => {
+    game = g; W = g.w; H = g.h; a.key = g.key;
+    try { a.hi = +localStorage.getItem(a.key + '-hi') || 0; } catch (e) { }
+    cv = document.getElementById('c'); cv.width = W; cv.height = H; ctx = cv.getContext('2d'); a.ctx = ctx; a.W = W; a.H = H;
+    if (a.touch) document.body.classList.add('touch'); if (q.has('shot')) document.body.classList.add('shotmode');
+    addEventListener('keydown', e => {
+      if (e.key === 'p' || e.key === 'P') { a.paused = !a.paused; return; }
+      if (e.key === 'm' || e.key === 'M') { a.muted = !a.muted; return; }
+      const n = KEYMAP[e.key]; if (n) { e.preventDefault(); if (!e.repeat) press(n); }
+    });
+    addEventListener('keyup', e => { const n = KEYMAP[e.key]; if (n) release(n); });
+    document.querySelectorAll('[data-k]').forEach(b => {
+      const n = b.dataset.k;
+      const dn = e => { e.preventDefault(); press(n); b.classList.add('on'); };
+      const up = e => { e.preventDefault(); release(n); b.classList.remove('on'); };
+      b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up);
+      b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
+    });
+    document.getElementById('bPause').onclick = e => { a.paused = !a.paused; e.target.textContent = a.paused ? 'Resume' : 'Pause'; };
+    document.getElementById('bMute').onclick = e => { a.muted = !a.muted; e.target.textContent = a.muted ? 'Sound off' : 'Sound on'; };
+    // swipe on canvas, tap = fire
+    let sx = 0, sy = 0, st = 0;
+    cv.addEventListener('pointerdown', e => { wake(); sx = e.clientX; sy = e.clientY; st = performance.now(); });
+    cv.addEventListener('pointerup', e => {
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.hypot(dx, dy) > 24) { const n = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); a.edge[n] = true; a.dirEvents.push(n); a.swipe = n; }
+      else if (a.touch) { a.edge.fire = true; }
+    });
+    cv.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    document.addEventListener('touchmove', e => { if (e.target.closest('#wrap')) e.preventDefault(); }, { passive: false });
+    addEventListener('resize', fit); fit(); setTimeout(fit, 300);
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !a.demo) navigator.serviceWorker.register('sw.js').catch(() => { });
+    g.init && g.init();
+    requestAnimationFrame(loop);
+  };
+  const STEP = 1 / 60;
+  function loop(t) {
+    const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
+    if (!a.paused) {
+      acc += dt * (+q.get('ff') || 1);
+      let n = 0; while (acc >= STEP && n++ < 2000) { game.update(STEP); a.edge = {}; acc -= STEP; }
+    } else a.edge = {};
+    game.draw(ctx);
+    if (a.paused) {
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff'; ctx.font = '16px "Press Start 2P",monospace'; ctx.textAlign = 'center'; ctx.fillText('PAUSED', W / 2, H / 2);
+    }
+    requestAnimationFrame(loop);
+  }
+  a.text = (s, x, y, size = 10, col = '#fff', al = 'left') => {
+    ctx.font = size + 'px "Press Start 2P",monospace'; ctx.textAlign = al; ctx.fillStyle = col; ctx.fillText(s, x, y);
+  };
+  a.rnd = (n) => Math.floor(Math.random() * n);
+  return a;
+})();
+
+</script>
+<script>
+/* Space Invaders fan remake (tribute to the 1978 arcade game). Original code and artwork. */
+const W_ = 336, H_ = 460, COLS = 11, ROWS = 5, GX = 28, GY = 24;
+const SPR = {
+  a: [["0010000100", "0001001000", "0011111100", "0110110110", "1111111111", "1011111101", "1010000101", "0001001000"],
+      ["0010000100", "1001001001", "1011111101", "1110110111", "1111111111", "0111111110", "0010000100", "0100000010"]],
+  b: [["00011000", "00111100", "01111110", "11011011", "11111111", "00100100", "01011010", "10100101"],
+      ["00011000", "00111100", "01111110", "11011011", "11111111", "01011010", "10000001", "01000010"]],
+  c: [["000111100000", "011111111110", "111111111111", "111001100111", "111111111111", "001110011100", "011001100110", "110000000011"],
+      ["000111100000", "011111111110", "111111111111", "111001100111", "111111111111", "000110011000", "001101101100", "011000000110"]],
+  ufo: [["0000111111000", "0011111111110", "0111111111111", "1101101101101", "1111111111111", "0011100001110", "0001000000100"]]
+};
+const ROWKIND = ['b', 'a', 'a', 'c', 'c'], ROWCOL = ['#ff7bd5', '#7dff7a', '#7dff7a', '#7df9ff', '#7df9ff'], ROWPTS = [30, 20, 20, 10, 10];
+let inv, dirx, stepT, frame, player, pb, bombs, shields, ufo, ufoT, score, lives, wave, state, stateT, beat, parts, hiFlash = 0, demoT = 0;
+
+function spawnWave() {
+  inv = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) inv.push({ r, c, x: 22 + c * GX, y: 62 + Math.min(wave - 1, 6) * 12 + r * GY, alive: true });
+  dirx = 1; stepT = 0; frame = 0; bombs = []; pb = null; ufo = null; ufoT = 14 + Math.random() * 8; beat = 0; parts = [];
+  shields = [0, 1, 2, 3].map(i => { const g = []; for (let y = 0; y < 18; y++) { g.push([]); for (let x = 0; x < 28; x++) { let on = 1; if (y < 4 && (x < 4 - y || x > 23 + y)) on = 0; if (y > 11 && x > 8 && x < 19) on = 0; g[y].push(on); } } return { x: 30 + i * 78, y: H_ - 118, g }; });
+}
+function newGame() { score = 0; lives = 3; wave = 1; player = { x: W_ / 2 - 12, dead: 0 }; spawnWave(); state = 'play'; stateT = 0; }
+function aliveCount() { return inv.reduce((n, i) => n + (i.alive ? 1 : 0), 0); }
+function hitShield(px, py, r) {
+  for (const s of shields) {
+    const gx = Math.floor((px - s.x) / 2), gy = Math.floor((py - s.y) / 2);
+    if (gx >= 0 && gx < 28 && gy >= 0 && gy < 18 && s.g[gy][gx]) {
+      for (let y = gy - r; y <= gy + r; y++) for (let x = gx - r; x <= gx + r; x++) if (y >= 0 && y < 18 && x >= 0 && x < 28 && (x - gx) ** 2 + (y - gy) ** 2 <= r * r + 1 && Math.random() < 0.85) s.g[y][x] = 0;
+      return true;
+    }
+  }
+  return false;
+}
+function boom(x, y, col) { for (let i = 0; i < 10; i++) parts.push({ x, y, vx: (Math.random() - .5) * 140, vy: (Math.random() - .5) * 140, t: 0.4, col }); }
+const game = {
+  w: W_, h: H_, key: 'invaders-fan',
+  init() { wave = 1; score = 0; lives = 3; player = { x: W_ / 2 - 12, dead: 0 }; spawnWave(); state = 'title'; if (A.demo) newGame(); },
+  update(dt) {
+    A.saveHi(score); stateT -= dt;
+    parts = parts.filter(p => (p.t -= dt) > 0); parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; });
+    if (state === 'title') { if (A.hit('fire') || A.takeDir()) newGame(); return; }
+    if (state === 'over') { if (stateT < 0 && (A.hit('fire') || A.takeDir())) state = 'title'; return; }
+    if (state === 'wave') { if (stateT <= 0) { wave++; spawnWave(); state = 'play'; } return; }
+    if (state === 'dying') { player.dead += dt; if (stateT <= 0) { lives--; if (lives <= 0) { state = 'over'; stateT = 1.2; } else { player.dead = 0; bombs = []; state = 'play'; } } return; }
+    A.dirEvents.length = 0;
+    // player
+    let mv = A.held.right - A.held.left;
+    let fire = A.held.fire || A.edge.fire;
+    if (A.swipe) { A.swipe = null; }
+    if (A.demo) {
+      const alive = inv.filter(i => i.alive); const tgt = alive.length ? alive.reduce((b, i) => Math.abs(i.x + 12 - player.x - 12) < Math.abs(b.x + 12 - player.x - 12) ? i : b, alive[0]) : null;
+      mv = 0; const danger = bombs.find(b => Math.abs(b.x - (player.x + 12)) < 14 && b.y > H_ - 140);
+      if (danger) mv = danger.x > player.x + 12 ? -1 : 1; else if (tgt) mv = Math.abs(tgt.x + 12 - player.x - 12) > 6 ? Math.sign(tgt.x + 12 - player.x - 12) : 0;
+      fire = 1;
+    }
+    player.x = Math.max(6, Math.min(W_ - 30, player.x + mv * 150 * dt));
+    if (fire && !pb) { pb = { x: player.x + 12, y: H_ - 62 }; A.beep(880, 0.1, 'square', 0.05, -500); }
+    if (pb) {
+      pb.y -= 380 * dt;
+      if (pb.y < 40) pb = null;
+      else {
+        if (ufo && pb.y < 56 && pb.y > 36 && pb.x > ufo.x && pb.x < ufo.x + 26) { const pts = [50, 100, 150, 300][A.rnd(4)]; score += pts; boom(ufo.x + 13, 50, '#ff4d6d'); ufo = null; pb = null; A.seq([200, 600, 300, 900], 0.06, 'sawtooth'); }
+        else if (hitShield(pb.x, pb.y, 2)) pb = null;
+        else for (const i of inv) {
+          if (!i.alive) continue; const w = i.r === 0 ? 16 : i.r < 3 ? 20 : 24;
+          const off = (24 - w) / 2; if (pb.x > i.x + off && pb.x < i.x + off + w && pb.y > i.y && pb.y < i.y + 16) { i.alive = false; score += ROWPTS[i.r]; boom(i.x + w / 2, i.y + 8, ROWCOL[i.r]); pb = null; A.beep(160, 0.12, 'sawtooth', 0.07, -100); break; }
+        }
+      }
+    }
+    // invaders
+    const n = aliveCount();
+    if (n === 0) { state = 'wave'; stateT = 1.6; A.seq([523, 659, 784, 1047], 0.1); return; }
+    const interval = Math.max(0.025, 0.04 + n / 55 * 0.62 - wave * 0.02);
+    stepT += dt;
+    if (stepT >= interval) {
+      stepT = 0; frame ^= 1; beat = (beat + 1) % 4; A.beep([110, 98, 87, 82][beat], 0.08, 'square', 0.05);
+      let minX = 1e9, maxX = -1e9; inv.forEach(i => { if (i.alive) { minX = Math.min(minX, i.x); maxX = Math.max(maxX, i.x + 24); } });
+      if ((dirx > 0 && maxX + 5 > W_ - 6) || (dirx < 0 && minX - 5 < 6)) { dirx = -dirx; inv.forEach(i => i.y += 12); }
+      else inv.forEach(i => i.x += dirx * 5);
+      if (inv.some(i => i.alive && i.y + 16 >= H_ - 80)) { lives = 1; state = 'dying'; stateT = 0.6; player.dead = 0.001; }
+    }
+    // shields erode when invaders overlap
+    inv.forEach(i => { if (i.alive && i.y + 16 > H_ - 120) hitShield(i.x + 10, i.y + 14, 3); });
+    // bombs
+    const rate = Math.min(1.4, 0.45 + wave * 0.1 + (55 - n) * 0.01);
+    if (bombs.length < 3 && Math.random() < rate * dt) {
+      const cols = {}; inv.forEach(i => { if (i.alive && (!cols[i.c] || i.y > cols[i.c].y)) cols[i.c] = i; });
+      const ks = Object.keys(cols); if (ks.length) { const s = cols[ks[A.rnd(ks.length)]]; bombs.push({ x: s.x + 10, y: s.y + 16, t: 0 }); }
+    }
+    bombs.forEach(b => { b.y += 150 * dt; b.t += dt; });
+    bombs = bombs.filter(b => {
+      if (b.y > H_ - 40) return false;
+      if (hitShield(b.x, b.y + 4, 2)) return false;
+      if (pb && Math.abs(pb.x - b.x) < 4 && Math.abs(pb.y - b.y) < 8) { pb = null; boom(b.x, b.y, '#fff'); return false; }
+      if (b.y > H_ - 62 && b.y < H_ - 44 && b.x > player.x && b.x < player.x + 24) { state = 'dying'; stateT = 1.2; player.dead = 0.001; boom(player.x + 12, H_ - 54, '#7dff7a'); A.seq([300, 200, 140, 90, 60], 0.1, 'sawtooth'); return false; }
+      return true;
+    });
+    // ufo
+    ufoT -= dt;
+    if (!ufo && ufoT <= 0 && n > 7) { const d = Math.random() < .5; ufo = { x: d ? -28 : W_ + 2, v: d ? 70 : -70 }; ufoT = 18 + Math.random() * 10; }
+    if (ufo) { ufo.x += ufo.v * dt; if (Math.floor(ufo.x / 6) % 2) A.beep(700, 0.03, 'triangle', 0.02); if (ufo.x < -34 || ufo.x > W_ + 6) ufo = null; }
+  },
+  draw(ctx) {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W_, H_);
+    for (let i = 0; i < 40; i++) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect((i * 83) % W_, (i * 151) % H_, 1, 1); }
+    A.text('SCORE', 8, 14, 8, '#ff7b82'); A.text(String(score).padStart(5, '0'), 8, 29, 10);
+    A.text('HIGH', W_ - 8, 14, 8, '#ff7b82', 'right'); A.text(String(Math.max(A.hi, score)).padStart(5, '0'), W_ - 8, 29, 10, '#fff', 'right');
+    A.text('WAVE ' + wave, W_ / 2, 14, 8, '#9aa0c8', 'center');
+    if (ufo) spr(ctx, SPR.ufo[0], ufo.x, 40, '#ff4d6d', 2);
+    inv.forEach(i => { if (i.alive) spr(ctx, SPR[ROWKIND[i.r]][frame], i.x + (ROWKIND[i.r] === 'b' ? 4 : ROWKIND[i.r] === 'a' ? 2 : 0), i.y, ROWCOL[i.r], 2); });
+    shields.forEach(s => { ctx.fillStyle = '#7dff7a'; for (let y = 0; y < 18; y++) for (let x = 0; x < 28; x++) if (s.g[y][x]) ctx.fillRect(s.x + x * 2, s.y + y * 2, 2, 2); });
+    // ground
+    ctx.fillStyle = '#7dff7a'; ctx.fillRect(0, H_ - 38, W_, 2);
+    // player
+    if (state !== 'title') {
+      if (!player.dead) { ctx.fillStyle = '#7dff7a'; ctx.fillRect(player.x, H_ - 56, 24, 8); ctx.fillRect(player.x + 3, H_ - 60, 18, 4); ctx.fillRect(player.x + 10, H_ - 66, 4, 6); }
+      else if (Math.floor(player.dead * 10) % 2) { ctx.fillStyle = '#7dff7a'; ctx.fillRect(player.x + 2, H_ - 54, 20, 6); ctx.fillRect(player.x + 6, H_ - 60, 4, 3); ctx.fillRect(player.x + 14, H_ - 58, 4, 5); }
+    }
+    if (pb) { ctx.fillStyle = '#fff'; ctx.fillRect(pb.x - 1, pb.y, 2, 10); }
+    bombs.forEach(b => { ctx.fillStyle = '#ffd23f'; const z = Math.floor(b.t * 12) % 2; ctx.fillRect(b.x - 1 + z, b.y, 2, 4); ctx.fillRect(b.x - 1 - z, b.y + 4, 2, 4); });
+    parts.forEach(p => { ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, 3, 3); });
+    for (let i = 0; i < lives - 1; i++) { ctx.fillStyle = '#7dff7a'; ctx.fillRect(10 + i * 22, H_ - 22, 16, 5); ctx.fillRect(14 + i * 22, H_ - 26, 8, 4); }
+    if (state === 'over') A.text('GAME OVER', W_ / 2, H_ / 2, 14, '#ff4d4d', 'center');
+    if (state === 'wave') A.text('WAVE CLEARED', W_ / 2, H_ / 2, 12, '#ffd23f', 'center');
+    if (state === 'title') {
+      ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(0, 110, W_, 230);
+      A.text('SPACE', W_ / 2, 165, 28, '#7dff7a', 'center'); A.text('INVADERS', W_ / 2, 205, 26, '#7dff7a', 'center');
+      A.text('FAN REMAKE', W_ / 2, 235, 9, '#ff7b82', 'center');
+      A.text(A.touch ? 'TAP TO START' : 'PRESS SPACE', W_ / 2, 280, 10, '#fff', 'center');
+      A.text(A.touch ? 'left/right to move, FIRE to shoot' : 'arrows to move, space to fire', W_ / 2, 305, 7, '#9aa0c8', 'center');
+    }
+  }
+};
+function spr(ctx, rows, x, y, col, s) { ctx.fillStyle = col; rows.forEach((row, ry) => { for (let rx = 0; rx < row.length; rx++) if (row[rx] === '1') ctx.fillRect(x + rx * s, y + ry * s, s, s); }); }
+A.init(game);
+
+</script>
+</body>
+</html>
