@@ -1,0 +1,36 @@
+name: Sync VT Games
+on:
+  workflow_dispatch:
+    inputs:
+      noindex:
+        description: "Add noindex to every page (true for preview, false at publish)"
+        default: "true"
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy launcher and games into vt-games/
+        run: |
+          set -e
+          rm -rf vt-games
+          git clone --depth 1 https://github.com/veritythink/vt-games.git vt-games
+          rm -rf vt-games/.git vt-games/LICENSE
+          for s in pacman frogger donkey-kong space-invaders tapper; do
+            git clone --depth 1 https://github.com/veritythink/$s.git vt-games/$s
+            rm -rf vt-games/$s/.git vt-games/$s/README.md
+          done
+          sed -i -E 's#"/([a-z-]+)/"#"/vt-games/\1/"#' vt-games/games.json
+          if [ "${{ inputs.noindex }}" = "true" ]; then
+            find vt-games -name '*.html' -exec sed -i '0,/<head>/s//<head><meta name="robots" content="noindex">/' {} +
+          fi
+          cat vt-games/games.json
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Sync VT Games launcher and five games into /vt-games/"
+          git push
