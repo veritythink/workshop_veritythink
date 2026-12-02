@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="robots" content="noindex">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VT Games</title>
@@ -93,7 +93,7 @@ footer{max-width:760px;margin:26px auto 0;color:var(--dim);font-size:.75rem;line
   // The games themselves are untouched, which keeps single-game installs exactly as they are.
   const home = document.getElementById('home'), play = document.getElementById('play'), frame = document.getElementById('frame'), gtitle = document.getElementById('game-title');
   let cur = -1;
-  function slug(g) { return g.path.replace(/\//g, ''); }
+  function slug(g) { return g.path.replace(/\/$/, '').split('/').pop(); }
   function show() {
     const m = location.hash.match(/^#\/?([a-z0-9-]+)/); const i = m ? games.findIndex(g => slug(g) === m[1]) : -1;
     if (i < 0) { cur = -1; play.hidden = true; home.hidden = false; frame.src = 'about:blank'; document.title = 'VT Games'; return; }
