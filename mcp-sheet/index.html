@@ -65,7 +65,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     <div class="stat"><small>Tools</small><b>3</b></div>
     <div class="stat"><small>Data tabs</small><b>4</b></div>
     <div class="stat"><small>Invented rows</small><b>78</b></div>
-    <div class="stat"><small>Access</small><b>Read only</b></div>
+    <div class="stat"><small>Access</small><b>Open, read only</b></div>
   </div>
   <div class="panel">
     <h2>What it is</h2>
@@ -78,7 +78,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     <ol class="steps">
       <li><b>A Google Sheet.</b>Four tabs: crises, needs, funding and activities. One header row per tab, so it exports cleanly.</li>
       <li><b>A Google Apps Script.</b>A tiny web app bound to the Sheet. It returns one tab as JSON, only for approved tab names and only with a secret key.</li>
-      <li><b>A Cloudflare Worker.</b>Speaks MCP over HTTP. It checks a bearer token, calls the Apps Script and returns the rows. Three tools: <i>list_tabs</i>, <i>query_rows</i> and <i>crisis_summary</i>.</li>
+      <li><b>A Cloudflare Worker.</b>Speaks MCP over HTTP. It is open to all (read only, with a rate limit), calls the Apps Script and returns the rows. Three tools: <i>list_tabs</i>, <i>query_rows</i> and <i>crisis_summary</i>.</li>
       <li><b>Tested with a real client.</b>The official MCP TypeScript SDK listed the tools and read live rows from the Sheet.</li>
     </ol>
   </div>
@@ -88,16 +88,19 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     <p>Eight fictional crises (drought, conflict displacement, floods and more), 32 needs across sectors, funding records against each crisis and 30 response activities. Numbers are made up to look plausible, not to describe anything real. You can browse the same data in the <a href="../datasette-lite/">Datasette Lite project</a>.</p>
   </div>
   <div class="panel">
-    <h2>Want to try it?</h2>
-    <p class="note sans">The server needs a private key, so there is no public address on this page.</p>
-    <p>If you would like to connect your own assistant to it, <a href="https://veritythink.com/contact/">ask through the contact page</a> and say what you would like to try.</p>
+    <h2>Try it</h2>
+    <p class="note sans">Open to any AI assistant. No key needed.</p>
+    <p>Point an MCP client at this address. It speaks MCP over HTTP (streamable HTTP, POST).</p>
+    <pre style="background:#f4f4f6;border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:14px"><code>https://veldara-mcp.veritythink.workers.dev/</code></pre>
+    <p>Then ask things like: <i>"List the tabs"</i>, <i>"Show me the crises in the Mirel Highlands"</i> or <i>"Summarise crisis CR-002 and its funding gap."</i> Questions or ideas? <a href="https://veritythink.com/contact/">Get in touch</a>.</p>
   </div>
   <div class="panel">
     <h2>House rules</h2>
     <ul class="rules">
       <li class="yes">Fictional data only. Nothing real or private is connected.</li>
       <li class="yes">Read only. The server cannot change the Sheet.</li>
-      <li class="yes">Access is by key, given on request.</li>
+      <li class="yes">Open to everyone, with a rate limit. If it is too busy it answers "try again in a minute".</li>
+      <li class="yes">It may be closed again at any time.</li>
     </ul>
   </div>
 </main>
