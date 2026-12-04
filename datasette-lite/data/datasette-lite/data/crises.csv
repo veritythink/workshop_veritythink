@@ -1,9 +1,0 @@
-crisis_id,name,region,country,type,start_date,severity_1_5,people_affected,people_displaced,status
-CR-001,Karvan Coast Drought,Karvan Coast,Veldara (fictional),Drought,2026-05-13,2,185000,23860,Active
-CR-002,Mirel Highlands Conflict displacement,Mirel Highlands,Veldara (fictional),Conflict displacement,2026-03-17,3,207000,23804,Escalating
-CR-003,Soth Delta Cholera outbreak,Soth Delta,Veldara (fictional),Cholera outbreak,2026-04-08,2,234000,74978,Active
-CR-004,Aurek Plains Earthquake,Aurek Plains,Veldara (fictional),Earthquake,2026-04-08,2,309000,102229,Escalating
-CR-005,Lumen Basin Cyclone,Lumen Basin,Veldara (fictional),Cyclone,2026-06-02,3,45000,9712,Active
-CR-006,Tessar Border Flood,Tessar Border,Veldara (fictional),Flood,2026-04-19,4,296000,95934,Active
-CR-007,Odrin Valley Drought,Odrin Valley,Veldara (fictional),Drought,2026-06-12,2,72000,22975,Active
-CR-008,Pell Islands Conflict displacement,Pell Islands,Veldara (fictional),Conflict displacement,2026-03-20,3,308000,91958,Escalating
