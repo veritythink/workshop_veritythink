@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<title>Space Invaders: Fan Edition | The Workshop</title>
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17181e;--red:#d73a42;--paper:#fff;--mist:#f7f8fb;--line:#e6e7eb;--gray:#747577}
+*{box-sizing:border-box;margin:0}
+body{background:var(--mist);color:var(--ink);font-family:'PT Serif',Georgia,serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--red);text-decoration:none;transition:color .2s}a:hover{color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:22px 6vw 40px;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(circle at 80% 30%,#000,transparent 70%);mask-image:radial-gradient(circle at 80% 30%,#000,transparent 70%)}
+nav{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:.9rem;letter-spacing:.04em}
+nav a{color:#fff}nav a:hover{color:var(--red)}
+.brand{font-weight:700;font-size:1.45rem;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,Cantarell,"Helvetica Neue",Arial,sans-serif}.brand span{color:var(--red)}@media(max-width:800px){.brand{font-size:1.35rem}}
+.hd{position:relative;margin:26px auto 0;max-width:960px}
+.eyebrow{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red);font-weight:700}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;letter-spacing:-.02em;margin:10px 0 12px}
+h1 em{color:var(--red)}
+.lede{color:#d1d1d2;max-width:660px;font-size:1.1rem}
+main{max-width:960px;margin:auto;padding:44px 6vw 70px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px;margin-bottom:22px}
+h2{font-size:1.45rem;margin-bottom:10px;letter-spacing:-.01em}
+.note{color:var(--gray);font-size:.9rem;margin-bottom:14px}
+/* play card */
+.playcard{position:relative;display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0d0805}
+.playcard img{display:block;width:100%;height:auto}
+.playbadge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;background:rgba(13,8,5,.85);border:2px solid #d9a441;border-radius:999px;padding:14px 30px;color:#f4c95d;font:700 1.05rem system-ui,sans-serif;letter-spacing:.1em;transition:transform .15s,background .15s;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.playcard:hover .playbadge{transform:translate(-50%,-50%) scale(1.07);background:rgba(13,8,5,.95)}
+@media(max-width:700px){.playbadge{padding:9px 20px;font-size:.85rem;gap:8px}}
+.gamelinks{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;font:.85rem system-ui,sans-serif}
+.gamelinks a{font-weight:700}
+.pwa{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:.95rem}
+.pwa p{margin-bottom:8px}
+.pwa p:last-child{margin-bottom:0}
+/* controls */
+.ctl{display:none}
+.ctl.on{display:block}
+.keys{list-style:none;padding:0}
+.keys li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.keys li:last-child{border-bottom:0}
+kbd{font:.8rem system-ui,sans-serif;background:var(--mist);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:3px 9px;white-space:nowrap}
+/* shared menu */
+.sm{display:flex;gap:26px;margin:0 auto 0 auto;font:.78rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.sm a{color:#fff;text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}.sm a:hover{color:#d73a42}.sm a.cur{border-bottom-color:#d73a42}
+@media(max-width:700px){.sm{gap:16px;flex-wrap:wrap}}
+/* back link */
+.backws{font:13px system-ui,sans-serif;margin:0;padding:28px 6vw 34px;max-width:1100px}
+.backws a{color:#17181e;text-decoration:none}.backws a:hover{color:#d73a42}
+footer{background:var(--ink);color:#d1d1d2;padding:34px 6vw;font-size:.88rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(--red)}.footLinks{display:flex;gap:24px;flex-wrap:wrap}
+.fan{font:.8rem system-ui,sans-serif;color:var(--gray);margin-top:6px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.card{background:var(--mist);border:1px solid var(--line);border-radius:18px;padding:30px;min-height:230px;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s,border-color .3s;color:var(--ink)}
+.card:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 18px 40px -18px rgba(23,24,30,.35);border-color:var(--red);color:var(--ink)}
+.card.new{border-color:var(--red);box-shadow:0 0 0 3px rgba(215,58,66,.18)}
+.num{font-size:2.6rem;font-weight:700;color:var(--red);line-height:1;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.card h3{font-size:1.35rem;margin:14px 0 8px}.card p{color:#61666c;font-size:.98rem;margin-bottom:14px}
+.card .go{margin-top:auto;font-weight:700;font-size:.9rem;color:var(--red)}
+.ctags{margin-top:14px;font-size:.68rem;letter-spacing:.04em;color:#a0a2a6;line-height:1.4}.ctags span+span::before{content:" \00b7  "}
+.mockbar{background:#fff7d6;border:1px solid #e8d78a;border-radius:10px;padding:10px 16px;font:.85rem system-ui,sans-serif;margin-bottom:24px;color:#5a4d12}
+.entry{margin-bottom:34px}.entry h2{margin:16px 0 6px}.entry .meta{font:.8rem system-ui,sans-serif;color:var(--gray);margin-bottom:8px;letter-spacing:.04em}
+.entry .more{font:.9rem system-ui,sans-serif;font-weight:700}
+.playcard.tall img{max-height:520px;object-fit:contain;margin:auto;background:#0d0805}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:26px}
+.chipbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px;font:.85rem system-ui,sans-serif}.chip{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="sans">
+    <div class="brand">verity <span>&bull;</span> think</div>
+    <div class="sm">
+      <a href="/">Home</a><a href="https://veritythink.com/blog/">Blog</a><a href="/papers/">Reading Room</a><a href="/" class="cur">Workshop</a><a href="https://veritythink.com/about/">About</a>
+    </div>
+  </nav>
+  <div class="hd">
+    <div class="eyebrow">Project &middot; game</div>
+    <h1>Space Invaders: <em>Fan Edition.</em></h1>
+    <p class="lede">The 1978 shooter that started it all, rebuilt for the browser. Hold the line while the rows come down.</p>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <a class="playcard tall" href="https://workshop.veritythink.com/vt-games/space-invaders/" target="_blank" rel="noopener">
+      <img src="space-invaders-screen.png" alt="Space Invaders fan remake: rows of pixel aliens above four green shields and a laser cannon" width="600" height="820">
+      <span class="playbadge">&#9654; PLAY</span>
+    </a>
+    <div class="gamelinks">
+      <a href="https://workshop.veritythink.com/vt-games/space-invaders/" target="_blank" rel="noopener">Play in a new tab &#8599;</a>
+      <span style="color:var(--gray)">Best with sound on.</span>
+    </div>
+    <div class="pwa">
+      <p>Space Invaders is also a progressive web app: save it to your phone's home screen and it plays offline, like a native app.</p>
+      <p><strong>iPhone:</strong> open the game in Safari, tap the Share button, then choose <em>Add to Home Screen</em>. <strong>Android:</strong> open the game in Chrome, tap the three-dot menu, then choose <em>Add to Home screen</em>.</p>
+      <p class="morelink" style="margin-top:.2em"><a href="https://workshop.veritythink.com/vt-games/" style="font-weight:700">More games in VT Games &rarr;</a></p>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Controls</h2>
+    <div class="ctl" id="ctlKeys"><ul class="keys"><li><span><kbd>&#8592; &#8594;</kbd></span> Move the cannon</li><li><span><kbd>Space</kbd></span> Start, then fire</li><li><span><kbd>P</kbd></span> Pause</li><li><span><kbd>M</kbd></span> Mute</li></ul></div>
+    <div class="ctl" id="ctlTouch"><ul class="keys"><li><span>Left and right on the pad</span> Move the cannon</li><li><span>The big FIRE button</span> Start, then fire</li><li><span>Pause and Sound buttons</span> Under the pad</li></ul></div>
+    <p class="note" style="margin-top:14px;margin-bottom:0">Sound starts after your first key press or tap, and only while your phone is not in silent mode.</p>
+  </section>
+  <section class="panel">
+    <h2>About the game</h2>
+    <p class="note">A fan remake of the 1978 Taito arcade original, with its own code and artwork.</p>
+    <p style="margin-bottom:12px">Fifty-five invaders march across, drop a row at the edge, and speed up as you thin them out. One shot on screen at a time, so make it count. The four shields crumble from both sides, so mind where you stand.</p>
+    <p style="margin-bottom:0">A mystery ship crosses the top now and then for a big score. Clear the wave and the next one starts lower. High scores stay on your device.</p>
+  </section>
+  <section class="panel">
+    <h2>How it was built</h2>
+    <p class="note">One HTML file, no build step, no dependencies. Canvas for the drawing, the Web Audio API for the sound, and localStorage for the high score.</p>
+    <p style="margin-bottom:0">Own sprites drawn from tiny pixel maps, own shields with per-pixel damage, and a four-note heartbeat in Web Audio. Designed and coded by Andrej's Instinct Agent, with Andrej calling the shots. The code is open and meant to be tinkered with.</p>
+  </section>
+  <section class="panel">
+    <h2>The code</h2>
+    <p class="note">Everything runs in your browser; there is no server, no account and no tracking.</p>
+    <p style="margin-bottom:0"><a href="https://github.com/veritythink/space-invaders">github.com/veritythink/space-invaders</a></p>
+  </section>
+</main>
+<div class="backws">
+  <a href="/">&larr; Back to the Workshop</a>
+  <p class="fan">Space Invaders: Fan Edition is a fan remake of the 1978 Taito arcade game. It is a tribute project with original code and artwork, and is not affiliated with, endorsed by, or connected to the rights holders.</p>
+</div>
+<footer>
+  <div>&copy; Andrej Verity &middot; verity&bull;think &middot; Humanitarian ideas. Technology. Possibility.</div>
+  <div class="footLinks">
+    <a href="https://veritythink.com/blog/">Blog</a><a href="/papers/">Reading Room</a><a href="/">Workshop</a><a href="https://veritythink.com/about/">About</a><a href="https://veritythink.com/contact/">Contact</a><a href="https://www.linkedin.com/in/andrejverity/">LinkedIn</a><a href="/privacy/">Privacy</a>
+  </div>
+</footer>
+<script>
+(function(){
+  var touch=('ontouchstart' in window)||(navigator.maxTouchPoints>0);
+  document.getElementById(touch?'ctlTouch':'ctlKeys').classList.add('on');
+})();
+</script>
+<script src="https://veritythink.com/nav.js" defer></script></body>
+</html>
