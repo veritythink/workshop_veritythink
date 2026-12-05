@@ -46,7 +46,8 @@ h2{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)
 .bar .title{flex:1;text-align:center;font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .nav{display:flex;gap:6px}
 #frame{flex:1 1 auto;width:100%;border:0;background:#000;display:block}
-footer{max-width:760px;margin:26px auto 0;color:var(--dim);font-size:.75rem;line-height:1.5}
+.disc{max-width:760px;margin:26px auto 0;color:var(--dim);font-size:.75rem;line-height:1.5}.tfoot{max-width:760px;margin:22px auto 0;padding:18px 0 28px;border-top:1px solid #2a2a3c;color:var(--dim);font-size:.75rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}.tfoot a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--red)}.footLinks{display:flex;gap:16px;flex-wrap:wrap}
+footer.x{max-width:760px;margin:26px auto 0;color:var(--dim);font-size:.75rem;line-height:1.5}
 </style>
 </head>
 <body>
@@ -64,7 +65,8 @@ footer{max-width:760px;margin:26px auto 0;color:var(--dim);font-size:.75rem;line
   <ul class="grid" id="grid"></ul>
   <p class="status" id="status">Checking offline copies&hellip;</p>
 </main>
-<footer id="foot">Fan remakes with original code, art and sound. Not affiliated with the rights holders. Each game also installs on its own from its page. <a href="https://workshop.veritythink.com/games/" style="color:var(--gold)">About these games</a></footer>
+<p id="foot" class="disc">Fan remakes with original code, art and sound. Not affiliated with the rights holders. Each game also installs on its own from its page. <a href="https://workshop.veritythink.com/games/" style="color:var(--gold)">About these games</a></p>
+<footer class="tfoot"><span>&copy; Andrej Verity &middot; verity&bull;think &middot; Humanitarian ideas. Technology. Possibility.</span><div class="footLinks"><a href="https://veritythink.com/blog/">Blog</a><a href="/papers/">Reading Room</a><a href="/">Workshop</a><a href="https://veritythink.com/about/">About</a><a href="https://veritythink.com/contact/">Contact</a><a href="https://www.linkedin.com/in/andrejverity/">LinkedIn</a><a href="/privacy/">Privacy</a></div></footer>
 </div>
 <div id="play" hidden>
   <div class="bar">
@@ -124,5 +126,5 @@ footer{max-width:760px;margin:26px auto 0;color:var(--dim);font-size:.75rem;line
   status.innerHTML = ok === games.length ? '<strong>' + ok + ' of ' + games.length + '</strong> games saved for offline play.' : '<strong>' + ok + ' of ' + games.length + '</strong> games saved for offline play. Open the launcher online again to finish.';
 })();
 </script>
-</body>
+<script src="https://veritythink.com/nav.js" defer></script></body>
 </html>
