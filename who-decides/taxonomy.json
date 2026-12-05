@@ -1,0 +1,60 @@
+{
+ "title": "The Humanitarian Decision Makers Taxonomy",
+ "version": "1.1",
+ "credit": "UN-OCHA, with the Decision Makers Needs community of the Digital Humanitarian Network",
+ "license": "Creative Commons Attribution 3.0 Unported",
+ "source": "https://veritythink.com/papers/humanitarian-decision-makers-taxonomy/",
+ "branches": [
+  {"id":"In","name":"Individuals","color":"#ee2a6c","blurb":"People affected by a crisis, the people around them, and people who give or volunteer.",
+   "groups":[
+    {"name":"National Population","roles":["Affected Individuals (injured, family of victims, displaced persons, hosts)","Donors","Volunteer Groups and their coordinators"]},
+    {"name":"International Population","roles":["Bordering Populations (hosts, displaced persons)","Donors","Volunteer Groups and their coordinators"]}]},
+  {"id":"Me","name":"Media","color":"#f2c200","blurb":"Whoever decides what gets reported, from global outlets to a neighbour with a phone.",
+   "groups":[
+    {"name":"International","roles":["Executive Director","Board of Directors","Publishing Director","Editors in Chief","News Reporters"]},
+    {"name":"National","roles":["Executive Director","Board of Directors","Publishing Director","Editors in Chief","News Reporters"]},
+    {"name":"Local","roles":["Community Journalism (Board of Editors, News Reporters)","Citizen Journalism (News Aggregation Platform, Public Citizen Reporters)"]}]},
+  {"id":"P","name":"Public Sector","color":"#3fbdee","blurb":"Governments and public bodies at every level, plus the services they run.",
+   "groups":[
+    {"name":"Regional Organizations","roles":["Council","Commission/Assembly","Parliament and Members of the Parliament","State Representatives","National Ministers"]},
+    {"name":"National Governments","roles":["National Authority (legislature, ministers, head of government)","Emergency Response Services (firefighters, law enforcement, medical staff, search and rescue)","Political Opposition","Intelligence Services"]},
+    {"name":"Others","roles":["Provincial Authority","Municipal Authority","Local Community Members"]}]},
+  {"id":"D","name":"Donors","color":"#b01e0e","blurb":"Who holds the money and decides where it goes.",
+   "groups":[
+    {"name":"Funds","roles":["Executive Director","Deputy Directors","Head of Finance, Programmes and Reporting"]},
+    {"name":"Governments","roles":["Governmental Donors (Governments, Governmental Aid Agencies)","Intergovernmental Donors (Board of Directors, Executive Directors, President)"]},
+    {"name":"Private Giving","roles":["Charities (Board of Governors, Executive Director, fundraising heads)","Private Sector","Individual and Corporate Donors"]}]},
+  {"id":"PS","name":"Private Sector","color":"#e8501a","blurb":"Companies, from the chief executive to the emergency response team.",
+   "groups":[
+    {"name":"Chief Executive Officer","roles":["Global Operations Director","Managing Director","External Affairs Managing Director","Corporate Responsibility Director","Emergency Response Team"]}]},
+  {"id":"IO","name":"International Organizations","color":"#5a7a1e","blurb":"The Red Cross and Red Crescent movement and the United Nations system.",
+   "groups":[
+    {"name":"Red Cross","roles":["International Federation of Red Cross and Red Crescent Societies","International Committee of the Red Cross","National Red Cross/Red Crescent Societies","Secretary General, President, Vice-President, Directors"]},
+    {"name":"United Nations / Inter-Agency Standing Committee","roles":["Secretary-General","Emergency Relief Coordinator","Resident Coordinator / Humanitarian Coordinator","Heads of Agencies and Agency Country Representatives","Global Clusters and cluster coordinators","Blue Berets (peacekeeping)"]}]},
+  {"id":"Mi","name":"Military","color":"#1f3f94","blurb":"Armed forces of every kind, official or not.",
+   "groups":[
+    {"name":"Multinational Forces","roles":["Permanent Coalitions (Military Committee, Senior Military Officers)","Punctual Coalitions"]},
+    {"name":"Irregular Forces","roles":["Other Armed Groups","Rebel Forces (Military Councilmen, Rebel Combatants)","Militia Forces (Military Leaders, Militiamen)"]},
+    {"name":"Private Military Companies","roles":["Board of Directors","Chief Executive Officer","Head of Operations","Stakeholders","Response Team Leader"]},
+    {"name":"National Forces","roles":["Minister of Defence","Head of Government","Army Command","Military Personnel"]}]},
+  {"id":"NG","name":"Non-Governmental Organizations","color":"#6a2268","blurb":"Charities and aid groups that campaign or run operations on the ground.",
+   "groups":[
+    {"name":"Advocacy Organizations","roles":["Assembly Members","Board of Directors","Director of Finance","Director of Campaigns (spokesperson, volunteers, coordinators)"]},
+    {"name":"Operational Organizations","roles":["Assembly Members","Executive Director (finance and administration officers)","Director of Operations","Country Managers (operational, finance and administration managers, security focal points)"]}]}
+ ],
+ "scenarios": [
+  {"text":"A river floods the old quarter overnight. One family has to decide, right now, whether to leave their home or wait for help.","branch":"In","group":"National Population","why":"Affected individuals decide too. The taxonomy puts them first on the map, as people who act long before any agency arrives."},
+  {"text":"A national newspaper's board argues over whether to run a story about aid being diverted. The editor in chief has the final say.","branch":"Me","group":"National","why":"Newsrooms shape what everyone else knows. The map shows owners, boards and editors, not just reporters."},
+  {"text":"The mayor's office decides to open three school gyms as shelters before the storm lands.","branch":"P","group":"Others","why":"Provincial and municipal authorities sit in their own group, apart from national government."},
+  {"text":"An assembly of member states votes on whether to send a joint emergency mission.","branch":"P","group":"Regional Organizations","why":"Councils, commissions and parliaments of regional bodies are listed together, one step above national governments."},
+  {"text":"A foundation's executive director signs off an emergency grant of a few million, to be paid out this week.","branch":"D","group":"Funds","why":"Funds are one of three donor routes. Governments and private giving are the other two."},
+  {"text":"A national aid agency decides how much to pledge to a regional appeal.","branch":"D","group":"Governments","why":"Governmental donors, and intergovernmental ones, sit under Governments in the Donors branch."},
+  {"text":"A shipping company's chief executive decides whether to lend trucks and a response team, or to keep them off the road.","branch":"PS","why":"The private sector branch starts at the chief executive and spreads to operations, external affairs and corporate responsibility."},
+  {"text":"A Humanitarian Coordinator decides which clusters to activate for the response.","branch":"IO","group":"United Nations / Inter-Agency Standing Committee","why":"Resident and Humanitarian Coordinators, and the global clusters, are branches of the UN/IASC limb."},
+  {"text":"A national society's secretary general decides to launch a public appeal for volunteers and funds.","branch":"IO","group":"Red Cross","why":"National Red Cross and Red Crescent societies hang off the Red Cross limb, next to the ICRC and the IFRC."},
+  {"text":"A rebel commander decides whether a convoy may pass his checkpoint.","branch":"Mi","group":"Irregular Forces","why":"The taxonomy lists rebel forces and militias alongside national armies. Access often depends on them."},
+  {"text":"A private security firm's head of operations decides to pull its guards from a warehouse that holds relief supplies.","branch":"Mi","group":"Private Military Companies","why":"Private military companies have their own limb in the Military branch, with a board, a CEO and field teams."},
+  {"text":"An NGO's country manager pauses field operations after a security incident and tells the director of operations.","branch":"NG","group":"Operational Organizations","why":"Operational organizations run from director of operations to country managers and security focal points."},
+  {"text":"An advocacy group's director of campaigns decides to go public with a report on blocked access.","branch":"NG","group":"Advocacy Organizations","why":"Advocacy organizations have their own limb, from the board to the director of campaigns."}
+ ]
+}
