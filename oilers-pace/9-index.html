@@ -1,0 +1,176 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" sizes="96x96" href="https://workshop.veritythink.com/favicon-96x96.png"><meta name="robots" content="noindex,nofollow"><title>Oilers Pace Tracker | The Workshop</title>
+<meta name="description" content="A personal, non-commercial look at how McDavid, Draisaitl and Bouchard are pacing, game by game.">
+<link href="https://fonts.googleapis.com/css?family=PT+Serif:400,400i,700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17181e;--red:#d73a42;--paper:#fff;--mist:#f7f8fb;--line:#e6e7eb;--gray:#747577;--amber:#f0a92e}
+*{box-sizing:border-box;margin:0}
+body{background:var(--mist);color:var(--ink);font-family:'PT Serif',Georgia,serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--red);text-decoration:none}a:hover{color:var(--ink)}
+.demo{background:repeating-linear-gradient(-45deg,var(--amber),var(--amber) 14px,#e09a20 14px,#e09a20 28px);color:var(--ink);text-align:center;padding:10px 16px;font-weight:700;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;position:sticky;top:0;z-index:20}
+.wm{position:fixed;inset:0;pointer-events:none;z-index:10;display:flex;align-items:center;justify-content:center;font-size:clamp(5rem,22vw,16rem);font-weight:700;color:rgba(215,58,66,.06);transform:rotate(-20deg);letter-spacing:.1em}
+header{background:var(--ink);color:#fff;padding:22px 6vw 34px;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(circle at 80% 30%,#000,transparent 70%);mask-image:radial-gradient(circle at 80% 30%,#000,transparent 70%)}
+nav{position:relative;display:flex;justify-content:space-between;font-size:.9rem}
+nav a{color:#fff}.brand{font-weight:700}.brand span{color:var(--red)}
+.hd{position:relative;margin-top:30px;max-width:1100px;margin-left:auto;margin-right:auto}
+.eyebrow{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red);font-weight:700}
+h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;letter-spacing:-.02em;margin:8px 0 6px}
+h1 em{color:var(--red)}
+.lede{color:#d1d1d2;max-width:700px}
+.pickers{position:relative;display:flex;gap:16px;flex-wrap:wrap;margin-top:24px}
+.pickers label{display:block;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:#a9abb0;margin-bottom:4px;font-weight:700}
+select{font:inherit;font-size:.95rem;padding:10px 14px;border-radius:10px;border:1px solid #61666c;background:#23252d;color:#fff;min-width:260px}
+main{max-width:1100px;margin:auto;padding:28px 6vw 60px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.stat b{display:block;font-size:2rem;line-height:1.1}
+.stat small{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);font-weight:700}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff}
+.Red{background:var(--red)}.Orange{background:#e8742c}.Green{background:#2f9e5b}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px;margin-bottom:22px}
+h2{font-size:1.5rem;margin-bottom:6px}
+.note{color:var(--gray);font-size:.88rem;margin-bottom:16px}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+.map{aspect-ratio:4/3;border-radius:14px;background:radial-gradient(circle at 55% 45%,rgba(215,58,66,.25),transparent 40%),#e9ecf2;position:relative;overflow:hidden;border:1px solid var(--line)}
+.map svg{width:100%;height:100%}
+.maplab{position:absolute;left:10px;bottom:8px;font-size:.7rem;color:var(--gray)}
+.bar{height:22px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--red);transition:width .5s}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+td.r,th.r{text-align:right;white-space:nowrap}
+.src{border-top:1px solid var(--line);padding:14px 0}
+.src:first-of-type{border-top:0}
+.tag{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--gray);margin-right:8px}
+.fict{background:#fff4d6;color:#7a5200;border-radius:6px;padding:1px 7px;font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+.tl{list-style:none;padding:0;border-left:3px solid var(--red);margin-left:6px}
+.tl li{padding:0 0 14px 16px;position:relative;font-size:.95rem}
+.tl li::before{content:"";position:absolute;left:-9px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--red)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--mist);border-radius:99px;padding:5px 14px;font-size:.8rem;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.diff{background:var(--mist);border-radius:12px;padding:14px 18px;font-size:.92rem}
+.pipeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.pipeline div{border:2px dashed #d1d1d2;border-radius:14px;padding:14px;font-size:.88rem}
+.pipeline b{display:block;font-size:.95rem}
+footer{background:var(--ink);color:#d1d1d2;padding:34px 6vw;font-size:.88rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(--red)}.footLinks{display:flex;gap:24px;flex-wrap:wrap}
+
+/* shared menu */
+.mt{display:none}.mb{display:none;cursor:pointer;color:#fff;font:.8rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.sm{display:flex;gap:26px;margin:0 auto 0 auto;font:.78rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.sm a{color:#fff;text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}.sm a:hover{color:#d73a42}.sm a.cur{border-bottom-color:#d73a42}
+@media(max-width:700px){nav.sans,.topnav{flex-wrap:wrap}.mb{display:block;margin-left:auto}.sm{display:none;width:100%;flex-direction:column;gap:0;padding:10px 0 0;margin:0}.mt:checked~.sm{display:flex}.sm a{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.15)}.sm a.cur{border-bottom-color:#d73a42}.status{display:none}}
+
+.demo,.wm{display:none}
+.hd h1{font-size:clamp(2rem,5vw,3.4rem)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.tabs button{font:inherit;font-size:.85rem;font-weight:700;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:all .2s}
+.tabs button:hover{border-color:var(--red)}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:16px 0}
+.stats div{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;font:.72rem -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);font-weight:700}
+.stats div b{display:block;font-size:1.9rem;line-height:1.15;letter-spacing:0;text-transform:none;color:var(--ink);font-family:'PT Serif',Georgia,serif}
+.stats .hl{border:2px solid var(--red)}.stats .hl b{color:var(--red)}
+.panel svg{width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}
+#legend{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 18px}
+#legend label{font:.85rem -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:3px 0}
+#legend i{display:inline-block;width:18px;height:4px;margin:0 6px;vertical-align:middle}
+.fine{color:var(--gray);font-size:.88rem;margin:4px 0 10px}
+.dl{font:inherit;font-size:.82rem;font-weight:700;border:1px solid var(--line);background:var(--mist);color:var(--ink);padding:7px 16px;border-radius:999px;cursor:pointer;transition:all .2s;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.dl:hover{border-color:var(--red);color:var(--red)}
+.panel h2{margin-top:0}
+.about{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px 26px;font-size:.85rem;color:var(--gray);margin-bottom:22px}
+#tip{position:fixed;background:var(--ink);color:#fff;padding:7px 10px;border-radius:8px;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;pointer-events:none;display:none;max-width:250px;z-index:30}
+#gate{max-width:420px;margin:0 auto}#gate input{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);width:62%}
+#gate button{font:inherit;font-weight:700;padding:10px 20px;border-radius:999px;border:0;background:var(--red);color:#fff;cursor:pointer}
+#gate button:hover{background:var(--ink)}
+</style></head><body>
+<header><nav class="sans"><a class="brand" href="https://veritythink.com/">verity<span>&bull;</span>think</a><input type="checkbox" id="mt" class="mt"><label for="mt" class="mb" aria-label="Menu">Menu &#9776;</label><span class="sm"><a href="https://veritythink.com/">Home</a><a href="https://blog.veritythink.com/">Blog</a><a href="https://veritythink.com/papers/">Reading Room</a><a href="https://workshop.veritythink.com/" class="cur" aria-current="page">Workshop</a><a href="https://veritythink.com/about/">About</a></span></nav>
+<div class="hd"><p class="eyebrow sans">Personal research &middot; Hockey</p><h1>Oilers Pace <em>Tracker</em></h1><p class="lede">McDavid, Draisaitl and Bouchard, 2026-27 regular season, game by game, against the greats. Personal, non-commercial, unofficial.</p></div></header>
+<main><div class=panel><p class=tabs id=tabs></p><div class=stats id=stats></div><p><button id=dl1 class=dl>Save chart as image</button></p><svg id=c viewBox="0 0 860 440"></svg><div id=legend></div></div>
+<div class=panel><h2>How the pace changed</h2><p class=fine>Projected 82-game total after each game (points or goals so far, divided by games played, times 82). Dotted lines are the comparison totals.</p><p><button id=dl2 class=dl>Save chart as image</button></p><svg id=p viewBox="0 0 860 300"></svg><p class=fine id=note></p></div><div class=about><b>About this page.</b> A personal, non-commercial project by Andrej Verity, built for fun and analysis. It is not affiliated with, authorized, or endorsed by the NHL, any NHL team, the Edmonton Oilers, or any data source. Game stats and season totals are facts reported by NHL.com; season totals for past players come from NHL.com player pages. Pace lines are simple calculations (games played so far, points or goals per game, times 82), not predictions from the NHL. All names and marks belong to their owners.</div></main><div id=tip></div><script>(function(){
+const D={"mode":"public","S":{"McDavid":[{"d":"2026-09-29","opp":"VAN","ha":"H","g":0,"a":2,"p":2,"s":0,"toi":"22:51","pm":1},{"d":"2026-10-01","opp":"VAN","ha":"R","g":1,"a":4,"p":5,"s":3,"toi":"22:03","pm":4},{"d":"2026-10-03","opp":"SEA","ha":"H","g":1,"a":1,"p":2,"s":4,"toi":"26:17","pm":2},{"d":"2026-10-07","opp":"ANA","ha":"R","g":1,"a":2,"p":3,"s":1,"toi":"24:31","pm":4},{"d":"2026-10-10","opp":"SJS","ha":"R","g":0,"a":1,"p":1,"s":4,"toi":"24:04","pm":1},{"d":"2026-10-13","opp":"LAK","ha":"R","g":1,"a":3,"p":4,"s":2,"toi":"21:37","pm":2},{"d":"2026-10-15","opp":"UTA","ha":"H","g":0,"a":1,"p":1,"s":2,"toi":"25:52","pm":1},{"d":"2026-10-17","opp":"UTA","ha":"R","g":2,"a":3,"p":5,"s":2,"toi":"19:52","pm":4},{"d":"2026-10-20","opp":"MIN","ha":"H","g":0,"a":3,"p":3,"s":4,"toi":"25:31","pm":-2},{"d":"2026-10-22","opp":"CAR","ha":"H","g":2,"a":3,"p":5,"s":3,"toi":"25:02","pm":1},{"d":"2026-10-24","opp":"TOR","ha":"H","g":0,"a":2,"p":2,"s":3,"toi":"22:27","pm":-2},{"d":"2026-10-26","opp":"DET","ha":"H","g":0,"a":1,"p":1,"s":2,"toi":"26:27","pm":0},{"d":"2026-10-28","opp":"CGY","ha":"H","g":0,"a":2,"p":2,"s":3,"toi":"18:50","pm":1},{"d":"2026-10-31","opp":"NYI","ha":"R","g":0,"a":1,"p":1,"s":3,"toi":"23:20","pm":1},{"d":"2026-11-01","opp":"NYR","ha":"R","g":1,"a":1,"p":2,"s":6,"toi":"23:22","pm":2},{"d":"2026-11-03","opp":"NJD","ha":"R","g":0,"a":1,"p":1,"s":1,"toi":"24:15","pm":0},{"d":"2026-11-05","opp":"ANA","ha":"H","g":1,"a":3,"p":4,"s":3,"toi":"24:25","pm":1},{"d":"2026-11-07","opp":"VAN","ha":"H","g":0,"a":3,"p":3,"s":3,"toi":"25:15","pm":1},{"d":"2026-11-09","opp":"NYR","ha":"H","g":1,"a":0,"p":1,"s":4,"toi":"24:34","pm":2},{"d":"2026-11-11","opp":"PHI","ha":"H","g":0,"a":1,"p":1,"s":2,"toi":"24:00","pm":1},{"d":"2026-11-14","opp":"TOR","ha":"R","g":0,"a":1,"p":1,"s":3,"toi":"22:47","pm":1},{"d":"2026-11-15","opp":"PHI","ha":"R","g":1,"a":2,"p":3,"s":4,"toi":"22:29","pm":3},{"d":"2026-11-17","opp":"FLA","ha":"R","g":1,"a":1,"p":2,"s":2,"toi":"21:29","pm":0},{"d":"2026-11-19","opp":"TBL","ha":"R","g":0,"a":0,"p":0,"s":2,"toi":"22:57","pm":-1},{"d":"2026-11-21","opp":"CAR","ha":"R","g":0,"a":2,"p":2,"s":0,"toi":"25:04","pm":-2},{"d":"2026-11-22","opp":"STL","ha":"R","g":0,"a":1,"p":1,"s":2,"toi":"26:58","pm":0},{"d":"2026-11-24","opp":"VGK","ha":"H","g":1,"a":0,"p":1,"s":4,"toi":"23:14","pm":-1},{"d":"2026-11-27","opp":"SEA","ha":"H","g":1,"a":0,"p":1,"s":2,"toi":"24:18","pm":-2},{"d":"2026-11-28","opp":"SEA","ha":"R","g":1,"a":1,"p":2,"s":2,"toi":"26:38","pm":3},{"d":"2026-12-01","opp":"BUF","ha":"H","g":1,"a":1,"p":2,"s":2,"toi":"25:07","pm":0},{"d":"2026-12-03","opp":"WSH","ha":"H","g":1,"a":2,"p":3,"s":5,"toi":"23:25","pm":4}],"Draisaitl":[{"d":"2026-09-29","opp":"VAN","ha":"H","g":0,"a":1,"p":1,"s":5,"toi":"21:15","pm":-1},{"d":"2026-10-01","opp":"VAN","ha":"R","g":2,"a":1,"p":3,"s":5,"toi":"20:19","pm":3},{"d":"2026-10-03","opp":"SEA","ha":"H","g":1,"a":0,"p":1,"s":6,"toi":"24:08","pm":2},{"d":"2026-10-07","opp":"ANA","ha":"R","g":0,"a":4,"p":4,"s":2,"toi":"19:18","pm":4},{"d":"2026-10-10","opp":"SJS","ha":"R","g":0,"a":0,"p":0,"s":3,"toi":"21:49","pm":1},{"d":"2026-10-13","opp":"LAK","ha":"R","g":1,"a":1,"p":2,"s":3,"toi":"20:11","pm":2},{"d":"2026-10-15","opp":"UTA","ha":"H","g":1,"a":0,"p":1,"s":3,"toi":"23:00","pm":0},{"d":"2026-10-17","opp":"UTA","ha":"R","g":1,"a":1,"p":2,"s":1,"toi":"18:31","pm":4},{"d":"2026-10-20","opp":"MIN","ha":"H","g":2,"a":0,"p":2,"s":4,"toi":"24:06","pm":-2},{"d":"2026-10-22","opp":"CAR","ha":"H","g":2,"a":3,"p":5,"s":4,"toi":"24:25","pm":1},{"d":"2026-10-24","opp":"TOR","ha":"H","g":2,"a":0,"p":2,"s":7,"toi":"20:59","pm":-2},{"d":"2026-10-26","opp":"DET","ha":"H","g":0,"a":1,"p":1,"s":3,"toi":"25:10","pm":0},{"d":"2026-10-28","opp":"CGY","ha":"H","g":0,"a":0,"p":0,"s":2,"toi":"19:06","pm":0},{"d":"2026-10-31","opp":"NYI","ha":"R","g":0,"a":2,"p":2,"s":2,"toi":"19:41","pm":1},{"d":"2026-11-01","opp":"NYR","ha":"R","g":0,"a":2,"p":2,"s":3,"toi":"20:08","pm":2},{"d":"2026-11-03","opp":"NJD","ha":"R","g":1,"a":0,"p":1,"s":4,"toi":"22:46","pm":0},{"d":"2026-11-05","opp":"ANA","ha":"H","g":1,"a":1,"p":2,"s":6,"toi":"24:06","pm":1},{"d":"2026-11-07","opp":"VAN","ha":"H","g":2,"a":1,"p":3,"s":7,"toi":"24:28","pm":1},{"d":"2026-11-09","opp":"NYR","ha":"H","g":2,"a":0,"p":2,"s":4,"toi":"23:24","pm":2},{"d":"2026-11-11","opp":"PHI","ha":"H","g":0,"a":1,"p":1,"s":4,"toi":"21:22","pm":1},{"d":"2026-11-14","opp":"TOR","ha":"R","g":0,"a":1,"p":1,"s":4,"toi":"21:26","pm":1},{"d":"2026-11-15","opp":"PHI","ha":"R","g":2,"a":1,"p":3,"s":3,"toi":"18:31","pm":3},{"d":"2026-11-17","opp":"FLA","ha":"R","g":1,"a":2,"p":3,"s":2,"toi":"20:53","pm":1},{"d":"2026-11-19","opp":"TBL","ha":"R","g":0,"a":0,"p":0,"s":5,"toi":"22:25","pm":0},{"d":"2026-11-21","opp":"CAR","ha":"R","g":1,"a":1,"p":2,"s":4,"toi":"24:33","pm":-2},{"d":"2026-11-22","opp":"STL","ha":"R","g":1,"a":0,"p":1,"s":2,"toi":"26:12","pm":0},{"d":"2026-11-24","opp":"VGK","ha":"H","g":0,"a":0,"p":0,"s":1,"toi":"23:53","pm":-2},{"d":"2026-11-27","opp":"SEA","ha":"H","g":1,"a":0,"p":1,"s":4,"toi":"24:44","pm":-2},{"d":"2026-11-28","opp":"SEA","ha":"R","g":1,"a":1,"p":2,"s":2,"toi":"27:10","pm":3},{"d":"2026-12-01","opp":"BUF","ha":"H","g":1,"a":0,"p":1,"s":4,"toi":"22:50","pm":-1},{"d":"2026-12-03","opp":"WSH","ha":"H","g":1,"a":1,"p":2,"s":5,"toi":"22:13","pm":3}],"Bouchard":[{"d":"2026-09-29","opp":"VAN","ha":"H","g":3,"a":2,"p":5,"s":6,"toi":"25:41","pm":2},{"d":"2026-10-01","opp":"VAN","ha":"R","g":1,"a":2,"p":3,"s":4,"toi":"24:21","pm":3},{"d":"2026-10-03","opp":"SEA","ha":"H","g":0,"a":0,"p":0,"s":2,"toi":"27:01","pm":1},{"d":"2026-10-07","opp":"ANA","ha":"R","g":2,"a":1,"p":3,"s":4,"toi":"23:09","pm":4},{"d":"2026-10-10","opp":"SJS","ha":"R","g":0,"a":1,"p":1,"s":1,"toi":"24:07","pm":2},{"d":"2026-10-13","opp":"LAK","ha":"R","g":0,"a":2,"p":2,"s":1,"toi":"26:24","pm":2},{"d":"2026-10-15","opp":"UTA","ha":"H","g":0,"a":1,"p":1,"s":6,"toi":"27:03","pm":0},{"d":"2026-10-17","opp":"UTA","ha":"R","g":0,"a":1,"p":1,"s":3,"toi":"24:04","pm":3},{"d":"2026-10-20","opp":"MIN","ha":"H","g":1,"a":1,"p":2,"s":3,"toi":"28:17","pm":-1},{"d":"2026-10-22","opp":"CAR","ha":"H","g":0,"a":1,"p":1,"s":0,"toi":"29:59","pm":0},{"d":"2026-10-24","opp":"TOR","ha":"H","g":0,"a":2,"p":2,"s":3,"toi":"26:11","pm":-1},{"d":"2026-10-26","opp":"DET","ha":"H","g":0,"a":0,"p":0,"s":2,"toi":"31:41","pm":2},{"d":"2026-10-28","opp":"CGY","ha":"H","g":0,"a":1,"p":1,"s":4,"toi":"22:12","pm":2},{"d":"2026-10-31","opp":"NYI","ha":"R","g":0,"a":1,"p":1,"s":3,"toi":"21:58","pm":1},{"d":"2026-11-01","opp":"NYR","ha":"R","g":1,"a":2,"p":3,"s":2,"toi":"25:42","pm":2},{"d":"2026-11-03","opp":"NJD","ha":"R","g":1,"a":1,"p":2,"s":1,"toi":"27:26","pm":1},{"d":"2026-11-05","opp":"ANA","ha":"H","g":1,"a":1,"p":2,"s":3,"toi":"24:12","pm":0},{"d":"2026-11-07","opp":"VAN","ha":"H","g":0,"a":1,"p":1,"s":1,"toi":"24:30","pm":1},{"d":"2026-11-09","opp":"NYR","ha":"H","g":0,"a":0,"p":0,"s":1,"toi":"22:22","pm":1},{"d":"2026-11-11","opp":"PHI","ha":"H","g":1,"a":1,"p":2,"s":2,"toi":"26:31","pm":2},{"d":"2026-11-14","opp":"TOR","ha":"R","g":1,"a":0,"p":1,"s":2,"toi":"23:58","pm":1},{"d":"2026-11-15","opp":"PHI","ha":"R","g":0,"a":2,"p":2,"s":1,"toi":"20:24","pm":1},{"d":"2026-11-17","opp":"FLA","ha":"R","g":0,"a":1,"p":1,"s":4,"toi":"24:36","pm":3},{"d":"2026-11-19","opp":"TBL","ha":"R","g":0,"a":0,"p":0,"s":4,"toi":"25:32","pm":-1},{"d":"2026-11-21","opp":"CAR","ha":"R","g":0,"a":1,"p":1,"s":1,"toi":"25:40","pm":-3},{"d":"2026-11-22","opp":"STL","ha":"R","g":0,"a":1,"p":1,"s":1,"toi":"32:25","pm":-2},{"d":"2026-11-24","opp":"VGK","ha":"H","g":0,"a":2,"p":2,"s":3,"toi":"28:45","pm":-1},{"d":"2026-11-27","opp":"SEA","ha":"H","g":0,"a":1,"p":1,"s":2,"toi":"25:55","pm":-2},{"d":"2026-11-28","opp":"SEA","ha":"R","g":1,"a":2,"p":3,"s":4,"toi":"26:36","pm":2},{"d":"2026-12-01","opp":"BUF","ha":"H","g":0,"a":1,"p":1,"s":1,"toi":"26:04","pm":1},{"d":"2026-12-03","opp":"WSH","ha":"H","g":0,"a":2,"p":2,"s":0,"toi":"22:24","pm":2}]},"T":{"Gretzky":{"1981-82":{"gp":80,"g":92,"a":120,"p":212},"1983-84":{"gp":74,"g":87,"a":118,"p":205},"1985-86":{"gp":80,"g":52,"a":163,"p":215}},"Lemieux":{"1988-89":{"gp":76,"g":85,"a":114,"p":199},"1992-93":{"gp":60,"g":69,"a":91,"p":160}},"Hull":{"1990-91":{"gp":78,"g":86,"a":45,"p":131}},"Coffey":{"1983-84":{"gp":80,"g":40,"a":86,"p":126},"1985-86":{"gp":79,"g":48,"a":90,"p":138}},"Orr":{"1970-71":{"gp":78,"g":37,"a":102,"p":139},"1974-75":{"gp":80,"g":46,"a":89,"p":135}}},"own":{"McDavid":[{"s":"2015-16","gp":45,"g":16,"a":32,"p":48},{"s":"2016-17","gp":82,"g":30,"a":70,"p":100},{"s":"2017-18","gp":82,"g":41,"a":67,"p":108},{"s":"2018-19","gp":78,"g":41,"a":75,"p":116},{"s":"2019-20","gp":64,"g":34,"a":63,"p":97},{"s":"2020-21","gp":56,"g":33,"a":72,"p":105},{"s":"2021-22","gp":80,"g":44,"a":79,"p":123},{"s":"2022-23","gp":82,"g":64,"a":89,"p":153},{"s":"2023-24","gp":76,"g":32,"a":100,"p":132},{"s":"2024-25","gp":67,"g":26,"a":74,"p":100},{"s":"2025-26","gp":82,"g":48,"a":90,"p":138},{"s":"2026-27","gp":31,"g":18,"a":49,"p":67}],"Draisaitl":[{"s":"2014-15","gp":37,"g":2,"a":7,"p":9},{"s":"2015-16","gp":72,"g":19,"a":32,"p":51},{"s":"2016-17","gp":82,"g":29,"a":48,"p":77},{"s":"2017-18","gp":78,"g":25,"a":45,"p":70},{"s":"2018-19","gp":82,"g":50,"a":55,"p":105},{"s":"2019-20","gp":71,"g":43,"a":67,"p":110},{"s":"2020-21","gp":56,"g":31,"a":53,"p":84},{"s":"2021-22","gp":80,"g":55,"a":55,"p":110},{"s":"2022-23","gp":80,"g":52,"a":76,"p":128},{"s":"2023-24","gp":81,"g":41,"a":65,"p":106},{"s":"2024-25","gp":71,"g":52,"a":54,"p":106},{"s":"2025-26","gp":65,"g":35,"a":62,"p":97},{"s":"2026-27","gp":31,"g":27,"a":26,"p":53}],"Bouchard":[{"s":"2018-19","gp":7,"g":1,"a":0,"p":1},{"s":"2020-21","gp":14,"g":2,"a":3,"p":5},{"s":"2021-22","gp":81,"g":12,"a":31,"p":43},{"s":"2022-23","gp":82,"g":8,"a":32,"p":40},{"s":"2023-24","gp":81,"g":18,"a":64,"p":82},{"s":"2024-25","gp":82,"g":14,"a":53,"p":67},{"s":"2025-26","gp":82,"g":21,"a":74,"p":95},{"s":"2026-27","gp":31,"g":13,"a":35,"p":48}]},"A":{}}, MODE=D.mode;
+const CFG={
+ McDavid:{k:"p",lab:"points",col:"#c8102e",refs:[["Gretzky","1985-86"],["Gretzky","1981-82"],["Lemieux","1988-89"],["Lemieux","1992-93"]],own:"2022-23"},
+ Draisaitl:{k:"g",lab:"goals",col:"#c8102e",refs:[["Gretzky","1981-82"],["Hull","1990-91"],["Lemieux","1988-89"]],own:"2022-23"},
+ Bouchard:{k:"p",lab:"points",col:"#c8102e",refs:[["Orr","1970-71"],["Coffey","1985-86"],["Coffey","1983-84"]],own:"2025-26"}};
+const PAL=["#1f6feb","#2a9d8f","#e9a23b","#7b5ea7","#888"];
+const key={g:"g",p:"p"};
+let cur="McDavid",on={};
+const tip=document.getElementById('tip');
+function perGame(name,season){const id=name+" "+season.replace(/^(\d\d)(\d\d)-(\d\d)$/,"$1$2-$3");
+ const map={"Gretzky 1985-86":"Gretzky 1985-86","Gretzky 1981-82":"Gretzky 1981-82","Gretzky 1983-84":"Gretzky 1983-84","Hull 1990-91":"Hull 1990-91","Coffey 1983-84":"Coffey 1983-84","Orr 1970-71":"Orr 1970-71"};
+ return D.A[map[id]]||null}
+function series(){const c=CFG[cur],k=c.k,out=[];
+ c.refs.forEach(([n,s],i)=>{const t=D.T[n][s];let pts,exact=false;
+  const g=MODE=="private"?perGame(n,s):null;
+  if(g){let cu=0;pts=[[0,0,null]].concat(g.map((r,j)=>[j+1,cu+=r[k],r]));exact=true}
+  else pts=[[0,0,null],[t.gp,t[k],null]];
+  out.push({id:n+" "+s,label:`${n} ${s}: ${t[k]} ${c.lab} in ${t.gp} GP`,pts,exact,col:PAL[i%PAL.length],tot:t[k],gp:t.gp})});
+ const ot=D.own[cur].find(x=>x.s==c.own);
+ if(ot)out.push({id:cur+" "+c.own,label:`${cur} ${c.own}: ${ot[k]} ${c.lab} in ${ot.gp} GP`,pts:[[0,0,null],[ot.gp,ot[k],null]],exact:false,col:"#444",tot:ot[k],gp:ot.gp,dash:"2 4"});
+ return out}
+function draw(){const c=CFG[cur],k=c.k,G=D.S[cur];let cu=0;
+ const pts=G.map((g,i)=>({i:i+1,v:g[k],c:(cu+=g[k]),g}));const gp=G.length,tot=cu,proj=Math.round(tot/gp*82);
+ const ser=series();ser.forEach(s=>{if(!(s.id in on))on[s.id]=true});
+ const W=860,H=440,L=50,R=100,T=24,B=40;
+ const ymax=Math.max(proj,...ser.filter(s=>on[s.id]).map(s=>s.tot),10)*1.08,X=i=>L+(W-L-R)*i/82,Y=v=>H-B-(H-T-B)*v/ymax;
+ let s='';const step=Math.ceil(ymax/6/10)*10;
+ for(let v=0;v<=ymax;v+=step)s+=`<line x1=${L} x2=${W-R} y1=${Y(v)} y2=${Y(v)} stroke=#eee /><text x=${L-6} y=${Y(v)+4} text-anchor=end font-size=11 fill=#888>${v}</text>`;
+ for(let i=0;i<=80;i+=10)s+=`<text x=${X(i)} y=${H-B+16} text-anchor=middle font-size=11 fill=#888>${i}</text>`;
+ s+=`<text x=${W/2} y=${H-6} text-anchor=middle font-size=12 fill=#555>Games played</text>`;
+ ser.filter(q=>on[q.id]).forEach((q,qi)=>{
+  s+=`<polyline fill=none stroke=${q.col} stroke-width=2 ${q.dash?`stroke-dasharray="${q.dash}"`:q.exact?'':'stroke-dasharray="1 0"'} opacity=.85 points="${q.pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+  const e=q.pts[q.pts.length-1];s+=`<circle cx=${X(e[0])} cy=${Y(e[1])} r=5 fill=${q.col} data-ref="${q.id}" />`;
+  s+=`<text x=${X(e[0])+7} y=${Y(e[1])+4} font-size=11 fill=${q.col}>${q.id.split(' ')[0]} ${e[1]}</text>`;
+  if(q.exact)q.pts.slice(1).forEach((p,j)=>{s+=`<circle cx=${X(p[0])} cy=${Y(p[1])} r=6 fill=transparent data-rf="${q.id}|${j}" />`})});
+ s+=`<line x1=${X(gp)} y1=${Y(tot)} x2=${X(82)} y2=${Y(proj)} stroke=${c.col} stroke-width=2 stroke-dasharray="6 5" /><text x=${X(82)} y=${Y(proj)-9} text-anchor=end font-size=12 font-weight=bold fill=${c.col}>pace ${proj}</text>`;
+ s+=`<polyline fill=none stroke=${c.col} stroke-width=3 points="${X(0)},${Y(0)} ${pts.map(p=>X(p.i)+','+Y(p.c)).join(' ')}"/>`;
+ pts.forEach(p=>{s+=`<circle cx=${X(p.i)} cy=${Y(p.c)} r=${p.v?5:3.5} fill=${p.v?c.col:'#fff'} stroke=${c.col} data-i=${p.i-1} />`});
+ const svg=document.getElementById('c');svg.innerHTML=s;
+ const show=(e,h)=>{tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-260)+'px';tip.style.top=e.clientY+12+'px';tip.innerHTML=h};
+ svg.querySelectorAll('[data-i]').forEach(el=>{el.onmousemove=e=>{const p=pts[+el.dataset.i],g=p.g;show(e,`<b>Game ${p.i}</b>, ${g.d} ${g.ha=='H'?'vs':'@'} ${g.opp}<br>${g.g} G, ${g.a} A, ${g.p} P, ${g.s} shots, ${g.toi} TOI<br>Total: ${p.c} ${c.lab}<br><b>Pace after this game: ${Math.round(p.c/p.i*82)}</b> (${(p.c/p.i).toFixed(2)} per game)`)};el.onmouseleave=()=>tip.style.display='none'});
+ svg.querySelectorAll('[data-ref]').forEach(el=>{el.onmousemove=e=>{const q=ser.find(x=>x.id==el.dataset.ref);show(e,`<b>${q.label}</b><br>${q.exact?'Per-game line':'Season total only, drawn as an even pace'}`)};el.onmouseleave=()=>tip.style.display='none'});
+ svg.querySelectorAll('[data-rf]').forEach(el=>{el.onmousemove=e=>{const[id,j]=el.dataset.rf.split('|'),q=ser.find(x=>x.id==id),p=q.pts[+j+1],r=p[2];show(e,`<b>${id}</b>, game ${p[0]}${r?`, ${r.d} ${r.opp}`:''}<br>${r?`${r.g} G, ${r.a} A, ${r.p} P`:''}<br>Total: ${p[1]} ${c.lab}`)};el.onmouseleave=()=>tip.style.display='none'});
+
+ {const PW=860,PH=300,pL=50,pR=100,pT=20,pB=34;const pr=pts.map(p=>({i:p.i,v:Math.round(p.c/p.i*82),g:p.g,c:p.c}));
+  const hi=Math.max(...pr.map(p=>p.v),...ser.filter(q=>on[q.id]).map(q=>q.tot),10)*1.08,lo=0;
+  const PX=i=>pL+(PW-pL-pR)*i/82,PY=v=>PH-pB-(PH-pT-pB)*v/hi;let t='';const st=Math.ceil(hi/5/10)*10;
+  for(let v=0;v<=hi;v+=st)t+=`<line x1=${pL} x2=${PW-pR} y1=${PY(v)} y2=${PY(v)} stroke=#eee /><text x=${pL-6} y=${PY(v)+4} text-anchor=end font-size=11 fill=#888>${v}</text>`;
+  for(let i=0;i<=80;i+=10)t+=`<text x=${PX(i)} y=${PH-pB+16} text-anchor=middle font-size=11 fill=#888>${i}</text>`;
+  t+=`<text x=${PW/2} y=${PH-4} text-anchor=middle font-size=12 fill=#555>Games played</text>`;
+  ser.filter(q=>on[q.id]).forEach(q=>{t+=`<line x1=${PX(0)} x2=${PX(82)} y1=${PY(q.tot)} y2=${PY(q.tot)} stroke=${q.col} stroke-dasharray="3 5" opacity=.7 /><text x=${PX(82)+4} y=${PY(q.tot)+4} font-size=11 fill=${q.col}>${q.id.split(' ')[0]} ${q.tot}</text>`});
+  t+=`<polyline fill=none stroke=${c.col} stroke-width=3 points="${pr.map(p=>PX(p.i)+','+PY(p.v)).join(' ')}"/>`;
+  pr.forEach(p=>{t+=`<circle cx=${PX(p.i)} cy=${PY(p.v)} r=4 fill=${c.col} data-pi=${p.i-1} />`});
+  const last=pr[pr.length-1];t+=`<text x=${PX(last.i)+7} y=${PY(last.v)+4} font-size=12 font-weight=bold fill=${c.col}>${last.v}</text>`;
+  const ps=document.getElementById('p');ps.innerHTML=t;
+  ps.querySelectorAll('[data-pi]').forEach(el=>{el.onmousemove=e=>{const p=pr[+el.dataset.pi];show(e,`<b>After game ${p.i}</b> (${p.g.d})<br>${p.c} ${c.lab} in ${p.i} games<br><b>Pace: ${p.v}</b> over 82`)};el.onmouseleave=()=>tip.style.display='none'})}
+ const best=Math.max(...ser.map(x=>x.tot));
+ document.getElementById('stats').innerHTML=`<div><b>${gp}</b>games</div><div><b>${tot}</b>${c.lab}</div><div><b>${(tot/gp).toFixed(2)}</b>per game</div><div class=hl><b>${proj}</b>82-game pace</div>`;
+ document.getElementById('legend').innerHTML=ser.map(q=>`<label><input type=checkbox data-id="${q.id}" ${on[q.id]?'checked':''}><i style="background:${q.col}"></i>${q.label}${q.exact?'':' <em>(total)</em>'}</label>`).join('');
+ document.querySelectorAll('#legend input').forEach(i=>i.onchange=()=>{on[i.dataset.id]=i.checked;draw()});
+ document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.n==cur?'on':'');
+ document.getElementById('note').innerHTML=(false?"":"Public version: the comparison lines are official season totals only (NHL.com), drawn as an even pace from game 0, not game-by-game. ")+(cur=="Bouchard"?"Defenseman. ":"")+`Current season through ${G[G.length-1].d}.`}
+document.getElementById('tabs').innerHTML=Object.keys(CFG).map(n=>`<button data-n=${n}>${n} (${CFG[n].lab})</button>`).join('');
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.n;draw()});
+if(location.hash&&CFG[location.hash.slice(1)])cur=location.hash.slice(1);
+function savePng(id,title,sub){const svg=document.getElementById(id);const vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,top=70,bot=46;
+ const cl=svg.cloneNode(true);cl.setAttribute('xmlns','http://www.w3.org/2000/svg');cl.setAttribute('width',W);cl.setAttribute('height',H);
+ let x=new XMLSerializer().serializeToString(cl).replace('<svg ','<svg font-family="Georgia,serif" ');
+ const img=new Image(),S=2;img.onload=()=>{const cv=document.createElement('canvas');cv.width=W*S;cv.height=(H+top+bot)*S;const g=cv.getContext('2d');g.scale(S,S);
+  g.fillStyle='#fff';g.fillRect(0,0,W,H+top+bot);g.fillStyle='#1b1b1f';g.font='bold 22px Georgia,serif';g.fillText(title,20,32);g.fillStyle='#666';g.font='13px Georgia,serif';g.fillText(sub,20,54);
+  g.drawImage(img,0,top,W,H);g.fillStyle='#666';g.font='12px Georgia,serif';g.fillText('Personal, non-commercial project. Not affiliated with or endorsed by the NHL or any data source.'+(MODE=='private'?'':' workshop.veritythink.com/oilers-pace'),20,H+top+28);
+  cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=title.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';document.body.append(a);a.click();a.remove()})};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)}
+document.getElementById('dl1').onclick=()=>{const G=D.S[cur];savePng('c',cur+' season pace: '+CFG[cur].lab,'2026-27 through '+G[G.length-1].d+', cumulative '+CFG[cur].lab+' by game with 82-game pace')};
+document.getElementById('dl2').onclick=()=>{const G=D.S[cur];savePng('p',cur+' pace over time ('+CFG[cur].lab+')','Projected 82-game total after each game, 2026-27 through '+G[G.length-1].d)};
+draw();
+})();
+</script>
+<p class="backws"><a href="https://workshop.veritythink.com/">&larr; Back to the Workshop</a></p><style>.backws{font:13px system-ui,sans-serif;margin:0;padding:28px 6vw 34px;max-width:1100px}.backws a{color:#17181e;text-decoration:none}.backws a:hover{color:#d73a42}</style>
+<footer class="sans"><span>&copy; Andrej Verity &middot; verity&bull;think &middot; Humanitarian ideas. Technology. Possibility.</span><div class="footLinks"><a href="https://blog.veritythink.com/">Blog</a><a href="https://veritythink.com/papers/">Reading Room</a><a href="https://workshop.veritythink.com/">Workshop</a><a href="https://veritythink.com/about/">About</a><a href="https://veritythink.com/contact/">Contact</a><a href="https://www.linkedin.com/in/andrejverity/">LinkedIn</a><a href="https://workshop.veritythink.com/privacy/">Privacy</a></div></footer>
+<script src="https://veritythink.com/nav.js" defer></script></body></html>
