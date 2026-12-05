@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<title>Hermes on AWS with a kill switch | The Workshop</title>
+<meta name="description" content="An open-source agent in my own AWS account, a Telegram bot, and an access switch.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=PT+Serif:400,400i,700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17181e;--red:#d73a42;--paper:#fff;--mist:#f7f8fb;--line:#e6e7eb;--gray:#747577}
+*{box-sizing:border-box;margin:0}
+body{background:var(--mist);color:var(--ink);font-family:'PT Serif',Georgia,serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--red);text-decoration:none;transition:color .2s}a:hover{color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:22px 6vw 44px;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(circle at 80% 30%,#000,transparent 70%);mask-image:radial-gradient(circle at 80% 30%,#000,transparent 70%)}
+nav{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:.9rem;letter-spacing:.04em}
+nav a{color:#fff}nav a:hover{color:var(--red)}.brand{font-weight:700;font-size:1.45rem;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,Cantarell,"Helvetica Neue",Arial,sans-serif}.brand span{color:var(--red)}@media(max-width:800px){.brand{font-size:1.35rem}}
+.hd{position:relative;margin:34px auto 0;max-width:860px}
+.eyebrow{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red);font-weight:700}
+h1{font-size:clamp(2.2rem,5.5vw,3.6rem);line-height:1.05;letter-spacing:-.02em;margin:10px 0 12px}
+h1 em{color:var(--red)}
+.lede{color:#d1d1d2;max-width:660px;font-size:1.1rem}
+main{max-width:860px;margin:auto;padding:44px 6vw 70px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:34px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.stat b{display:block;font-size:1.5rem;line-height:1.2}
+.stat small{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);font-weight:700}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px;margin-bottom:22px}
+h2{font-size:1.45rem;margin-bottom:10px;letter-spacing:-.01em}
+.note{color:var(--gray);font-size:.9rem;margin-bottom:14px}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{position:relative;padding:0 0 18px 58px;counter-increment:s}
+.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:2px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:700;color:var(--red);font-size:1.3rem}
+.steps b{display:block;font-size:1.08rem}
+.rules{list-style:none;padding:0}
+.rules li{padding:10px 0 10px 30px;position:relative;border-bottom:1px solid var(--line)}
+.rules li:last-child{border-bottom:0}
+.rules li::before{content:"\00D7";position:absolute;left:4px;color:var(--red);font-weight:700}
+.rules li.yes::before{content:"\2713"}
+footer{background:var(--ink);color:#d1d1d2;padding:34px 6vw;font-size:.88rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(--red)}.footLinks{display:flex;gap:24px;flex-wrap:wrap}
+
+/* shared menu */
+.mt{display:none}.mb{display:none;cursor:pointer;color:#fff;font:.8rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.sm{display:flex;gap:26px;margin:0 auto 0 auto;font:.78rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.sm a{color:#fff;text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}.sm a:hover{color:#d73a42}.sm a.cur{border-bottom-color:#d73a42}
+@media(max-width:700px){nav.sans,.topnav{flex-wrap:wrap}.mb{display:block;margin-left:auto}.sm{display:none;width:100%;flex-direction:column;gap:0;padding:10px 0 0;margin:0}.mt:checked~.sm{display:flex}.sm a{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.15)}.sm a.cur{border-bottom-color:#d73a42}.status{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <nav class="sans"><a class="brand" href="https://veritythink.com/">verity<span>&bull;</span>think</a><input type="checkbox" id="mt" class="mt"><label for="mt" class="mb" aria-label="Menu">Menu &#9776;</label><span class="sm"><a href="https://veritythink.com/">Home</a><a href="https://blog.veritythink.com/">Blog</a><a href="https://veritythink.com/papers/">Reading Room</a><a href="https://workshop.veritythink.com/" class="cur" aria-current="page">Workshop</a><a href="https://veritythink.com/about/">About</a></span></nav>
+<div class="hd">
+    <p class="eyebrow sans">Project &middot; Agents &middot; Access control</p>
+    <h1>An agent in my own cloud, <em>with a kill switch.</em></h1>
+    <p class="lede"><a href="https://instinct.com">Instinct</a> set up the open-source Hermes agent for me inside my own AWS account, with a Telegram bot to talk to it. Access is scoped, and I can turn Instinct's hands on or off by attaching or removing one policy.</p>
+  </div>
+</header>
+<main>
+  <div class="row sans">
+    <div class="stat"><small>Agent</small><b>Hermes (open source)</b></div>
+    <div class="stat"><small>Model</small><b>gpt-oss-120b on Bedrock</b></div>
+    <div class="stat"><small>Server</small><b>1 small EC2, stopped when idle</b></div>
+    <div class="stat"><small>Chat</small><b>Telegram bot</b></div>
+  </div>
+  <div class="panel">
+    <h2>How it works</h2>
+    <p class="note sans">What is shown here is the pattern. Account numbers, keys, bot names and IDs stay private.</p>
+    <ol class="steps">
+      <li><b>I prepare the ground.</b>A budget alert first, then a role for the server and a dedicated IAM user for Instinct. I created both in the AWS console and attached each one's permissions myself, limited to what the project needs.</li>
+      <li><b>Instinct builds it.</b>Using that user, Instinct launched one small server with no open ports, installed Hermes, and connected it to a Telegram bot. The model runs on Amazon Bedrock, so there is no model key to store on the server.</li>
+      <li><b>Only I can talk to it.</b>Hermes ignores anyone whose Telegram ID is not on its allowed list. Mine is the only one.</li>
+      <li><b>It works on its own.</b>I asked for a daily digest on a schedule. It ran at the set time and landed in my Telegram chat.</li>
+      <li><b>I stop the meter.</b>When the test was done, Instinct stopped the server. A stopped server costs only its small disk, about $1.60 a month.</li>
+    </ol>
+  </div>
+  <div class="panel">
+    <h2>The on/off switch</h2>
+    <p class="note sans">One policy, two states. No keys to rotate.</p>
+    <ol class="steps">
+      <li><b>Off.</b>I attach a policy that denies everything to Instinct's IAM user. In AWS an explicit deny beats every allow, so access ends straight away. I did it from the AWS Console app on my phone.</li>
+      <li><b>Checked.</b>Right after, Instinct tried to read the servers and the models. Both calls were refused with an explicit deny from that policy, and nothing was changed.</li>
+      <li><b>On.</b>I detach the policy. Instinct's original permissions apply again, with the same key. Nothing else to set up.</li>
+    </ol>
+    <p class="note sans" style="margin:6px 0 0">One call still works while access is off: "who am I". AWS always allows it, and it reveals nothing else.</p>
+  </div>
+  <div class="panel">
+    <h2>House rules</h2>
+    <ul class="rules">
+      <li class="yes">Instinct gets its own IAM user, never my login.</li>
+      <li class="yes">Instinct's user cannot create users, edit policies or change its own permissions. Only I can, in the console.</li>
+      <li class="yes">Permissions cover Bedrock, one small server in one region, and nothing on billing, storage or other IAM.</li>
+      <li class="yes">Secrets go in through a secure link, never in chat.</li>
+      <li class="yes">A budget alert is set before anything is created.</li>
+      <li class="yes">Hermes has a real shell on its server, so it holds no credentials besides its Bedrock role.</li>
+      <li class="yes">Every message sent to the bot runs on my Bedrock bill. Letting others in would mean adding their IDs and choosing which tools they get.</li>
+    </ul>
+  </div>
+</main>
+<p class="backws"><a href="https://workshop.veritythink.com/">&larr; Back to the Workshop</a></p><style>.backws{font:13px system-ui,sans-serif;margin:0;padding:28px 6vw 34px;max-width:1100px}.backws a{color:#17181e;text-decoration:none}.backws a:hover{color:#d73a42}</style>
+<footer class="sans"><span>&copy; Andrej Verity &middot; verity&bull;think &middot; Humanitarian ideas. Technology. Possibility.</span><div class="footLinks"><a href="https://blog.veritythink.com/">Blog</a><a href="https://veritythink.com/papers/">Reading Room</a><a href="https://workshop.veritythink.com/">Workshop</a><a href="https://veritythink.com/about/">About</a><a href="https://veritythink.com/contact/">Contact</a><a href="https://www.linkedin.com/in/andrejverity/">LinkedIn</a><a href="https://workshop.veritythink.com/privacy/">Privacy</a></div></footer>
+<script src="https://veritythink.com/nav.js" defer></script></body>
+</html>
