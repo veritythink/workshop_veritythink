@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <title>Privacy | The Workshop</title>
-<meta name="description" content="How the small sites in The Workshop handle personal data, one section per project.">
+<meta name="description" content="How the small sites in The Workshop handle personal data, by what each site does with data.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css?family=PT+Serif:400,400i,700&display=swap" rel="stylesheet">
 <style>
@@ -78,12 +78,12 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
   <div class="hd">
     <p class="eyebrow sans">The Workshop &middot; Privacy</p>
     <h1>Privacy <em>policy.</em></h1>
-    <p class="lede">The Workshop is a set of small sites run by Andrej Verity (veritythink.com). Most pages are public and collect nothing. Where a project does handle personal data, it has its own section below.</p>
+    <p class="lede">The Workshop is a set of small sites run by Andrej Verity (veritythink.com). Most pages are public and collect nothing. Below, by what a site does with data, is what can happen when you use them.</p>
   </div>
 </header>
 <main class="pp sans">
-  <p style="margin-bottom:14px"><em>Last updated 5 December 2026.</em></p>
-  <ul class="toc"><li><a href="#about">About these projects</a></li><li><a href="#general">All projects</a></li><li><a href="#members-board">Members Board</a></li><li><a href="#mcp-sheet">MCP over a Google Sheet</a></li><li><a href="#datasette-lite">Datasette Lite</a></li></ul>
+  <p style="margin-bottom:14px"><em>Last updated 6 December 2026.</em></p>
+  <ul class="toc"><li><a href="#about">About these projects</a></li><li><a href="#not-do">What we do not do</a></li><li><a href="#hosting">Hosting</a></li><li><a href="#other-services">Other services</a></li><li><a href="#browser">Saved in your browser</a></li><li><a href="#google-signin">Google sign-in</a></li><li><a href="#logins">Logins</a></li><li><a href="#cloudflare">Cloudflare</a></li><li><a href="#password-pages">Password-protected pages</a></li><li><a href="#questions">Questions</a></li></ul>
   <section class="panel" id="about">
     <h2>About these projects</h2>
     <p data-text="about_intro">The Workshop is a set of personal projects by Andrej Verity. I build them for fun and to learn. They are not a business, and nothing here is for sale.</p>
@@ -98,41 +98,43 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     <h3>Questions or corrections</h3>
     <p><span data-text="about_contact">Use the contact page. Project-specific privacy notes are below.</span> <a href="https://veritythink.com/contact/">Contact page</a>.</p>
   </section>
-  <section class="panel" id="general">
-    <h2>All projects</h2>
-    <p>The pages in The Workshop are static pages on GitHub Pages. They set no cookies of their own and use no advertising or analytics trackers of their own. As with any website, the hosting service may log technical details such as your IP address in the ordinary way. Nothing is sold or shared for advertising.</p>
-    <p>Some projects read public data or use a Google Sheet or a Google Apps Script web app behind the page. Any project that collects information from visitors says so in its own section below.</p>
-    <p>To ask a question or request deletion, use the <a href="https://veritythink.com/contact/">contact page on veritythink.com</a>.</p>
+  <section class="panel" id="not-do">
+    <h2>What we do not do</h2>
+    <p>No ads, no analytics, no tracking tools, no cookies of our own. No selling or sharing your information, and no using it for advertising. No collecting anything about you just for reading a page.</p>
   </section>
-  <section class="panel" id="members-board">
-    <h2>Members Board</h2>
-    <p><a href="../members-board/">Open the Members Board</a></p>
-
-        <h3>Reading the board</h3>
-        <p>Anyone can read the notes without signing in. Reading collects nothing about you from this page. As with any website, the hosting services (GitHub Pages and Google Apps Script) may log technical details such as your IP address in the ordinary way.</p>
-        <h3>What Google sign-in collects</h3>
-        <p>Signing in is only for people who want to edit. When you click "Sign in with Google", Google tells this page your email address, your name and your profile picture. That is all. The page asks for no other access to your Google account: no Gmail, Drive, contacts or calendar.</p>
-        <h3>What is stored, and where</h3>
-        <p>Your email address is checked against an allow list kept in a private Google Sheet. If you are an approved editor, the sheet holds your email address, your role and an approval status. If you sign in without being approved, your email address may be added as "pending", with no edit rights, so the owner can decide whether to approve you. Notes you post are stored in the sheet with your email address and first name. The public view shows only the first name, never an email address. Your picture is not stored. The page keeps nothing in your browser after you close the tab, and it sets no cookies of its own.</p>
-        <h3>Who can see it</h3>
-        <p>Only Andrej Verity and the assistant that maintains the site for him can see the allow list and the email addresses in it. The notes themselves are public. Your information is used only to decide who may edit. It is not sold, shared, or used for advertising. The site runs on GitHub Pages and a Google Apps Script web app, which process requests on the owner's behalf.</p>
-        <h3>Deleting your information</h3>
-        <p>Send a request through the contact page below and your row is removed from the allow list, and any notes you posted can be removed on request. You can also remove this app's access under Google Account, Security, Third-party apps and services, though the app holds no access to your account beyond sign-in.</p>
-        <h3>Contact</h3>
-        <p>Andrej Verity, via the <a href="https://veritythink.com/contact/">contact page on veritythink.com</a>.</p>
-      
+  <section class="panel" id="hosting">
+    <h2>Hosting</h2>
+    <p>The sites are static pages on GitHub Pages. GitHub, like any web host, may log technical details such as your IP address.</p>
   </section>
-  <section class="panel" id="mcp-sheet">
-    <h2>MCP over a Google Sheet</h2>
-    <p><a href="../mcp-sheet/">Open the MCP project page</a></p>
-    <p>This page is informational and collects nothing from visitors. The MCP server behind the project reads a Google Sheet of invented data and is open to anyone, with no sign-in. We store nothing about who calls it, but Cloudflare, which hosts it, may log technical details such as your IP address in the ordinary way. Requests are rate limited. If you write to us through the contact page, your message goes to Andrej Verity and is used only to reply to you.</p>
+  <section class="panel" id="other-services">
+    <h2>Other services that load with a page</h2>
+    <p>Some pages load fonts from Google Fonts, map or chart code from other hosts (unpkg, cdnjs, jsDelivr), map tiles from OpenStreetMap, or an embedded tool from lite.datasette.io. Those services can see your IP address and browser details, as with any website, under their own privacy policies.</p>
   </section>
-  <section class="panel" id="datasette-lite">
-    <h2>Datasette Lite</h2>
-    <p><a href="../datasette-lite/">Open the Datasette Lite project</a></p>
-    <p>The page embeds Datasette Lite, which runs entirely in your browser. It loads four CSV files of invented data from this site. The queries you write stay on your device and are not sent to us. The embedded tool is loaded from lite.datasette.io, whose hosting may log technical details such as your IP address in the ordinary way.</p>
+  <section class="panel" id="browser">
+    <h2>Saved in your browser</h2>
+    <p>Some pages keep a small amount of data on your device so they load faster or remember settings: the Reading Room's list, high scores in the retro games, cached data on some pages, and the downloaded language model for Ask ReliefWeb. It stays on your device, and you can clear it in your browser settings.</p>
   </section>
-  <!-- New project? Add a section with a stable id, then a link in the contents list above. -->
+  <section class="panel" id="google-signin">
+    <h2>Where we use Google sign-in</h2>
+    <p>Some pages offer "Sign in with Google". Google handles the sign-in, may use its own cookies, and tells the page your email address, name and profile picture. The pages ask for no other access to your Google account: no Gmail, Drive, contacts or calendar. Google's privacy policy applies to the sign-in itself.</p>
+  </section>
+  <section class="panel" id="logins"><span id="members-board"></span>
+    <h2>Where we have a login</h2>
+    <p>This applies to the <a href="../members-board/">Members Board</a> and the <a href="../vinyl/">Vinyl Shelf</a>. We store your email address and your access level (for example pending or editor) in a private Google Sheet, so we know who may edit or view. If you sign in without being approved, your email may be saved as "pending" with no rights. On the Members Board, notes you post are stored with your email and first name; the public view shows only the first name. Your picture is not stored. Only Andrej Verity and the assistant that maintains the site for him can see this data. It is used only to decide access. These pages run on Google Apps Script, which handles requests for the owner.</p>
+  </section>
+  <section class="panel" id="cloudflare">
+    <h2>Where we use Cloudflare</h2>
+    <p>Two projects run small services on Cloudflare: the MCP server (open to anyone, no sign-in) and the relay that Ask ReliefWeb uses to reach ReliefWeb. Cloudflare may log technical details such as your IP address. We store nothing about who calls them. In Ask ReliefWeb the language model runs on your device; the words of your search are sent through the relay to ReliefWeb's public API to find reports, and we do not keep them.</p>
+  </section>
+  <section class="panel" id="password-pages">
+    <h2>Password-protected pages</h2>
+    <p>A few private pages are protected by a password. Their data is encrypted and cannot be read without it. They have no accounts and collect nothing about visitors.</p>
+  </section>
+  <section class="panel" id="questions">
+    <h2>Deleting your information, and questions</h2>
+    <p>To ask a question, or to have your row or notes removed, use the <a href="https://veritythink.com/contact/">contact page on veritythink.com</a>. You can also remove the Google sign-in app's access under Google Account &gt; Security &gt; Third-party apps and services.</p>
+  </section>
+  <!-- New practice? Add a section with a stable id, then a link in the contents list above. Name a project only if it holds accounts. -->
 </main>
 <footer class="sans"><span>&copy; Andrej Verity &middot; verity&bull;think &middot; Humanitarian ideas. Technology. Possibility.</span><div class="footLinks"><a href="https://blog.veritythink.com/">Blog</a><a href="https://veritythink.com/papers/">Reading Room</a><a href="https://workshop.veritythink.com/">Workshop</a><a href="https://veritythink.com/about/">About</a><a href="https://veritythink.com/contact/">Contact</a><a href="https://www.linkedin.com/in/andrejverity/">LinkedIn</a><a href="https://workshop.veritythink.com/privacy/">Privacy</a></div></footer>
 <script>fetch('https://veritythink.com/content/nav.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){var t=d.text||{};document.querySelectorAll('[data-text]').forEach(function(e){var v=t[e.getAttribute('data-text')];if(v)e.textContent=v})}).catch(function(){})</script>
