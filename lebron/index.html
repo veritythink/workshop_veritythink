@@ -24,9 +24,6 @@ nav a{color:#fff}nav a:hover{color:var(--red)}.brand{font-weight:700;font-size:1
 h1{font-size:clamp(2.2rem,5.5vw,3.6rem);line-height:1.05;letter-spacing:-.02em;margin:10px 0 12px}
 h1 em{color:var(--red)}
 .lede{color:#d1d1d2;max-width:660px;font-size:1.1rem}
-.updated{color:#d1d1d2;font-size:.9rem;margin-top:10px;letter-spacing:.01em;display:flex;flex-wrap:wrap;gap:4px 14px}
-.updated .date-pair{display:inline-flex;gap:4px;white-space:nowrap}
-.updated time{color:#fff;font-weight:700}
 main{max-width:860px;margin:auto;padding:44px 6vw 70px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:34px}
 .stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
@@ -91,7 +88,6 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     <p class="eyebrow sans">Basketball &middot; Data: NBA.com &middot; Updates after every game</p>
     <h1>Forty-three thousand points. <em>And counting.</em> 👑</h1>
     <p class="lede">LeBron James's whole career in charts: five teams, 24 seasons, all 38,000 shots, and the records still falling. Updated after each Philadelphia 76ers game.</p>
-    <p class="updated sans"><span class="date-pair">Last updated: <time id="lastUpdated"></time></span><span class="date-pair">Through: <time id="throughShort"></time></span></p>
   </div>
 </header>
 <main>
@@ -143,7 +139,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
   <div class="panel">
     <h2>The data</h2>
     <div class="attr">
-      <p><b>All statistics on this page come from NBA.com (stats.nba.com)</b>, with game results cross-checked against ESPN. We store only LeBron James's statistics from the NBA, and only so they can be displayed on this static site, because they cannot be pulled dynamically when you open it. Nothing about visitors is collected: no accounts, no cookies, no analytics. Data through <time id="through">December 12, 2026</time>.</p>
+      <p><b>All statistics on this page come from NBA.com (stats.nba.com)</b>, with game results cross-checked against ESPN. We store only LeBron James's statistics from the NBA, and only so they can be displayed on this static site, because they cannot be pulled dynamically when you open it. Nothing about visitors is collected: no accounts, no cookies, no analytics. Data through <span id="through">December 4, 2026</span>.</p>
     </div>
   </div>
 
@@ -177,8 +173,6 @@ document.getElementById('tiles').innerHTML = [
   ['This season', D.eras.phi.ppg + ' ppg &middot; Philadelphia, age 41']
 ].map(([l,v]) => `<div class="stat"><small>${l}</small><b>${v}</b></div>`).join('');
 document.getElementById('through').textContent = D.meta.through;
-document.getElementById('lastUpdated').textContent = new Date(D.meta.lastUpdated + 'T12:00:00Z').toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-document.getElementById('throughShort').textContent = new Date(D.meta.throughISO + 'T12:00:00Z').toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 
 /* ---------- record book ---------- */
 const recs = [
