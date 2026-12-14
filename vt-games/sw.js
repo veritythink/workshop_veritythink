@@ -1,6 +1,6 @@
 /* VT Games launcher service worker. Only ever touches caches that start with "vtgames-".
    The games keep their own workers and caches; this worker never deletes or reads theirs. */
-const VERSION = 'vtgames-2026-12-14b';
+const VERSION = 'vtgames-2026-12-15a';
 const PREFIX = 'vtgames-';
 const SHELL = ['./', 'index.html', 'games.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
