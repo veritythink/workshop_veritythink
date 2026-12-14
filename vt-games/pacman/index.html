@@ -29,19 +29,244 @@ body.touch #pad{display:flex}
 .dp button.on,.fire.on{background:#d73a42;border-color:#ff7b82}
 .dp .u{grid-area:1/2}.dp .l{grid-area:2/1}.dp .r{grid-area:2/3}.dp .d{grid-area:3/2}
 .fire{width:92px;height:92px;border-radius:50%;font:12px 'Press Start 2P',monospace}
+#stick{width:144px;height:144px;flex:0 0 auto;border-radius:50%;background:#232338;border:2px solid #4a4a70;position:relative;touch-action:none;cursor:pointer}
+#stick::before{content:'';position:absolute;inset:-48px;border-radius:50%}
+#knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#d73a42;border:2px solid #ff7b82;pointer-events:none}
+body.stick-left #pad{flex-direction:row-reverse}
+body.ctl-keys #pad{display:none!important}
 </style>
 </head>
 <body>
 <div id="wrap">
   <canvas id="c"></canvas>
   <div id="pad">
-    <div class="dp"><button class="u" data-k="up">&#9650;</button><button class="l" data-k="left">&#9664;</button><button class="r" data-k="right">&#9654;</button><button class="d" data-k="down">&#9660;</button></div>
     <button class="fire" data-k="fire">START</button>
+    <div id="stick" role="group" aria-label="Movement stick"><div id="knob"></div></div>
   </div>
-  <div id="bar"><button id="bPause">Pause</button><button id="bMute">Sound on</button><a href="https://workshop.veritythink.com/pacman/">Workshop page</a></div>
+  <div id="bar"><button id="bPause">Pause</button><button id="bMute">Sound on</button><button id="bSide">Stick: right</button><button id="bCtl">Controls: stick</button><a href="https://workshop.veritythink.com/pacman/">Workshop page</a></div>
   <p id="fan">Pac-Man is a fan remake of the 1980 arcade game, a tribute project not affiliated with, endorsed by, or connected to the rights holders. Original code and artwork.</p>
 </div>
 <script>
+// Retro music mix: original loops in classic arcade styles, at the level approved in the Dec 14 playtest.
+// Music and effects share one audio context. Effects duck the music briefly.
+const tracks = {
+  // A sneaky little synth bassline, with wide gaps in the lead so the chomps stay clear.
+  pacman: {
+    bpm: 112, mix: 0.013, swing: 0.08,
+    lead: [
+      0,0,0,0, 0,0,0,0,
+      0,0,64,0, 0,62,0,0,
+      0,0,0,0, 0,0,0,0,
+      0,0,0,59, 0,62,0,64,
+    ],
+    bass: [
+      40,40,0,40, 43,0,45,0,
+      47,0,45,43, 40,0,38,40,
+      40,40,0,40, 48,0,47,0,
+      45,0,47,48, 47,45,43,40,
+    ],
+    leadWave: 'square', bassWave: 'sawtooth',
+    lp: 900, leadLen: 0.42, bassLen: 0.5, leadLvl: 0.5, bassLvl: 0.62,
+  },
+  // A bouncy ragtime shuffle: swung off-beats, stride bass and stabs, gaps left for the hops.
+  frogger: {
+    bpm: 96, mix: 0.013, swing: 0.16,
+    lead: [
+      72,0,76,0, 79,76,0,72,
+      0,74,0,76, 0,72,74,0,
+      69,0,72,0, 76,0,74,72,
+      0,71,72,0, 74,0,76,0,
+    ],
+    bass: [
+      36,0,43,0, 36,0,43,0,
+      41,0,48,0, 36,0,43,0,
+      36,0,43,0, 33,0,40,0,
+      41,0,45,0, 36,0,43,0,
+    ],
+    comp: [
+      0,0,64,0, 0,0,64,0,
+      0,0,65,0, 0,0,64,0,
+      0,0,64,0, 0,0,67,0,
+      0,0,65,0, 0,0,64,0,
+    ],
+    leadWave: 'square', bassWave: 'triangle', compWave: 'triangle',
+    lp: 1400, leadLen: 0.66, bassLen: 0.7, compLen: 0.28, leadLvl: 0.66, bassLvl: 0.5, compLvl: 0.3,
+  },
+  // A playful, staggered march with light percussion.
+  'donkey-kong': {
+    bpm: 100, mix: 0.015, swing: 0.05,
+    lead: [
+      0,67,0,71, 0,74,0,71,
+      72,0,0,69, 0,67,0,64,
+      0,67,0,69, 0,71,0,74,
+      76,0,74,71, 0,69,67,0,
+    ],
+    bass: [
+      43,0,0,0, 38,0,0,0,
+      41,0,0,0, 43,0,0,0,
+      43,0,0,0, 38,0,0,0,
+      41,0,43,0, 38,0,43,0,
+    ],
+    perc: ['k',0,'h',0,'s',0,'h',0],
+    leadWave: 'square', bassWave: 'triangle',
+    lp: 1600, leadLen: 0.6, bassLen: 0.9, leadLvl: 0.68, bassLvl: 0.5, percLvl: 0.5,
+  },
+  // A low four-note pulse that gets faster as the rows close in.
+  'space-invaders': {
+    bpm: 84, mix: 0.014,
+    lead: [
+      28,0,31,0, 30,0,26,0,
+      28,0,31,0, 30,0,26,0,
+    ],
+    bass: [
+      0,0,0,0, 0,0,0,0,
+      0,0,0,0, 0,0,0,0,
+    ],
+    leadWave: 'triangle',
+    lp: 700, leadLen: 1.35, leadLvl: 0.85,
+  },
+  // A slightly out-of-tune honky-tonk piano over a stride bass.
+  tapper: {
+    bpm: 108, mix: 0.022, swing: 0.10, detune: 11,
+    lead: [
+      67,69,71,0, 74,0,72,71,
+      69,0,67,64, 0,62,64,67,
+      71,72,74,0, 79,0,76,74,
+      72,0,71,69, 67,69,64,67,
+    ],
+    bass: [
+      43,0,50,0, 43,0,50,0,
+      48,0,55,0, 50,0,55,0,
+      43,0,50,0, 40,0,47,0,
+      45,0,52,0, 43,0,50,0,
+    ],
+    leadWave: 'triangle', bassWave: 'triangle',
+    lp: 2100, leadLen: 0.8, bassLen: 0.8, leadLvl: 0.72, bassLvl: 0.5,
+  },
+};
+
+function makeMusic(track, getAudio, active) {
+  const cfg = tracks[track];
+  let enabled = true, bus = null, index = 0, next = 0, playing = false, duckAt = -1;
+  let graph = null, noiseBuf_ = null;
+  let speed = 1, targetSpeed = 1;
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  const beat = () => 30 / (cfg.bpm * speed);
+  function voice(ctx, note, time, len, type, level, spread) {
+    if (!note || !bus) return;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type; osc.frequency.value = hz(note);
+    if (spread) osc.detune.value = -spread / 2;
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.linearRampToValueAtTime(level, time + 0.024);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + len);
+    osc.connect(g); g.connect(bus);
+    osc.onended = () => { osc.disconnect(); g.disconnect(); };
+    osc.start(time); osc.stop(time + len + 0.01);
+    if (spread) {
+      const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o2.type = type; o2.frequency.value = hz(note);
+      o2.detune.value = spread / 2 + (index * 7) % 9;
+      g2.gain.setValueAtTime(0.0001, time);
+      g2.gain.linearRampToValueAtTime(level * 0.8, time + 0.02);
+      g2.gain.exponentialRampToValueAtTime(0.0001, time + len * 0.92);
+      o2.connect(g2); g2.connect(bus);
+      o2.onended = () => { o2.disconnect(); g2.disconnect(); };
+      o2.start(time); o2.stop(time + len + 0.01);
+    }
+  }
+  function noiseBuf(ctx) {
+    if (!noiseBuf_ || noiseBuf_.sampleRate !== ctx.sampleRate) {
+      noiseBuf_ = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate);
+      const d = noiseBuf_.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuf_;
+  }
+  function perc(ctx, kind, time, level) {
+    if (!kind || !bus) return;
+    if (kind === 'k') {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(120, time);
+      o.frequency.exponentialRampToValueAtTime(44, time + 0.11);
+      g.gain.setValueAtTime(level, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.13);
+      o.connect(g); g.connect(bus);
+      o.onended = () => { o.disconnect(); g.disconnect(); };
+      o.start(time); o.stop(time + 0.15);
+      return;
+    }
+    const srcN = ctx.createBufferSource(); srcN.buffer = noiseBuf(ctx);
+    const f = ctx.createBiquadFilter(), g = ctx.createGain();
+    if (kind === 'h') { f.type = 'highpass'; f.frequency.value = 6500; }
+    else { f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 0.8; }
+    const len = kind === 'h' ? 0.035 : 0.09;
+    g.gain.setValueAtTime(level, time);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + len);
+    srcN.connect(f); f.connect(g); g.connect(bus);
+    srcN.onended = () => { srcN.disconnect(); f.disconnect(); g.disconnect(); };
+    srcN.start(time); srcN.stop(time + len + 0.02);
+  }
+  function stop(ctx) {
+    if (bus && ctx && playing && ctx.state !== 'closed') {
+      bus.gain.cancelScheduledValues(ctx.currentTime);
+      bus.gain.setTargetAtTime(0, ctx.currentTime, .009);
+    }
+    playing = false;
+  }
+  function tick() {
+    const ctx = getAudio();
+    if (!enabled || document.hidden || !ctx || ctx.state !== 'running' || !active()) { stop(ctx); return; }
+    speed += (targetSpeed - speed) * 0.12;
+    const now = ctx.currentTime;
+    if (!bus || graph !== ctx) {
+      graph = ctx; bus = ctx.createGain(); bus.gain.value = 0;
+      const mellow = ctx.createBiquadFilter(); mellow.type = 'lowpass'; mellow.frequency.value = cfg.lp || 1250;
+      bus.connect(mellow); mellow.connect(ctx.destination);
+    }
+    if (!playing) {
+      next = now + .06; playing = true;
+      bus.gain.cancelScheduledValues(now); bus.gain.setTargetAtTime(cfg.mix, now, .035);
+    }
+    if (next < now) next = now + .025;
+    const lead = cfg.lead;
+    while (next < now + .12) {
+      const b = beat();
+      const t = next + (cfg.swing && index % 2 ? cfg.swing * b : 0);
+      voice(ctx, lead[index], t, b * (cfg.leadLen || 0.73), cfg.leadWave || 'triangle', cfg.leadLvl || 0.73, cfg.detune || 0);
+      const bn = cfg.bass[index % cfg.bass.length];
+      if (bn) voice(ctx, bn, t, b * (cfg.bassLen || 1.4), cfg.bassWave || 'sine', cfg.bassLvl || 0.54, 0);
+      if (cfg.comp) {
+        const cn = cfg.comp[index % cfg.comp.length];
+        if (cn) voice(ctx, cn, t, b * (cfg.compLen || 0.3), cfg.compWave || 'triangle', cfg.compLvl || 0.3, 0);
+      }
+      if (cfg.perc) {
+        const p = cfg.perc[index % cfg.perc.length];
+        if (p) perc(ctx, p, t, (cfg.percLvl || 0.5) * 0.5);
+      }
+      index = (index + 1) % lead.length;
+      next += b;
+    }
+  }
+  return {
+    tick,
+    enable(value) { enabled = value; if (!enabled) stop(getAudio()); },
+    duck() {
+      const ctx = getAudio();
+      if (!ctx || !bus || !playing) return;
+      const now = ctx.currentTime;
+      if (now - duckAt < .035) return;
+      duckAt = now;
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setTargetAtTime(cfg.mix * .40, now, .008);
+      bus.gain.setTargetAtTime(cfg.mix, now + .10, .065);
+    },
+    stop() { stop(getAudio()); },
+    pace(mult) { targetSpeed = Math.min(3.2, Math.max(0.6, mult)); },
+  };
+}
+
 /* Shared arcade shell: scaling, input (keys, d-pad, swipe), sound, hi-score, fixed-step loop. */
 const A = (() => {
   const q = new URLSearchParams(location.search);
@@ -51,7 +276,7 @@ const A = (() => {
     edge: {},
     dirEvents: [],
     muted: false, paused: false,
-    touch: ('ontouchstart' in window) || navigator.maxTouchPoints > 0,
+    touch: ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || q.has('touch'),
     hi: 0, key: 'arcade'
   };
   let cv, ctx, W, H, audio = null, game = null, last = 0, acc = 0;
@@ -62,6 +287,8 @@ const A = (() => {
   };
   function press(n) { if (!a.held[n]) a.edge[n] = true; a.held[n] = 1; if (n !== 'fire') a.dirEvents.push(n); wake(); }
   function release(n) { a.held[n] = 0; }
+  const music = makeMusic('pacman', () => audio, () => state === 'play' && !a.paused && !a.muted);
+  a.music = music;
   function wake() {
     if (!audio) {
       try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = false; }
@@ -71,6 +298,7 @@ const A = (() => {
   a.takeDir = () => a.dirEvents.shift();
   a.beep = (f, d = 0.08, type = 'square', vol = 0.06, slide = 0) => {
     if (a.muted || !audio) return;
+    music.duck();
     try {
       const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
       o.type = type; o.frequency.setValueAtTime(f, t);
@@ -85,7 +313,12 @@ const A = (() => {
     const pad = document.getElementById('pad'), bar = document.getElementById('bar'), fan = document.getElementById('fan');
     const availW = window.innerWidth - 8;
     let availH = window.innerHeight - bar.offsetHeight - fan.offsetHeight - (a.touch ? pad.offsetHeight : 0) - 14;
-    const s = Math.max(0.2, Math.min(availW / W, availH / H));
+    // Cap the board so the maze and controls fit one screen together, touch or desktop.
+    let sh = 844;
+    try { if (window.screen && screen.height) sh = screen.height; } catch (e) { }
+    const maxCH = a.touch ? Math.min(440, Math.max(300, sh - 420)) : Math.min(520, Math.max(300, sh - 300));
+    const maxCW = a.touch ? 1e9 : 560;
+    const s = Math.max(0.2, Math.min(availW / W, availH / H, maxCH / H, maxCW / W));
     cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
   }
   a.init = g => {
@@ -106,6 +339,62 @@ const A = (() => {
       b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up);
       b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
     });
+
+    // thumb stick: push toward a turn any time; the game applies it at the next corner
+    const stick = document.getElementById('stick'), knob = document.getElementById('knob');
+    let stickPointer = null, stickDir = null;
+    const STICK_R = 48, DEAD = 12;
+    function stickSet(n) {
+      if (n === stickDir) return;
+      ['left', 'right', 'up', 'down'].forEach(k => { if (a.held[k]) release(k); });
+      stickDir = n;
+      if (n) press(n);
+    }
+    function stickMove(e) {
+      const r = stick.getBoundingClientRect();
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const len = Math.hypot(dx, dy);
+      if (len > STICK_R) { dx = dx / len * STICK_R; dy = dy / len * STICK_R; }
+      knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      if (Math.hypot(dx, dy) < DEAD) { stickSet(null); return; }
+      stickSet(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+    }
+    stick.addEventListener('pointerdown', e => {
+      e.preventDefault(); wake();
+      stickPointer = e.pointerId;
+      try { stick.setPointerCapture(e.pointerId); } catch (err) { }
+      stickMove(e);
+    });
+    stick.addEventListener('pointermove', e => { if (e.pointerId === stickPointer) stickMove(e); });
+    const stickEnd = e => {
+      if (e.pointerId !== stickPointer) return;
+      stickPointer = null; knob.style.transform = '';
+      if (stickDir) { release(stickDir); stickDir = null; }
+    };
+    stick.addEventListener('pointerup', stickEnd);
+    stick.addEventListener('pointercancel', stickEnd);
+    // control mode: thumb stick for touch, or hide the pad and use the keyboard (swipe still works)
+    const bCtl = document.getElementById('bCtl');
+    let ctl = a.touch ? 'stick' : 'keys';
+    try { const saved = localStorage.getItem('vt-pacman-ctl'); if (saved === 'stick' || saved === 'keys') ctl = saved; } catch (e) { }
+    function applyCtl() {
+      document.body.classList.toggle('ctl-keys', ctl === 'keys');
+      bCtl.textContent = 'Controls: ' + ctl;
+      fit();
+    }
+    bCtl.onclick = () => { ctl = ctl === 'keys' ? 'stick' : 'keys'; try { localStorage.setItem('vt-pacman-ctl', ctl); } catch (e) { } applyCtl(); };
+    // side toggle: stick on the right or left, action button on the opposite side
+    const bSide = document.getElementById('bSide');
+    let stickSide = 'right';
+    try { if (localStorage.getItem('vt-pacman-stick') === 'left') stickSide = 'left'; } catch (e) { }
+    function applySide() {
+      document.body.classList.toggle('stick-left', stickSide === 'left');
+      bSide.textContent = 'Stick: ' + stickSide;
+      fit();
+    }
+    bSide.onclick = () => { stickSide = stickSide === 'left' ? 'right' : 'left'; try { localStorage.setItem('vt-pacman-stick', stickSide); } catch (e) { } applySide(); };
+    applySide();
+    applyCtl();
     document.getElementById('bPause').onclick = e => { a.paused = !a.paused; e.target.textContent = a.paused ? 'Resume' : 'Pause'; };
     document.getElementById('bMute').onclick = e => { a.muted = !a.muted; e.target.textContent = a.muted ? 'Sound off' : 'Sound on'; };
     // swipe on canvas, tap = fire
@@ -117,8 +406,9 @@ const A = (() => {
       else if (a.touch) { a.edge.fire = true; }
     });
     cv.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
-    document.addEventListener('touchmove', e => { if (e.target.closest('#wrap')) e.preventDefault(); }, { passive: false });
+    document.addEventListener('touchmove', e => { if (e.target.closest('#c,#pad')) e.preventDefault(); }, { passive: false });
     addEventListener('resize', fit); fit(); setTimeout(fit, 300);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) music.stop(); });
     if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !a.demo) navigator.serviceWorker.register('sw.js').catch(() => { });
     g.init && g.init();
     requestAnimationFrame(loop);
@@ -130,6 +420,7 @@ const A = (() => {
       acc += dt * (+q.get('ff') || 1);
       let n = 0; while (acc >= STEP && n++ < 2000) { game.update(STEP); a.edge = {}; acc -= STEP; }
     } else a.edge = {};
+    music.tick();
     game.draw(ctx);
     if (a.paused) {
       ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H);
