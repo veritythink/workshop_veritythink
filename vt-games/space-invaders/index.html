@@ -42,6 +42,226 @@ body.touch #pad{display:flex}
   <p id="fan">Space Invaders is a fan remake of the 1978 arcade game, a tribute project not affiliated with, endorsed by, or connected to the rights holders. Original code and artwork.</p>
 </div>
 <script>
+// Retro music mix: original loops in classic arcade styles, at the level approved in the Dec 14 playtest.
+// Music and effects share one audio context. Effects duck the music briefly.
+const tracks = {
+  // A sneaky little synth bassline, with wide gaps in the lead so the chomps stay clear.
+  pacman: {
+    bpm: 112, mix: 0.013, swing: 0.08,
+    lead: [
+      0,0,0,0, 0,0,0,0,
+      0,0,64,0, 0,62,0,0,
+      0,0,0,0, 0,0,0,0,
+      0,0,0,59, 0,62,0,64,
+    ],
+    bass: [
+      40,40,0,40, 43,0,45,0,
+      47,0,45,43, 40,0,38,40,
+      40,40,0,40, 48,0,47,0,
+      45,0,47,48, 47,45,43,40,
+    ],
+    leadWave: 'square', bassWave: 'sawtooth',
+    lp: 900, leadLen: 0.42, bassLen: 0.5, leadLvl: 0.5, bassLvl: 0.62,
+  },
+  // A bouncy ragtime shuffle: swung off-beats, stride bass and stabs, gaps left for the hops.
+  frogger: {
+    bpm: 96, mix: 0.013, swing: 0.16,
+    lead: [
+      72,0,76,0, 79,76,0,72,
+      0,74,0,76, 0,72,74,0,
+      69,0,72,0, 76,0,74,72,
+      0,71,72,0, 74,0,76,0,
+    ],
+    bass: [
+      36,0,43,0, 36,0,43,0,
+      41,0,48,0, 36,0,43,0,
+      36,0,43,0, 33,0,40,0,
+      41,0,45,0, 36,0,43,0,
+    ],
+    comp: [
+      0,0,64,0, 0,0,64,0,
+      0,0,65,0, 0,0,64,0,
+      0,0,64,0, 0,0,67,0,
+      0,0,65,0, 0,0,64,0,
+    ],
+    leadWave: 'square', bassWave: 'triangle', compWave: 'triangle',
+    lp: 1400, leadLen: 0.66, bassLen: 0.7, compLen: 0.28, leadLvl: 0.66, bassLvl: 0.5, compLvl: 0.3,
+  },
+  // A playful, staggered march with light percussion.
+  'donkey-kong': {
+    bpm: 100, mix: 0.015, swing: 0.05,
+    lead: [
+      0,67,0,71, 0,74,0,71,
+      72,0,0,69, 0,67,0,64,
+      0,67,0,69, 0,71,0,74,
+      76,0,74,71, 0,69,67,0,
+    ],
+    bass: [
+      43,0,0,0, 38,0,0,0,
+      41,0,0,0, 43,0,0,0,
+      43,0,0,0, 38,0,0,0,
+      41,0,43,0, 38,0,43,0,
+    ],
+    perc: ['k',0,'h',0,'s',0,'h',0],
+    leadWave: 'square', bassWave: 'triangle',
+    lp: 1600, leadLen: 0.6, bassLen: 0.9, leadLvl: 0.68, bassLvl: 0.5, percLvl: 0.5,
+  },
+  // A low four-note pulse that gets faster as the rows close in.
+  'space-invaders': {
+    bpm: 84, mix: 0.014,
+    lead: [
+      28,0,31,0, 30,0,26,0,
+      28,0,31,0, 30,0,26,0,
+    ],
+    bass: [
+      0,0,0,0, 0,0,0,0,
+      0,0,0,0, 0,0,0,0,
+    ],
+    leadWave: 'triangle',
+    lp: 700, leadLen: 1.35, leadLvl: 0.85,
+  },
+  // A slightly out-of-tune honky-tonk piano over a stride bass.
+  tapper: {
+    bpm: 108, mix: 0.022, swing: 0.10, detune: 11,
+    lead: [
+      67,69,71,0, 74,0,72,71,
+      69,0,67,64, 0,62,64,67,
+      71,72,74,0, 79,0,76,74,
+      72,0,71,69, 67,69,64,67,
+    ],
+    bass: [
+      43,0,50,0, 43,0,50,0,
+      48,0,55,0, 50,0,55,0,
+      43,0,50,0, 40,0,47,0,
+      45,0,52,0, 43,0,50,0,
+    ],
+    leadWave: 'triangle', bassWave: 'triangle',
+    lp: 2100, leadLen: 0.8, bassLen: 0.8, leadLvl: 0.72, bassLvl: 0.5,
+  },
+};
+
+function makeMusic(track, getAudio, active) {
+  const cfg = tracks[track];
+  let enabled = true, bus = null, index = 0, next = 0, playing = false, duckAt = -1;
+  let graph = null, noiseBuf_ = null;
+  let speed = 1, targetSpeed = 1;
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  const beat = () => 30 / (cfg.bpm * speed);
+  function voice(ctx, note, time, len, type, level, spread) {
+    if (!note || !bus) return;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type; osc.frequency.value = hz(note);
+    if (spread) osc.detune.value = -spread / 2;
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.linearRampToValueAtTime(level, time + 0.024);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + len);
+    osc.connect(g); g.connect(bus);
+    osc.onended = () => { osc.disconnect(); g.disconnect(); };
+    osc.start(time); osc.stop(time + len + 0.01);
+    if (spread) {
+      const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o2.type = type; o2.frequency.value = hz(note);
+      o2.detune.value = spread / 2 + (index * 7) % 9;
+      g2.gain.setValueAtTime(0.0001, time);
+      g2.gain.linearRampToValueAtTime(level * 0.8, time + 0.02);
+      g2.gain.exponentialRampToValueAtTime(0.0001, time + len * 0.92);
+      o2.connect(g2); g2.connect(bus);
+      o2.onended = () => { o2.disconnect(); g2.disconnect(); };
+      o2.start(time); o2.stop(time + len + 0.01);
+    }
+  }
+  function noiseBuf(ctx) {
+    if (!noiseBuf_ || noiseBuf_.sampleRate !== ctx.sampleRate) {
+      noiseBuf_ = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate);
+      const d = noiseBuf_.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuf_;
+  }
+  function perc(ctx, kind, time, level) {
+    if (!kind || !bus) return;
+    if (kind === 'k') {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(120, time);
+      o.frequency.exponentialRampToValueAtTime(44, time + 0.11);
+      g.gain.setValueAtTime(level, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.13);
+      o.connect(g); g.connect(bus);
+      o.onended = () => { o.disconnect(); g.disconnect(); };
+      o.start(time); o.stop(time + 0.15);
+      return;
+    }
+    const srcN = ctx.createBufferSource(); srcN.buffer = noiseBuf(ctx);
+    const f = ctx.createBiquadFilter(), g = ctx.createGain();
+    if (kind === 'h') { f.type = 'highpass'; f.frequency.value = 6500; }
+    else { f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 0.8; }
+    const len = kind === 'h' ? 0.035 : 0.09;
+    g.gain.setValueAtTime(level, time);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + len);
+    srcN.connect(f); f.connect(g); g.connect(bus);
+    srcN.onended = () => { srcN.disconnect(); f.disconnect(); g.disconnect(); };
+    srcN.start(time); srcN.stop(time + len + 0.02);
+  }
+  function stop(ctx) {
+    if (bus && ctx && playing && ctx.state !== 'closed') {
+      bus.gain.cancelScheduledValues(ctx.currentTime);
+      bus.gain.setTargetAtTime(0, ctx.currentTime, .009);
+    }
+    playing = false;
+  }
+  function tick() {
+    const ctx = getAudio();
+    if (!enabled || document.hidden || !ctx || ctx.state !== 'running' || !active()) { stop(ctx); return; }
+    speed += (targetSpeed - speed) * 0.12;
+    const now = ctx.currentTime;
+    if (!bus || graph !== ctx) {
+      graph = ctx; bus = ctx.createGain(); bus.gain.value = 0;
+      const mellow = ctx.createBiquadFilter(); mellow.type = 'lowpass'; mellow.frequency.value = cfg.lp || 1250;
+      bus.connect(mellow); mellow.connect(ctx.destination);
+    }
+    if (!playing) {
+      next = now + .06; playing = true;
+      bus.gain.cancelScheduledValues(now); bus.gain.setTargetAtTime(cfg.mix, now, .035);
+    }
+    if (next < now) next = now + .025;
+    const lead = cfg.lead;
+    while (next < now + .12) {
+      const b = beat();
+      const t = next + (cfg.swing && index % 2 ? cfg.swing * b : 0);
+      voice(ctx, lead[index], t, b * (cfg.leadLen || 0.73), cfg.leadWave || 'triangle', cfg.leadLvl || 0.73, cfg.detune || 0);
+      const bn = cfg.bass[index % cfg.bass.length];
+      if (bn) voice(ctx, bn, t, b * (cfg.bassLen || 1.4), cfg.bassWave || 'sine', cfg.bassLvl || 0.54, 0);
+      if (cfg.comp) {
+        const cn = cfg.comp[index % cfg.comp.length];
+        if (cn) voice(ctx, cn, t, b * (cfg.compLen || 0.3), cfg.compWave || 'triangle', cfg.compLvl || 0.3, 0);
+      }
+      if (cfg.perc) {
+        const p = cfg.perc[index % cfg.perc.length];
+        if (p) perc(ctx, p, t, (cfg.percLvl || 0.5) * 0.5);
+      }
+      index = (index + 1) % lead.length;
+      next += b;
+    }
+  }
+  return {
+    tick,
+    enable(value) { enabled = value; if (!enabled) stop(getAudio()); },
+    duck() {
+      const ctx = getAudio();
+      if (!ctx || !bus || !playing) return;
+      const now = ctx.currentTime;
+      if (now - duckAt < .035) return;
+      duckAt = now;
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setTargetAtTime(cfg.mix * .40, now, .008);
+      bus.gain.setTargetAtTime(cfg.mix, now + .10, .065);
+    },
+    stop() { stop(getAudio()); },
+    pace(mult) { targetSpeed = Math.min(3.2, Math.max(0.6, mult)); },
+  };
+}
+
 /* Shared arcade shell: scaling, input (keys, d-pad, swipe), sound, hi-score, fixed-step loop. */
 const A = (() => {
   const q = new URLSearchParams(location.search);
@@ -62,6 +282,8 @@ const A = (() => {
   };
   function press(n) { if (!a.held[n]) a.edge[n] = true; a.held[n] = 1; if (n !== 'fire') a.dirEvents.push(n); wake(); }
   function release(n) { a.held[n] = 0; }
+  const music = makeMusic('space-invaders', () => audio, () => state === 'play' && !a.paused && !a.muted);
+  a.music = music;
   function wake() {
     if (!audio) {
       try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = false; }
@@ -71,6 +293,7 @@ const A = (() => {
   a.takeDir = () => a.dirEvents.shift();
   a.beep = (f, d = 0.08, type = 'square', vol = 0.06, slide = 0) => {
     if (a.muted || !audio) return;
+    music.duck();
     try {
       const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
       o.type = type; o.frequency.setValueAtTime(f, t);
@@ -119,6 +342,7 @@ const A = (() => {
     cv.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
     document.addEventListener('touchmove', e => { if (e.target.closest('#wrap')) e.preventDefault(); }, { passive: false });
     addEventListener('resize', fit); fit(); setTimeout(fit, 300);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) music.stop(); });
     if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !a.demo) navigator.serviceWorker.register('sw.js').catch(() => { });
     g.init && g.init();
     requestAnimationFrame(loop);
@@ -130,6 +354,7 @@ const A = (() => {
       acc += dt * (+q.get('ff') || 1);
       let n = 0; while (acc >= STEP && n++ < 2000) { game.update(STEP); a.edge = {}; acc -= STEP; }
     } else a.edge = {};
+    music.tick();
     game.draw(ctx);
     if (a.paused) {
       ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H);
@@ -163,6 +388,7 @@ let inv, dirx, stepT, frame, player, pb, bombs, shields, ufo, ufoT, score, lives
 function spawnWave() {
   inv = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) inv.push({ r, c, x: 22 + c * GX, y: 62 + Math.min(wave - 1, 6) * 12 + r * GY, alive: true });
   dirx = 1; stepT = 0; frame = 0; bombs = []; pb = null; ufo = null; ufoT = 14 + Math.random() * 8; beat = 0; parts = [];
+  A.music.pace(1);
   shields = [0, 1, 2, 3].map(i => { const g = []; for (let y = 0; y < 18; y++) { g.push([]); for (let x = 0; x < 28; x++) { let on = 1; if (y < 4 && (x < 4 - y || x > 23 + y)) on = 0; if (y > 11 && x > 8 && x < 19) on = 0; g[y].push(on); } } return { x: 30 + i * 78, y: H_ - 118, g }; });
 }
 function newGame() { score = 0; lives = 3; wave = 1; player = { x: W_ / 2 - 12, dead: 0 }; spawnWave(); state = 'play'; stateT = 0; }
@@ -216,6 +442,8 @@ const game = {
     // invaders
     const n = aliveCount();
     if (n === 0) { state = 'wave'; stateT = 1.6; A.seq([523, 659, 784, 1047], 0.1); return; }
+    const lowest = inv.reduce((m, i) => (i.alive && i.y > m) ? i.y : m, 62);
+    A.music.pace(1 + (ROWS * COLS - n) / (ROWS * COLS) * 1.05 + Math.min(0.45, Math.max(0, (lowest - 62) / (H_ - 142)) * 0.45));
     const interval = Math.max(0.025, 0.04 + n / 55 * 0.62 - wave * 0.02);
     stepT += dt;
     if (stepT >= interval) {
