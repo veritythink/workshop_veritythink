@@ -2,7 +2,7 @@
   "id": "/vt-games/",
   "name": "VT Games",
   "short_name": "VT Games",
-  "description": "Fan-remake arcade classics in one place. Install it once, play offline.",
+  "description": "Six games, from arcade remakes to original baseball. Install once and play offline.",
   "start_url": "/vt-games/",
   "scope": "/vt-games/",
   "display": "standalone",
