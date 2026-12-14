@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b12"><meta name="apple-mobile-web-app-capable" content="yes"><title>VT Baseball: One Inning | VT Games</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><style>
+html, body, #root { margin: 0; min-height: 100%; }
+body { background: var(--ds-page); }
+
+/* Handheld shell */
+.hb-shell {
+    max-width: 380px;
+    margin: 8px auto 0;
+    padding: 18px 18px 14px;
+    border-radius: 26px 26px 64px 26px;
+    background: linear-gradient(160deg, #d4d0d4 0%, #bdb9bd 55%, #a9a5a9 100%);
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), inset 0 -3px 6px rgba(0, 0, 0, 0.18), 0 10px 24px rgba(0, 0, 0, 0.22);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.hb-bezel {
+    background: #232326;
+    border-radius: 14px 14px 34px 14px;
+    padding: 10px 26px 22px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+.hb-bezel-label {
+    color: #8f8f96;
+    font-size: 8px;
+    letter-spacing: 2px;
+    text-align: center;
+    margin-bottom: 6px;
+}
+.hb-screen {
+    background: #9bbc0f;
+    border-radius: 3px;
+    box-shadow: inset 0 0 10px rgba(15, 56, 15, 0.55);
+    overflow: hidden;
+}
+.hb-screen canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 160 / 144;
+    image-rendering: pixelated;
+}
+.hb-brand {
+    text-align: center;
+    color: #312e33;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 3px;
+    margin: 12px 0 4px;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.hb-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 8px 2px 0;
+}
+.hb-dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+}
+.hb-dbtn {
+    appearance: none;
+    border: none;
+    background: #2c2a2e;
+    color: #57545a;
+    font-size: 13px;
+    touch-action: none;
+    cursor: pointer;
+    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.45);
+}
+.hb-dbtn:active { background: #1d1c1f; color: #8f8f96; }
+.hb-up { grid-area: 1 / 2; border-radius: 6px 6px 0 0; }
+.hb-left { grid-area: 2 / 1; border-radius: 6px 0 0 6px; }
+.hb-right { grid-area: 2 / 3; border-radius: 0 6px 6px 0; }
+.hb-down { grid-area: 3 / 2; border-radius: 0 0 6px 6px; }
+.hb-dmid { grid-area: 2 / 2; background: #2c2a2e; border-radius: 50%; transform: scale(0.55); }
+.hb-ab {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transform: rotate(-24deg);
+    margin-right: 8px;
+}
+.hb-round {
+    appearance: none;
+    border: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #c25a70, #8e2f45 70%);
+    color: #f4d9de;
+    font-weight: 700;
+    font-size: 17px;
+    touch-action: none;
+    cursor: pointer;
+    box-shadow: 0 3px 4px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+}
+.hb-round:active { transform: translateY(2px); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.hb-b { margin-top: 26px; }
+.hb-pills {
+    display: flex;
+    justify-content: center;
+    gap: 26px;
+    margin: 14px 0 10px;
+}
+.hb-pill {
+    appearance: none;
+    border: none;
+    min-width: 72px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
+    background: #2c2a2e;
+    color: #8f8f96;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    touch-action: none;
+    cursor: pointer;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
+    transform: rotate(-12deg);
+}
+.hb-pill:active { transform: rotate(-12deg) translateY(2px); }
+.hb-speaker {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+    margin: 2px 14px 2px 0;
+    transform: rotate(-24deg);
+}
+.hb-speaker span {
+    width: 5px;
+    height: 34px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.28);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.hb-shell { box-sizing: border-box; width: 100%; max-width: 345px; min-width: 0; background: linear-gradient(160deg, #e7e2d1, #c6c3af 62%, #a8ad97); }
+.hb-bezel { padding-inline: clamp(13px, 6vw, 28px); }
+.hb-controls { gap: 4px; margin-inline: 0; }
+.hb-dpad, .hb-ab { flex-shrink: 0; }
+.hb-dmid { transform: none; border-radius: 0; }
+.hb-ab { gap: 7px; margin-right: 1px; transform: none; }
+.hb-round { flex-shrink: 0; background: radial-gradient(circle at 32% 30%, #377d80, #23444a 72%); color: #fff; }
+.hb-dbtn { color: #d8d9dd; }
+.hb-pill { transform: none; color: #efeff0; font-weight: 700; }
+.hb-pill:active { transform: translateY(2px); }
+.hb-pills { gap: 12px; margin: 12px 0 4px; }
+.hb-speaker { margin: 6px 8px 10px 0; gap: 5px; transform: none; }
+.hb-speaker span { height: 16px; width: 4px; transform: rotate(24deg); }
+.hb-status { margin: 4px 0 0; text-align: center; color: #252925; font-size: 12px; line-height: 17px; min-height: 17px; }
+.hb-shell :focus-visible, .hb-shell:focus-visible { outline: 3px solid #23605d; outline-offset: 2px; }
+.hb-shell button { touch-action: manipulation; }
+@media (max-width: 360px) {
+    .hb-shell { padding-inline: 12px; }
+    .hb-ab { gap: 3px; margin-right: 0; }
+    .hb-round { width: 44px; height: 44px; }
+}
+/* Keep the ball and the swing buttons together in a short phone viewport. */
+.file-card:has(.hb-shell) > .file-header { gap: 8px; }
+.file-card:has(.hb-shell) > .hb-shell { margin-top: -22px; }
+.hb-status { min-height: 34px; display: grid; place-items: center; }
+
+:root{--ds-page:#0b0b12}*{box-sizing:border-box}body{color:#f4f1e8;font:16px/1.5 system-ui,sans-serif;padding:12px 12px max(22px,env(safe-area-inset-bottom))}main{max-width:380px;margin:auto}h1{font-size:clamp(1.15rem,5.5vw,1.5rem);line-height:1.2;margin:0 0 3px}.game-intro{margin:0 0 10px;color:#c4c4d0;font-size:.88rem}details{margin-top:14px}summary{cursor:pointer;font-weight:700}li+li{margin-top:8px}a{color:#ffd24a}
+</style></head><body><main><h1>VT Baseball: One Inning</h1><p class="game-intro">Score as many runs as you can before three outs.</p><div id="root"></div><details><summary>How to play</summary><ol><li>Press Start, then tap A or B as the ball reaches the marks. On a computer, focus the handheld and press Z to swing.</li><li>Singles and doubles move every runner one or two bases. A home run scores everyone.</li><li>A ball hit right at a fielder is an out. A miss or a pitch you take is a strike. Three strikes are an out, but a foul can't be strike three.</li><li>Optional: use up or down to match pitch height. Left guesses fastball; right guesses changeup. A good guess gives you more time to make contact.</li><li>After three outs, tap Play Again. During play, Start pauses or resumes.</li></ol><p>Your best inning is saved on this browser.</p></details><p><a href="/vt-games/" target="_top">More games in VT Games</a></p></main><script src="game.js" defer></script><script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body></html>
