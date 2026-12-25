@@ -76,6 +76,20 @@ footer a{border-bottom-color:var(--gold)}footer a:hover{color:var(--gold)}
 .tinctures li{display:flex;gap:12px;align-items:flex-start;padding:5px 0}
 .tinctures i{flex:none;width:22px;height:22px;margin-top:2px;border-radius:5px;border:1px solid #14284f}
 .blazon .note:last-child{margin-bottom:0}
+.codes h3{font-size:1.05rem;color:var(--azure-deep);margin:6px 0 4px}
+.swatches{list-style:none;padding:0;margin-bottom:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));column-gap:24px}
+.swatches li{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--rule)}
+.swatches i{flex:none;width:46px;height:46px;margin-top:4px;border-radius:8px;border:1px solid var(--rule);box-shadow:0 0 0 1px rgba(20,40,79,.18)}
+.swatches dl{display:grid;grid-template-columns:auto 1fr;column-gap:10px;font:.85rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.swatches dt{color:var(--gray)}.swatches dd{margin:0;user-select:all}
+.codes .note:last-child{margin-bottom:0}
+.codes summary{display:flex;justify-content:space-between;align-items:center;gap:16px;cursor:pointer;list-style:none}
+.codes summary::-webkit-details-marker{display:none}
+.codes summary h2{margin:0}
+.codes summary::after{content:"";flex:none;width:11px;height:11px;margin-right:4px;border:solid var(--azure);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+.codes[open] summary{margin-bottom:12px}
+.codes[open] summary::after{transform:translateY(3px) rotate(225deg)}
+.codes summary:focus-visible{outline:2px solid var(--azure);outline-offset:6px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -128,6 +142,26 @@ footer a{border-bottom-color:var(--gold)}footer a:hover{color:var(--gold)}
     </ul>
     <p class="note sans">The engraving in the book is black and white, so these colours come from the written description. It gives none for the helmet or mantling, so in our drawing we chose those, along with the colours of the leaf sprigs and ribbon.</p>
   </div>
+  <details class="panel codes">
+    <summary><h2>Colour codes</h2></summary>
+    <p class="note sans">Heraldry names colours, not exact shades. These are the shades used here.</p>
+    <h3>The arms</h3>
+    <ul class="swatches">
+      <li><i style="background:#1d3b70"></i><div><b>Azure (blue)</b><dl><dt>HEX</dt><dd>#1D3B70</dd><dt>RGB</dt><dd>29, 59, 112</dd><dt>CMYK</dt><dd>74, 47, 0, 56</dd></dl></div></li>
+      <li><i style="background:#d7dbe3"></i><div><b>Argent (silver)</b><dl><dt>HEX</dt><dd>#D7DBE3</dd><dt>RGB</dt><dd>215, 219, 227</dd><dt>CMYK</dt><dd>5, 4, 0, 11</dd></dl></div></li>
+      <li><i style="background:#f0b92e"></i><div><b>Or (gold)</b><dl><dt>HEX</dt><dd>#F0B92E</dd><dt>RGB</dt><dd>240, 185, 46</dd><dt>CMYK</dt><dd>0, 23, 81, 6</dd></dl></div></li>
+    </ul>
+    <h3>Supporting colours</h3>
+    <ul class="swatches">
+      <li><i style="background:#14284f"></i><div><b>Navy, headings</b><dl><dt>HEX</dt><dd>#14284F</dd><dt>RGB</dt><dd>20, 40, 79</dd><dt>CMYK</dt><dd>75, 49, 0, 69</dd></dl></div></li>
+      <li><i style="background:#0d1f42"></i><div><b>Ink, drawing outlines</b><dl><dt>HEX</dt><dd>#0D1F42</dd><dt>RGB</dt><dd>13, 31, 66</dd><dt>CMYK</dt><dd>80, 53, 0, 74</dd></dl></div></li>
+      <li><i style="background:#f8f2e1"></i><div><b>Parchment, page background</b><dl><dt>HEX</dt><dd>#F8F2E1</dd><dt>RGB</dt><dd>248, 242, 225</dd><dt>CMYK</dt><dd>0, 2, 9, 3</dd></dl></div></li>
+      <li><i style="background:#fdf9ec"></i><div><b>Cream, cards</b><dl><dt>HEX</dt><dd>#FDF9EC</dd><dt>RGB</dt><dd>253, 249, 236</dd><dt>CMYK</dt><dd>0, 2, 7, 1</dd></dl></div></li>
+      <li><i style="background:#9aa3b5"></i><div><b>Grey, helmet and ribbon shading</b><dl><dt>HEX</dt><dd>#9AA3B5</dd><dt>RGB</dt><dd>154, 163, 181</dd><dt>CMYK</dt><dd>15, 10, 0, 29</dd></dl></div></li>
+      <li><i style="background:#c48f14"></i><div><b>Deep gold, sprig stems</b><dl><dt>HEX</dt><dd>#C48F14</dd><dt>RGB</dt><dd>196, 143, 20</dd><dt>CMYK</dt><dd>0, 27, 90, 23</dd></dl></div></li>
+    </ul>
+    <p class="note sans">CMYK values are percentages, converted directly from the screen colours. Treat them as a starting point for print and check a proof, since printers and colour profiles differ.</p>
+  </details>
 </main>
 <p class="backws"><a href="https://workshop.veritythink.com/">&larr; Back to the Workshop</a></p><style>.backws{font:13px system-ui,sans-serif;margin:0;padding:28px 6vw 34px;max-width:1100px}.backws a{color:#17181e;text-decoration:none}.backws a:hover{color:#d73a42}</style>
 <footer class="sans"><span>&copy; Andrej Verity &middot; verity&bull;think &middot; Humanitarian ideas. Technology. Possibility.</span><div class="footLinks"><a href="https://blog.veritythink.com/">Blog</a><a href="https://veritythink.com/papers/">Reading Room</a><a href="https://workshop.veritythink.com/">Workshop</a><a href="https://veritythink.com/about/">About</a><a href="https://veritythink.com/contact/">Contact</a><a href="https://www.linkedin.com/in/andrejverity/">LinkedIn</a><a href="https://workshop.veritythink.com/privacy/">Privacy</a></div></footer>
