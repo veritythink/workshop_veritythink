@@ -10,7 +10,7 @@ By hand before each run: US breach figures come from Identity Theft Resource Cen
 quarterly or annual report is out, and commit this file too.
 The script stops with an error rather than writing partial data if any source fails.
 """
-import collections, datetime, gzip, json, re, sys, urllib.request
+import collections, datetime, gzip, json, re, sys, urllib.error, urllib.request
 
 # --- ITRC, hand-entered ---
 ITRC_ANNUAL = {2022: 1798, 2023: 3202, 2024: 3152, 2025: 3321}
@@ -33,7 +33,11 @@ def nvd_counts(last_year):
     for year in range(2015, last_year + 1):
         url = f'https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{year}.json.gz'
         req = urllib.request.Request(url, headers={'User-Agent': 'workshop-cyber-page/1.0'})
-        with urllib.request.urlopen(req, timeout=180) as r, gzip.open(r, 'rt', encoding='utf-8') as f:
+        try: resp = urllib.request.urlopen(req, timeout=180)
+        except urllib.error.HTTPError as e:
+            if e.code == 404 and year == last_year and datetime.date.today().month == 1: continue  # new year's feed not out yet
+            raise
+        with resp as r, gzip.open(r, 'rt', encoding='utf-8') as f:
             buf = ''; started = False
             while True:
                 chunk = f.read(1 << 20); buf += chunk
