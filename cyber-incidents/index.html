@@ -75,6 +75,22 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 @media(max-width:600px){.panel{padding:20px}.cy-chartpanel{padding:18px 12px}main{padding-left:4vw;padding-right:4vw}.row{grid-template-columns:1fr 1fr}}
 .stat small{display:block;line-height:1.5}
 .row{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:760px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:761px) and (max-width:1000px){.stat{padding:16px 14px}}
+.cy-papers[hidden]{display:none}
+.cy-shelf{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px}
+@media(max-width:600px){.cy-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}}
+.cy-paper{display:flex;flex-direction:column;gap:5px;color:var(--ink);height:100%}
+.cy-paper:hover{color:var(--red)}
+.cy-cover{position:relative;flex:none;width:100%;aspect-ratio:4/5;background:var(--mist);border:1px solid var(--line);border-radius:12px;margin-bottom:5px;transition:transform .25s,border-color .25s}
+.cy-paper:hover .cy-cover{transform:translateY(-4px);border-color:var(--red)}
+.cy-cover img,.cy-cover .cy-nocover{position:absolute;top:10px;left:10px;width:calc(100% - 20px);height:calc(100% - 20px)}
+.cy-cover img{object-fit:contain;filter:drop-shadow(0 8px 10px rgba(23,24,30,.22))}
+.cy-nocover{background:var(--ink);color:#fff;border-radius:6px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.cy-nocover small{font-size:.65rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700}
+.cy-nocover strong{font-size:.95rem;line-height:1.25}
+.cy-pdate{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);font-weight:700}
+.cy-ptitle{font-weight:700;font-size:.98rem;line-height:1.3}
+.cy-pwith{font-size:.8rem;color:var(--gray);line-height:1.4}
+.cy-all{margin:20px 0 0;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -116,6 +132,12 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     <h2>Why this matters for humanitarian work</h2>
     <p>We hold names, locations, family links, health and payment details of people who can be badly hurt if that information gets out. In January 2022 an attack on ICRC servers <a href="https://www.icrc.org/en/document/sophisticated-cyber-attack-targets-red-cross-red-crescent-data-500000-people" target="_blank" rel="noopener">compromised data on more than 515,000 highly vulnerable people</a>.</p>
     <p style="margin-top:12px">What has changed is the effort an attack takes. The FBI warns that ARTEX <a href="https://therecord.media/artex-ai-tool-fbi-flash-alert" target="_blank" rel="noopener">lets people with little technical skill run complex attacks on many targets at once</a>. More flaws to patch and faster attackers both leave less time to react.</p>
+  </div>
+  <div class="panel cy-papers" hidden>
+    <h2>From the Reading Room</h2>
+    <p class="note sans">Papers Andrej Verity has written or co-authored on cybersecurity, data protection and quantum computing.</p>
+    <ul class="cy-shelf"></ul>
+    <p class="cy-all"><a href="https://veritythink.com/papers/">All papers in the Reading Room &rarr;</a></p>
   </div>
   <div class="panel">
     <h2>Before you quote these numbers</h2>
@@ -236,6 +258,54 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
   return () => ro.disconnect();
 }
 
-initCyber(document.querySelector("main"), window.CYBER_DATA);</script>
+initCyber(document.querySelector("main"), window.CYBER_DATA);
+function initPapers(root, opts = {}) {
+  const FEED = 'https://docs.google.com/spreadsheets/d/1QAFBXA6_of0Yh-m-Gqu2X-dN6RqcRjvH2VynJXt_m4E/gviz/tq?tqx=out:csv&gid=2122682505';
+  // A paper shows here when its title or theme contains one of these.
+  const MATCH = /cyber[\s-]?secur|quantum|data protection|data and security|data security|information security|digital security|digital risk/i;
+  const box = root.querySelector('.cy-papers');
+  if (!box) return;
+  const csv = text => { const rows = []; let row = [], cell = '', quoted = false;
+    for (let i = 0; i < text.length; i++) { const c = text[i];
+      if (c === '"') { if (quoted && text[i+1] === '"') { cell += '"'; i++; } else quoted = !quoted; }
+      else if (c === ',' && !quoted) { row.push(cell); cell = ''; }
+      else if ((c === '\n' || c === '\r') && !quoted) { if (c === '\r' && text[i+1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c; }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows; };
+  const http = v => { try { const u = new URL(v); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; } };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  function show(text) {
+    const rows = csv(text), head = (rows.shift() || []).map(h => h.trim().replace(/^\uFEFF/, ''));
+    if (!['Title','Published month','Paper URL'].every(h => head.includes(h))) throw Error('Column headers changed');
+    const papers = rows.map(r => { const g = k => String(r[head.indexOf(k)] ?? '').trim();
+        return {title: g('Title'), date: g('Published month'), url: http(g('Paper URL')), cover: http(g('Cover URL')), with: g('Collaborators'), theme: g('Theme')}; })
+      .filter(p => p.title && p.url && /^\d{4}-(0[1-9]|1[0-2])$/.test(p.date) && MATCH.test(p.title + ' ' + p.theme))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    if (!papers.length) return;
+    box.querySelector('.cy-shelf').replaceChildren(...papers.map(p => {
+      const li = el('li'), a = el('a', 'cy-paper'), well = el('span', 'cy-cover');
+      a.href = p.url;
+      const away = !/^https?:\/\/([^/]*\.)?veritythink\.com\//i.test(p.url);
+      if (away) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      const blank = () => { const b = el('span', 'cy-nocover'); b.append(el('small', 'sans', 'Paper'), el('strong', '', p.title)); b.setAttribute('aria-hidden', 'true'); return b; };
+      const src = opts.cover ? opts.cover(p.cover) : p.cover;
+      if (src) { const img = el('img'); img.src = src; img.alt = ''; img.loading = 'lazy';
+        img.addEventListener('error', () => img.replaceWith(blank()), {once: true}); well.append(img); }
+      else well.append(blank());
+      const date = new Date(p.date + '-01T12:00:00Z').toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+      a.append(well, el('span', 'cy-pdate sans', date), el('span', 'cy-ptitle', p.title + (away ? ' \u2197' : '')));
+      if (p.with) a.append(el('span', 'cy-pwith sans', 'With ' + p.with));
+      li.append(a); return li; }));
+    box.hidden = false;
+  }
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12000);
+  fetch(FEED, {credentials: 'omit', cache: 'no-store', signal: stop.signal})
+    .then(r => { if (!r.ok) throw Error('Feed unavailable'); return r.text(); })
+    .then(show)
+    .catch(() => { try { if (opts.fallback) show(opts.fallback); } catch {} })
+    .finally(() => clearTimeout(timer));
+}
+initPapers(document.querySelector("main"));</script>
 <script src="https://veritythink.com/nav.js" defer></script></body>
 </html>
