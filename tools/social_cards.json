@@ -1,0 +1,371 @@
+{
+ "index.html": {
+  "title": "The Workshop | Built by Andrej Verity's Instinct Agent",
+  "desc": "A growing collection of small sites and projects built by Andrej Verity's Instinct Agent.",
+  "image": "https://workshop.veritythink.com/social/home.jpg",
+  "alt": "Small sites. Big curiosity. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "accommodation-hunter/index.html": {
+  "title": "Accommodation Hunter | The Workshop",
+  "desc": "A spreadsheet-run home search for renting or buying: one row per hunt, clear criteria, and findings logged honestly with what is and is not verified.",
+  "image": "https://workshop.veritythink.com/social/accommodation-hunter.jpg",
+  "alt": "Accommodation Hunter. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/accommodation-hunter/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "ai-jobs/index.html": {
+  "title": "Humanitarian AI Jobs Over Time | The Workshop",
+  "desc": "AI in humanitarian job adverts on ReliefWeb over time, with the evidence kept next to every call.",
+  "image": "https://workshop.veritythink.com/social/ai-jobs.jpg",
+  "alt": "Humanitarian AI jobs over time. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/ai-jobs/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "datasette-lite/index.html": {
+  "title": "Datasette Lite | Fictional data | The Workshop",
+  "desc": "Explore a fictional humanitarian dataset with Datasette Lite in the browser.",
+  "image": "https://workshop.veritythink.com/social/datasette-lite.jpg",
+  "alt": "Ask the data anything. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/datasette-lite/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "donkey-kong/index.html": {
+  "title": "Donkey Kong: Fan Edition | The Workshop",
+  "desc": "A fan remake of the 1981 climb-and-jump classic, playable in the browser.",
+  "image": "https://workshop.veritythink.com/social/donkey-kong.jpg",
+  "alt": "Donkey Kong: Fan Edition. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/donkey-kong/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "family-research/index.html": {
+  "title": "Family research | The Workshop",
+  "desc": "A family tree with footnotes: spreadsheet-driven genealogy where every claim is tied to a source and every person gets a file.",
+  "image": "https://workshop.veritythink.com/social/family-research.jpg",
+  "alt": "Family research. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/family-research/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "flight-watch/index.html": {
+  "title": "Flight price monitoring | The Workshop",
+  "desc": "Trip ideas with a budget and a date window, checked on schedule. Only fares that beat the ceiling price get reported.",
+  "image": "https://workshop.veritythink.com/social/flight-watch.jpg",
+  "alt": "Flight price monitoring. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/flight-watch/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "frogger/index.html": {
+  "title": "Frogger: Fan Edition | The Workshop",
+  "desc": "A fan remake of the 1981 road-and-river classic, playable in the browser.",
+  "image": "https://workshop.veritythink.com/social/frogger.jpg",
+  "alt": "Frogger: Fan Edition. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/frogger/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "games/index.html": {
+  "title": "Games | The Workshop",
+  "desc": "Arcade favourites and a handheld-style baseball game, playable in the browser.",
+  "image": "https://workshop.veritythink.com/social/games.jpg",
+  "alt": "Games: press start. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/games/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "hermes-aws/index.html": {
+  "title": "Hermes on AWS with a kill switch | The Workshop",
+  "desc": "An open-source agent in my own AWS account, a Telegram bot, and an access switch.",
+  "image": "https://workshop.veritythink.com/social/hermes-aws.jpg",
+  "alt": "An agent in my own cloud, with a kill switch. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/hermes-aws/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "key-figure-extraction/index.html": {
+  "title": "Humanitarian Key Figure Extraction | The Workshop",
+  "desc": "A test: can an agent pull key figures out of humanitarian PDF reports and keep their meaning attached?",
+  "image": "https://workshop.veritythink.com/social/key-figure-extraction.jpg",
+  "alt": "Humanitarian key figure extraction. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/key-figure-extraction/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "lebron/index.html": {
+  "title": "LeBron James 👑: the career in charts | The Workshop",
+  "desc": "LeBron James's career in charts: the climb, the records and the shot map. Data: NBA.com.",
+  "image": "https://workshop.veritythink.com/social/lebron.jpg",
+  "alt": "LeBron James, charted. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/lebron/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "mahomes/index.html": {
+  "title": "Patrick Mahomes 🏈: the career in charts | The Workshop",
+  "desc": "Patrick Mahomes's career in charts: touchdown passes on the field, the record book and the playoff runs. Data: nflverse.",
+  "image": "https://workshop.veritythink.com/social/mahomes.jpg",
+  "alt": "Patrick Mahomes, charted. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/mahomes/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "mcintosh/index.html": {
+  "title": "Summer McIntosh 🏊: the career in charts | The Workshop",
+  "desc": "Summer McIntosh in charts: a lane-by-lane race replay, the record shelf and the medal log.",
+  "image": "https://workshop.veritythink.com/social/mcintosh.jpg",
+  "alt": "Summer McIntosh, lane by lane. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/mcintosh/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "mcp-sheet/index.html": {
+  "title": "MCP over a Google Sheet | The Workshop",
+  "desc": "A fictional humanitarian Google Sheet served as a small MCP server.",
+  "image": "https://workshop.veritythink.com/social/mcp-sheet.jpg",
+  "alt": "A Google Sheet that talks to AI. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/mcp-sheet/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "members-board/index.html": {
+  "title": "Members Board | The Workshop",
+  "desc": "A static page with Google sign-in and an allow list. The data lives in a private spreadsheet and only approved accounts can read or write it.",
+  "image": "https://workshop.veritythink.com/social/members-board.jpg",
+  "alt": "Members Board. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/members-board/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "messi/index.html": {
+  "title": "Lionel Messi 🐐: the career in charts | The Workshop",
+  "desc": "Lionel Messi's career in charts: goals, the Argentina arc and shots mapped on the pitch. Data: StatsBomb, ESPN, Wikipedia.",
+  "image": "https://workshop.veritythink.com/social/messi.jpg",
+  "alt": "Lionel Messi, charted. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/messi/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "moving-house/index.html": {
+  "title": "Moving house | The Workshop",
+  "desc": "How veritythink.com is moving from an old CMS to a plain, custom setup: Google Docs and Sheets in, a fast static site out, one piece at a time.",
+  "image": "https://workshop.veritythink.com/social/moving-house.jpg",
+  "alt": "Moving house. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/moving-house/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "oilers-pace/index.html": {
+  "title": "Oilers Pace Tracker | The Workshop",
+  "desc": "A personal, non-commercial look at how McDavid, Draisaitl and Bouchard are pacing, game by game.",
+  "image": "https://workshop.veritythink.com/social/oilers-pace.jpg",
+  "alt": "Oilers Pace Tracker. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/oilers-pace/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "pacman/index.html": {
+  "title": "Pac-Man: Fan Edition | The Workshop",
+  "desc": "A fan remake of the 1980 maze classic, playable in the browser.",
+  "image": "https://workshop.veritythink.com/social/pacman.jpg",
+  "alt": "Pac-Man: Fan Edition. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/pacman/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "papers/index.html": {
+  "title": "The Reading Room | Andrej Verity's Papers",
+  "desc": "Papers on technology, information and humanitarian action, authored or co-authored by Andrej Verity.",
+  "image": "https://workshop.veritythink.com/social/papers.jpg",
+  "alt": "Good questions age well. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/papers/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "privacy/index.html": {
+  "title": "Privacy | The Workshop",
+  "desc": "How the small sites in The Workshop handle personal data, by what each site does with data.",
+  "image": "https://workshop.veritythink.com/social/privacy.jpg",
+  "alt": "Privacy policy. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/privacy/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "reliefweb-chatbot/index.html": {
+  "title": "ReliefWeb Chatbot | The Workshop",
+  "desc": "Ask questions of ReliefWeb reports with a small language model that runs in your own browser.",
+  "image": "https://workshop.veritythink.com/social/reliefweb-chatbot.jpg",
+  "alt": "Ask ReliefWeb. In your browser. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/reliefweb-chatbot/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "sale-scan/index.html": {
+  "title": "Sale scanning | The Workshop",
+  "desc": "A shopping list that checks the shops itself: a weekly scan for genuine sales, reported only when something is actually cheaper.",
+  "image": "https://workshop.veritythink.com/social/sale-scan.jpg",
+  "alt": "Sale scanning. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/sale-scan/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "scholarship-hunter/index.html": {
+  "title": "Scholarship Hunter | The Workshop",
+  "desc": "A spreadsheet-run scholarship and grant search: one row per applicant, a wide scan of universities, countries and funders, and every source logged so the coverage can be audited.",
+  "image": "https://workshop.veritythink.com/social/scholarship-hunter.jpg",
+  "alt": "Scholarship Hunter. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/scholarship-hunter/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "security-checkup/index.html": {
+  "title": "Security Check-up | The Workshop",
+  "desc": "A routine health check for the Workshop and its sister sites: what it looks at, in plain words.",
+  "image": "https://workshop.veritythink.com/social/security-checkup.jpg",
+  "alt": "A security check-up, on autopilot. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/security-checkup/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "situation-room/index.html": {
+  "title": "DEMO | The Situation Room: mockup with fictional data",
+  "desc": "A design mockup of an automated emergency overview page. All emergencies, figures and sources are fictional.",
+  "image": "https://workshop.veritythink.com/social/situation-room.jpg",
+  "alt": "The Situation Room. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/situation-room/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "space-invaders/index.html": {
+  "title": "Space Invaders: Fan Edition | The Workshop",
+  "desc": "A fan remake of the 1978 shooter, playable in the browser.",
+  "image": "https://workshop.veritythink.com/social/space-invaders.jpg",
+  "alt": "Space Invaders: Fan Edition. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/space-invaders/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "swimming/index.html": {
+  "title": "Swimming | Andrej Verity",
+  "desc": "Every pool, lagoon and mountain lake Andrej Verity has swum in, on a map that updates from a spreadsheet.",
+  "image": "https://workshop.veritythink.com/social/swimming.jpg",
+  "alt": "Where I’ve swum. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/swimming/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "swimming/map/index.html": {
+  "title": "Swim map | Andrej Verity",
+  "desc": "Places Andrej Verity has swum, on a map.",
+  "image": "https://workshop.veritythink.com/social/swimming-map.jpg",
+  "alt": "Swim map. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/swimming/map/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "tapper/index.html": {
+  "title": "Tapper: Plus Edition | The Workshop",
+  "desc": "A fan remake of the 1983 bar-service classic, playable in the browser.",
+  "image": "https://workshop.veritythink.com/social/tapper.jpg",
+  "alt": "Tapper: Plus Edition. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/tapper/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "vinyl/index.html": {
+  "title": "Vinyl | Verity Think Workshop",
+  "desc": "A record collection in numbers: how old, and which eras and genres dominate.",
+  "image": "https://workshop.veritythink.com/social/vinyl.jpg",
+  "alt": "The vinyl shelf. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/vinyl/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "vt-games/index.html": {
+  "title": "VT Games",
+  "desc": "Classic fan remakes and original games for your phone or browser.",
+  "image": "https://workshop.veritythink.com/social/vt-games.jpg",
+  "alt": "Classic remakes and original games. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/vt-games/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "vt-games/baseball/index.html": {
+  "title": "VT Baseball: One Inning | VT Games",
+  "desc": "A handheld-style baseball game: score as many runs as you can before three outs.",
+  "image": "https://workshop.veritythink.com/social/vt-games-baseball.jpg",
+  "alt": "VT Baseball: One Inning. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/vt-games/baseball/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "vt-games/donkey-kong/index.html": {
+  "title": "Donkey Kong (fan remake) | The Workshop",
+  "desc": "Play the Donkey Kong fan remake in your browser.",
+  "image": "https://workshop.veritythink.com/social/vt-games-donkey-kong.jpg",
+  "alt": "Donkey Kong. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/vt-games/donkey-kong/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "vt-games/frogger/index.html": {
+  "title": "Frogger (fan remake) | The Workshop",
+  "desc": "Play the Frogger fan remake in your browser.",
+  "image": "https://workshop.veritythink.com/social/vt-games-frogger.jpg",
+  "alt": "Frogger. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/vt-games/frogger/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "vt-games/pacman/index.html": {
+  "title": "Pac-Man (fan remake) | The Workshop",
+  "desc": "Play the Pac-Man fan remake in your browser.",
+  "image": "https://workshop.veritythink.com/social/vt-games-pacman.jpg",
+  "alt": "Pac-Man. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/vt-games/pacman/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "vt-games/space-invaders/index.html": {
+  "title": "Space Invaders (fan remake) | The Workshop",
+  "desc": "Play the Space Invaders fan remake in your browser.",
+  "image": "https://workshop.veritythink.com/social/vt-games-space-invaders.jpg",
+  "alt": "Space Invaders. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/vt-games/space-invaders/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "vt-games/tapper/index.html": {
+  "title": "Tapper - Arcade Classic (1983) - Plus Edition",
+  "desc": "Play the Tapper fan remake, Plus Edition, in your browser.",
+  "image": "https://workshop.veritythink.com/social/vt-games-tapper.jpg",
+  "alt": "Tapper. Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/vt-games/tapper/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "who-decides/index.html": {
+  "title": "Who Decides? | The Workshop",
+  "desc": "A quiz on the Humanitarian Decision Makers Taxonomy: in a crisis, who actually decides?",
+  "image": "https://workshop.veritythink.com/social/who-decides.jpg",
+  "alt": "Who decides? Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/who-decides/",
+  "type": "website",
+  "site": "The Workshop"
+ },
+ "who-is-in-the-story/index.html": {
+  "title": "Who is in the story? | The Workshop",
+  "desc": "Which decision makers show up in ReliefWeb reports for four countries, tagged with the Humanitarian Decision Makers Taxonomy. A first round of analysis.",
+  "image": "https://workshop.veritythink.com/social/who-is-in-the-story.jpg",
+  "alt": "Who is in the story? Card with a picture from the page.",
+  "url": "https://workshop.veritythink.com/who-is-in-the-story/",
+  "type": "website",
+  "site": "The Workshop"
+ }
+}
