@@ -65,7 +65,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 .cy-marks li{display:flex;gap:9px}
 .cy-marks em{flex:0 0 20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font:700 11px/20px system-ui,sans-serif;font-style:normal;text-align:center}
 .cy-say{margin:14px 0 0;font-size:1.02rem}
-.cy-tools{display:flex;justify-content:flex-end;margin-top:6px}
+.cy-tools{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px}
 .cy-list{padding-left:20px}
 .cy-list li{margin-bottom:10px}
 .cy-src{font-size:.92rem}
@@ -122,7 +122,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     <p class="cy-sub"></p>
     <div class="cy-plot"><div class="cy-svg"></div><div class="cy-tip"></div></div>
     <ul class="cy-legend"></ul>
-    <div class="cy-tools"><button type="button" class="cy-chip" data-log aria-pressed="false">Log scale</button></div>
+    <div class="cy-tools"><button type="button" class="cy-chip" data-png>Save chart as image</button><button type="button" class="cy-chip" data-log aria-pressed="false">Log scale</button></div>
     <p class="cy-say"></p>
     <ol class="cy-marks"></ol>
     <p class="cy-disc">The chart runs to the end of the last full month. The markers give timing, they do not show cause.</p>
@@ -168,7 +168,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 <p class="backws"><a href="https://workshop.veritythink.com/">&larr; Back to the Workshop</a></p><style>.backws{font:13px system-ui,sans-serif;margin:0;padding:28px 6vw 34px;max-width:1100px}.backws a{color:#17181e;text-decoration:none}.backws a:hover{color:#d73a42}</style>
 <footer class="sans"><span>&copy; Andrej Verity &middot; verity&bull;think &middot; Humanitarian ideas. Technology. Possibility.</span><div class="footLinks"><a href="https://blog.veritythink.com/">Blog</a><a href="https://veritythink.com/papers/">Reading Room</a><a href="https://workshop.veritythink.com/">Workshop</a><a href="https://veritythink.com/about/">About</a><a href="https://veritythink.com/contact/">Contact</a><a href="https://www.linkedin.com/in/andrejverity/">LinkedIn</a><a href="https://workshop.veritythink.com/privacy/">Privacy</a></div></footer>
 <script src="data.js?v=1"></script>
-<script>function initCyber(root, D) {
+<script>function initCyber(root, D, opts = {}) {
   const C = {vuln:'#d73a42', ai:'#17181e', ransom:'#d9820f', breach:'#1f7f8f', kev:'#7d57a8'};
   const N = {vuln:'Software flaws published', ai:'AI-driven attacks', ransom:'Ransomware claims', breach:'US data breaches', kev:'Flaws known to be exploited'};
   const views = {
@@ -194,9 +194,9 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
   const val = (k,i) => D[k][i] == null ? null : (views[view].index ? D[k][i] / D.base[k] : D[k][i]);
   const fmt = v => views[view].index ? (v < 10 ? v.toFixed(1) : Math.round(v)) + '\u00d7' : Math.round(v).toLocaleString('en-GB');
   function nice(m) { const p = Math.pow(10, Math.floor(Math.log10(m/4))); const s = [1,2,2.5,5,10].map(a=>a*p).find(a=>a*4 >= m); return s; }
-  function draw() {
-    const V = views[view], W = Math.max(260, plot.clientWidth), narrow = W < 520;
-    const H = narrow ? 340 : 440, L = narrow ? 36 : 48, R = 8, B = 26;
+  function draw(size) {
+    const V = views[view], W = size ? size.W : Math.max(260, plot.clientWidth), narrow = W < 520;
+    const H = size ? size.H : narrow ? 340 : 440, L = narrow ? 36 : 48, R = 8, B = 26;
     const x = m => L + (W - L - R) * m / n;
     // marker flags, stacked so close dates never collide
     const rows = [];
@@ -227,11 +227,61 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
       o += `<path d="${path(solid)}" fill="none" stroke="${C[k]}" stroke-width="${sw}" stroke-linejoin="round"/>`;
     });
     o += `<line class="cy-cur" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#17181e" stroke-opacity=".35" visibility="hidden"/></svg>`;
+    if (size) return o;
     plot.querySelector('.cy-svg').innerHTML = o;
     geo = {W, L, R, x};
     q('.cy-title').textContent = V.title; q('.cy-sub').textContent = V.sub; q('.cy-say').textContent = D.say[view];
     q('.cy-legend').innerHTML = V.keys.length > 1 ? V.keys.map(k => `<li><i style="background:${C[k]}"></i>${N[k]}</li>`).join('') : '';
   }
+  // PNG of the chart block as selected: title, subtitle, chart with markers, legend, marker key. Fixed landscape size on every device.
+  const SOURCE = {vuln:'NIST NVD (not endorsed or certified by the NVD)', ai:'hackingincidents.ai', ransom:'Ransomware.live', breach:'Identity Theft Resource Center', kev:'CISA'};
+  function savePng() {
+    const V = views[view], W = 1200, P = 40, S = 2, IW = W - P*2, CH = 540;
+    const F = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    const probe = document.createElement('canvas').getContext('2d');
+    const wrap = (text, font) => { probe.font = font; const out = []; let line = '';
+      text.split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (line && probe.measureText(t).width > IW) { out.push(line); line = w; } else line = t; });
+      out.push(line); return out; };
+    const titleFont = '600 30px ' + F, subFont = '20px ' + F, keyFont = '19px ' + F, srcFont = '15px ' + F;
+    const title = wrap(V.title, titleFont);
+    const sub = wrap(V.sub + (log ? ' Log scale.' : ''), subFont);
+    const keys = []; let kx = 0, ky = 0;
+    if (V.keys.length > 1) { probe.font = keyFont; V.keys.forEach(k => { const w = 30 + probe.measureText(N[k]).width; if (kx && kx + w > IW) { kx = 0; ky += 30; } keys.push({k, x:kx, y:ky}); kx += w + 28; }); }
+    const src = wrap('Sources: ' + V.keys.map(k => SOURCE[k]).join(', ') + '. Data updated ' + D.updated + '. workshop.veritythink.com/cyber-incidents', srcFont);
+    const chartTop = P + title.length*38 + sub.length*28 + 14;
+    const keyTop = chartTop + CH + 12;
+    const markTop = keyTop + (keys.length ? ky + 30 : 0) + 14;
+    // key to the numbered markers on the chart, two columns, as small as the sources line
+    probe.font = srcFont;
+    const colW = IW/2 - 10, cells = []; let my = 0, rowH = 0;
+    marks.filter(m => m.d.slice(0,7) <= D.months[last]).forEach((m,j) => { const lines = []; let line = '';
+      (m.t + '. ' + m.n).split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (line && probe.measureText(t).width > colW - 26) { lines.push(line); line = w; } else line = t; });
+      lines.push(line); if (j % 2 === 0) { my += rowH; rowH = 0; } rowH = Math.max(rowH, lines.length*20 + 4); cells.push({j, x:(j % 2) * (IW/2 + 10), y:my, lines}); });
+    const srcTop = markTop + my + rowH + 10;
+    const H = srcTop + src.length*22 + P - 12;
+    const svg = draw({W:Math.round(IW/1.35), H:Math.round(CH/1.35)}).replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${IW*S}" height="${CH*S}" font-family='${F}' `);
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = W*S; cv.height = H*S;
+      const g = cv.getContext('2d'); g.scale(S,S); g.textBaseline = 'top';
+      g.fillStyle = '#fff'; g.fillRect(0,0,W,H);
+      let ty = P;
+      g.font = titleFont; g.fillStyle = '#17181e'; title.forEach(l => { g.fillText(l,P,ty); ty += 38; });
+      g.font = subFont; g.fillStyle = '#747577'; sub.forEach(l => { g.fillText(l,P,ty+2); ty += 28; });
+      g.drawImage(img, P, chartTop, IW, CH);
+      g.font = keyFont; keys.forEach(e => { g.fillStyle = C[e.k]; g.fillRect(P+e.x, keyTop+e.y+8, 20, 6); g.fillStyle = '#17181e'; g.fillText(N[e.k], P+e.x+30, keyTop+e.y); });
+      g.font = srcFont; cells.forEach(c => { const cx = P + c.x + 8, cy = markTop + c.y + 8;
+        g.fillStyle = '#d73a42'; g.beginPath(); g.arc(cx, cy, 8, 0, Math.PI*2); g.fill();
+        g.font = '700 11px ' + F; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.j+1, cx, cy+0.5);
+        g.textAlign = 'left'; g.textBaseline = 'top'; g.font = srcFont; g.fillStyle = '#747577'; c.lines.forEach((l,i) => g.fillText(l, P + c.x + 24, markTop + c.y + i*20)); });
+      g.font = srcFont; g.fillStyle = '#747577'; src.forEach((l,i) => g.fillText(l, P, srcTop + i*22));
+      const name = 'cyber-' + view + (log ? '-log' : '') + '-' + D.months[last] + '.png';
+      if (opts.show) return opts.show(cv.toDataURL('image/png'), name);
+      cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); });
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  q('[data-png]').addEventListener('click', savePng);
   root.querySelectorAll('[data-tile]').forEach(e => e.textContent = D.tiles[e.dataset.tile]);
   root.querySelectorAll('[data-tiletext]').forEach(e => e.textContent = D.tileText[e.dataset.tiletext]);
   root.querySelectorAll('[data-t]').forEach(e => e.textContent = D.text[e.dataset.t]);
