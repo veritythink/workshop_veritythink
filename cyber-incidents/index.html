@@ -53,6 +53,9 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 .cy-chip:hover{border-color:var(--ink)}
 .cy-chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .cy-chartpanel{padding:22px 18px}
+.cy-range{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;font:600 13px system-ui,sans-serif}
+.cy-range select{font:16px system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 8px;margin-left:6px}
+.cy-range [data-alltime][hidden]{display:none}
 .cy-title{font:600 14px system-ui,sans-serif;margin:0 0 2px}
 .cy-sub{font:13px/1.45 system-ui,sans-serif;color:var(--gray);margin:0 0 8px}
 .cy-plot{position:relative;width:100%;touch-action:pan-y}
@@ -118,6 +121,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
       <button type="button" class="cy-chip" data-view="breach" aria-pressed="false">Data breaches</button>
       <button type="button" class="cy-chip" data-view="kev" aria-pressed="false">Exploited flaws</button>
     </div>
+    <div class="cy-range"><label>From <select data-from></select></label><label>To <select data-to></select></label><button type="button" class="cy-chip" data-alltime hidden>All time</button></div>
     <p class="cy-title"></p>
     <p class="cy-sub"></p>
     <div class="cy-plot"><div class="cy-svg"></div><div class="cy-tip"></div></div>
@@ -190,21 +194,28 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
   const n = D.months.length, last = n - 1;
   const q = s => root.querySelector(s);
   const plot = q('.cy-plot'), tip = q('.cy-tip');
-  let view = 'all', log = false, geo = null;
+  let view = 'all', log = false, geo = null, from = 0, to = last;
+  const MINSPAN = 3; // shortest window, in months
+  const monthName = i => { const [y,m] = D.months[i].split('-'); return MN[m-1] + ' ' + y; };
+  const zoomed = () => from > 0 || to < last;
+  const rangeText = () => zoomed() ? ' Showing ' + monthName(from) + ' to ' + monthName(to) + '.' : '';
+  // markers inside the visible window, keeping their page numbers
+  const shown = () => marks.map((m,j) => ({...m, j})).filter(m => m.d.slice(0,7) >= D.months[from] && m.d.slice(0,7) <= D.months[to]);
   const val = (k,i) => D[k][i] == null ? null : (views[view].index ? D[k][i] / D.base[k] : D[k][i]);
   const fmt = v => views[view].index ? (v < 10 ? v.toFixed(1) : Math.round(v)) + '\u00d7' : Math.round(v).toLocaleString('en-GB');
   function nice(m) { const p = Math.pow(10, Math.floor(Math.log10(m/4))); const s = [1,2,2.5,5,10].map(a=>a*p).find(a=>a*4 >= m); return s; }
   function draw(size) {
     const V = views[view], W = size ? size.W : Math.max(260, plot.clientWidth), narrow = W < 520;
     const H = size ? size.H : narrow ? 340 : 440, L = narrow ? 36 : 48, R = 8, B = 26;
-    const x = m => L + (W - L - R) * m / n;
+    const span = to - from + 1, x = m => L + (W - L - R) * (m - from) / span;
     // marker flags, stacked so close dates never collide
     const rows = [];
-    const flags = marks.filter(m => m.d.slice(0,7) <= D.months[last]).map((m,j) => { const [y,mo,dd] = m.d.split('-').map(Number); const px = x((y-2022)*12 + mo-1 + (dd-1)/31);
+    const flags = shown().map(m => { const j = m.j; const [y,mo,dd] = m.d.split('-').map(Number); const px = x((y-2022)*12 + mo-1 + (dd-1)/31);
       let r = 0; while (rows[r] != null && px - rows[r] < 20) r++; rows[r] = px; return {px, r, j}; });
     const T = 14 + rows.length * 21;
     let max = 0, min = Infinity;
-    V.keys.forEach(k => D.months.forEach((_,i) => { const v = val(k,i); if (v != null) { max = Math.max(max,v); if (v>0) min = Math.min(min,v); } }));
+    V.keys.forEach(k => D.months.forEach((_,i) => { if (i < from || i > to) return; const v = val(k,i); if (v != null) { max = Math.max(max,v); if (v>0) min = Math.min(min,v); } }));
+    const empty = !max; if (!max) max = 1; if (!isFinite(min)) min = 1;
     let y, ticks;
     if (log) { const lo = Math.pow(10, Math.floor(Math.log10(min))), hi = max*1.15;
       y = v => T + (H-T-B) * (1 - (Math.log10(Math.max(v,lo)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)));
@@ -213,12 +224,18 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     let o = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${V.title}. ${D.say[view]}">`;
     ticks.forEach(t => { const lab = V.index ? +t.toFixed(2) + '\u00d7' : (t >= 1000 ? +(t/1000).toFixed(1) + 'k' : +t.toFixed(1));
       o += `<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#e6e7eb"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="#747577">${lab}</text>`; });
-    for (let k = 0; k*12 < n; k++) { if (n - k*12 < 3) continue; o += `<line x1="${x(k*12)}" x2="${x(k*12)}" y1="${H-B}" y2="${H-B+5}" stroke="#747577"/><text x="${x((k*12 + Math.min(n, k*12+12))/2)}" y="${H-8}" text-anchor="middle" font-size="11.5" fill="#747577">${2022+k}</text>`; }
+    const tick = px => `<line x1="${px}" x2="${px}" y1="${H-B}" y2="${H-B+5}" stroke="#747577"/>`;
+    const label = (px,t) => `<text x="${px}" y="${H-8}" text-anchor="middle" font-size="11.5" fill="#747577">${t}</text>`;
+    if (span <= 24) { // short window: label months
+      const every = Math.ceil(span / (narrow ? 6 : 12)); let year = '';
+      for (let i = from; i <= to; i += every) { const [yr,mo] = D.months[i].split('-'); o += tick(x(i)) + label(x(i+.5), MN[mo-1] + (yr !== year ? ' ' + yr.slice(2) : '')); year = yr; }
+    } else for (let k = 0; k*12 < n; k++) { const a = Math.max(from, k*12), b = Math.min(to+1, k*12+12); if (b <= a) continue; if (a === k*12) o += tick(x(a)); if (b - a >= 3) o += label(x((a+b)/2), 2022+k); }
+    if (empty) o += `<text x="${(L+W)/2}" y="${(T+H-B)/2}" text-anchor="middle" font-size="13" fill="#747577">No data for this period</text>`;
     if (V.index) o += `<line x1="${L}" x2="${W-R}" y1="${y(1)}" y2="${y(1)}" stroke="#747577" stroke-dasharray="2 4"/>`;
     flags.forEach(f => { const cy = 14 + f.r*21; o += `<line x1="${f.px}" x2="${f.px}" y1="${cy+9}" y2="${H-B}" stroke="#d73a42" stroke-opacity=".55" stroke-dasharray="4 3"/><circle cx="${f.px}" cy="${cy}" r="9" fill="#d73a42"/><text x="${f.px}" y="${cy+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${f.j+1}</text>`; });
     V.keys.slice().reverse().forEach(k => {
       const pts = [];
-      D.months.forEach((_,i) => { const v = val(k,i); if (v == null) return; if (V.step || k==='breach') { pts.push([x(i), y(v), i]); pts.push([x(i+1), y(v), i]); } else pts.push([x(i+.5), y(v), i]); });
+      D.months.forEach((_,i) => { if (i < from || i > to) return; const v = val(k,i); if (v == null) return; if (V.step || k==='breach') { pts.push([x(i), y(v), i]); pts.push([x(i+1), y(v), i]); } else pts.push([x(i+.5), y(v), i]); });
       if (!pts.length) return;
       const path = a => a.map((p,j) => (j?'L':'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
       const solid = pts;
@@ -230,7 +247,10 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     if (size) return o;
     plot.querySelector('.cy-svg').innerHTML = o;
     geo = {W, L, R, x};
-    q('.cy-title').textContent = V.title; q('.cy-sub').textContent = V.sub; q('.cy-say').textContent = D.say[view];
+    q('.cy-title').textContent = V.title; q('.cy-sub').textContent = V.sub + rangeText(); q('.cy-say').textContent = D.say[view];
+    q('.cy-say').hidden = to < last; // that sentence is about the latest month
+    q('[data-alltime]').hidden = !zoomed();
+    q('.cy-marks').innerHTML = marks.map((m,j) => ({m,j})).filter(({m}) => { const d = m.d.slice(0,7); return d >= D.months[from] && (d <= D.months[to] || to === last); }).map(({m,j}) => `<li><em>${j+1}</em><span><b>${m.t}.</b> ${m.n}${m.d.slice(0,7) > D.months[last] ? ' (after the chart ends)' : ''}</span></li>`).join('');
     q('.cy-legend').innerHTML = V.keys.length > 1 ? V.keys.map(k => `<li><i style="background:${C[k]}"></i>${N[k]}</li>`).join('') : '';
   }
   // PNG of the chart block as selected: title, subtitle, chart with markers, legend, marker key. Fixed landscape size on every device.
@@ -244,7 +264,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
       out.push(line); return out; };
     const titleFont = '600 30px ' + F, subFont = '20px ' + F, keyFont = '19px ' + F, srcFont = '15px ' + F;
     const title = wrap(V.title, titleFont);
-    const sub = wrap(V.sub + (log ? ' Log scale.' : ''), subFont);
+    const sub = wrap(V.sub + rangeText() + (log ? ' Log scale.' : ''), subFont);
     const keys = []; let kx = 0, ky = 0;
     if (V.keys.length > 1) { probe.font = keyFont; V.keys.forEach(k => { const w = 30 + probe.measureText(N[k]).width; if (kx && kx + w > IW) { kx = 0; ky += 30; } keys.push({k, x:kx, y:ky}); kx += w + 28; }); }
     const src = wrap('Sources: ' + V.keys.map(k => SOURCE[k]).join(', ') + '. Data updated ' + D.updated + '. workshop.veritythink.com/cyber-incidents', srcFont);
@@ -254,9 +274,9 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
     // key to the numbered markers on the chart, two columns, as small as the sources line
     probe.font = srcFont;
     const colW = IW/2 - 10, cells = []; let my = 0, rowH = 0;
-    marks.filter(m => m.d.slice(0,7) <= D.months[last]).forEach((m,j) => { const lines = []; let line = '';
+    shown().forEach((m,j) => { const lines = []; let line = '';
       (m.t + '. ' + m.n).split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (line && probe.measureText(t).width > colW - 26) { lines.push(line); line = w; } else line = t; });
-      lines.push(line); if (j % 2 === 0) { my += rowH; rowH = 0; } rowH = Math.max(rowH, lines.length*20 + 4); cells.push({j, x:(j % 2) * (IW/2 + 10), y:my, lines}); });
+      lines.push(line); if (j % 2 === 0) { my += rowH; rowH = 0; } rowH = Math.max(rowH, lines.length*20 + 4); cells.push({num:m.j+1, j, x:(j % 2) * (IW/2 + 10), y:my, lines}); });
     const srcTop = markTop + my + rowH + 10;
     const H = srcTop + src.length*22 + P - 12;
     const svg = draw({W:Math.round(IW/1.35), H:Math.round(CH/1.35)}).replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${IW*S}" height="${CH*S}" font-family='${F}' `);
@@ -272,10 +292,10 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
       g.font = keyFont; keys.forEach(e => { g.fillStyle = C[e.k]; g.fillRect(P+e.x, keyTop+e.y+8, 20, 6); g.fillStyle = '#17181e'; g.fillText(N[e.k], P+e.x+30, keyTop+e.y); });
       g.font = srcFont; cells.forEach(c => { const cx = P + c.x + 8, cy = markTop + c.y + 8;
         g.fillStyle = '#d73a42'; g.beginPath(); g.arc(cx, cy, 8, 0, Math.PI*2); g.fill();
-        g.font = '700 11px ' + F; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.j+1, cx, cy+0.5);
+        g.font = '700 11px ' + F; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.num, cx, cy+0.5);
         g.textAlign = 'left'; g.textBaseline = 'top'; g.font = srcFont; g.fillStyle = '#747577'; c.lines.forEach((l,i) => g.fillText(l, P + c.x + 24, markTop + c.y + i*20)); });
       g.font = srcFont; g.fillStyle = '#747577'; src.forEach((l,i) => g.fillText(l, P, srcTop + i*22));
-      const name = 'cyber-' + view + (log ? '-log' : '') + '-' + D.months[last] + '.png';
+      const name = 'cyber-' + view + (log ? '-log' : '') + '-' + (zoomed() ? D.months[from] + '-to-' : '') + D.months[to] + '.png';
       if (opts.show) return opts.show(cv.toDataURL('image/png'), name);
       cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); });
     };
@@ -286,13 +306,24 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
   root.querySelectorAll('[data-tiletext]').forEach(e => e.textContent = D.tileText[e.dataset.tiletext]);
   root.querySelectorAll('[data-t]').forEach(e => e.textContent = D.text[e.dataset.t]);
   root.querySelectorAll('.cy-dates').forEach(e => e.textContent = 'Last updated ' + D.updated + '. Next update ' + D.next + '.');
-  q('.cy-marks').innerHTML = marks.map((m,j) => `<li><em>${j+1}</em><span><b>${m.t}.</b> ${m.n}${m.d.slice(0,7) > D.months[last] ? ' (after the chart ends)' : ''}</span></li>`).join('');
   root.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; root.querySelectorAll('[data-view]').forEach(c => c.setAttribute('aria-pressed', c === b)); tip.style.display='none'; draw(); }));
+  const fs = q('[data-from]'), ts = q('[data-to]');
+  [fs, ts].forEach(sel => sel.replaceChildren(...D.months.map((_,i) => new Option(monthName(i), i))));
+  function setRange(a, b, moved) {
+    // the end just changed wins; the other one moves to keep at least MINSPAN months
+    if (b - a < MINSPAN - 1) { if (moved === 'to') a = Math.max(0, b - MINSPAN + 1); else b = Math.min(last, a + MINSPAN - 1); }
+    if (b - a < MINSPAN - 1) { if (a === 0) b = MINSPAN - 1; else a = last - MINSPAN + 1; }
+    from = a; to = b; fs.value = a; ts.value = b; tip.style.display = 'none'; draw();
+  }
+  fs.value = from; ts.value = to;
+  fs.addEventListener('change', () => setRange(+fs.value, to, 'from'));
+  ts.addEventListener('change', () => setRange(from, +ts.value, 'to'));
+  q('[data-alltime]').addEventListener('click', () => setRange(0, last));
   const lb = q('[data-log]');
   lb.addEventListener('click', () => { log = !log; lb.setAttribute('aria-pressed', log); draw(); });
   function hover(e) {
     const r = plot.getBoundingClientRect(), px = e.clientX - r.left, V = views[view];
-    const i = Math.max(0, Math.min(last, Math.floor((px - geo.L) / (geo.W - geo.L - geo.R) * n)));
+    const i = Math.max(from, Math.min(to, from + Math.floor((px - geo.L) / (geo.W - geo.L - geo.R) * (to - from + 1))));
     const rowsHtml = V.keys.filter(k => D[k][i] != null).map(k => `<div><i style="background:${C[k]}"></i>${V.index ? N[k] + ' ' : ''}<b>${fmt(val(k,i))}</b></div>`).join('');
     const [yr,mo] = D.months[i].split('-');
     tip.innerHTML = `<b>${MN[mo-1]} ${yr}</b>${rowsHtml || '<div>No data</div>'}`;
