@@ -126,6 +126,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 
   <div class="panel">
     <h2>The pace chart</h2>
+    
     <p class="note sans">Career regular-season totals after each season as the starting quarterback, from the first year each of them led his team. Mahomes is in red; his ninth season, this one, is dashed because it is <span id="paceGamesSoFar"></span> games old.</p>
     <div class="tgl" id="paceTgl"></div>
     <div class="legend" id="paceLegend"></div>
@@ -276,7 +277,7 @@ document.getElementById('playoffs').innerHTML=S.map(s=>{
 }).join('');
 
 /* ---------- seasons table ---------- */
-document.getElementById('seasons').innerHTML='<tr><th>Season</th><th class="r">Chiefs</th><th class="r">Games</th><th class="r">Yards</th><th class="r">TD&ndash;INT</th></tr>'+S.map(s=>`<tr><td>${s.season}${s.season===2026?' <small>so far</small>':''}</td><td class="r">${s.w}&ndash;${s.l}</td><td class="r">${s.gp}</td><td class="r">${fmt(s.yds)}</td><td class="r"><b>${s.td}</b>&ndash;${s.int}</td></tr>`).join('')+`<tr><td><b>Career</b></td><td class="r"></td><td class="r">${c.reg.g}</td><td class="r"><b>${fmt(c.reg.yds)}</b></td><td class="r"><b>${c.reg.td}</b>&ndash;${c.reg.int}</td></tr>`;
+document.getElementById('seasons').innerHTML='<tr><th>Season</th><th class="r">Chiefs</th><th class="r">Games</th><th class="r">Yards</th><th class="r">TD&ndash;INT</th></tr>'+'<tr><td>2017 <small>cameo</small></td><td class="r">10&ndash;6</td><td class="r">1</td><td class="r">284</td><td class="r"><b>0</b>&ndash;1</td></tr>'++S.map(s=>`<tr><td>${s.season}${s.season===2026?' <small>so far</small>':''}</td><td class="r">${s.w}&ndash;${s.l}</td><td class="r">${s.gp}</td><td class="r">${fmt(s.yds)}</td><td class="r"><b>${s.td}</b>&ndash;${s.int}</td></tr>`).join('')+`<tr><td><b>Career</b></td><td class="r"></td><td class="r">${c.reg.g}</td><td class="r"><b>${fmt(c.reg.yds)}</b></td><td class="r"><b>${c.reg.td}</b>&ndash;${c.reg.int}</td></tr>`;
 
 /* ---------- pace ---------- */
 const pace=D.pace, order=['Dan Marino','Peyton Manning','Tom Brady','Aaron Rodgers','Patrick Mahomes'];
@@ -312,7 +313,7 @@ function drawPace(){
   ends.forEach(e=>{const t=txt(ps,L+w+10,e.y,e.n.split(' ')[1]+' '+fmt(e.v),'mk');t.setAttribute('fill',col[e.n]);t.style.fill=col[e.n];});
   const m=cum['Patrick Mahomes'];
   const at8=order.filter(n=>n!=='Patrick Mahomes').map(n=>[n,cum[n][7]]).sort((a,b)=>b[1]-a[1]);
-  document.getElementById('paceCap').textContent=`After eight seasons: Mahomes ${fmt(m[7])}, ${at8.map(([n,v])=>n.split(' ')[1]+' '+fmt(v)).join(', ')}. Year 1 is the first season each led his team: Marino 1983, Manning 1998, Brady 2001, Rodgers 2008, Mahomes 2018. Mahomes's 2017 (one game, no touchdown passes) is not counted. Brady's 2008 season ended after one game with a knee injury.`;
+  document.getElementById('paceCap').innerHTML=`After eight seasons: Mahomes ${fmt(m[7])}, ${at8.map(([n,v])=>n.split(' ')[1]+' '+fmt(v)).join(', ')}. Year 1 is the first season each led his team: Marino 1983, Manning 1998, Brady 2001, Rodgers 2008, Mahomes 2018. <strong>Mahomes's 2017 (one game, no touchdown passes) is not counted.</strong> Brady's 2008 season ended after one game with a knee injury.`;
 }
 drawPace();
 
