@@ -277,7 +277,7 @@ document.getElementById('playoffs').innerHTML=S.map(s=>{
 }).join('');
 
 /* ---------- seasons table ---------- */
-document.getElementById('seasons').innerHTML='<tr><th>Season</th><th class="r">Chiefs</th><th class="r">Games</th><th class="r">Yards</th><th class="r">TD&ndash;INT</th></tr>'+'<tr><td>2017 <small>cameo</small></td><td class="r">10&ndash;6</td><td class="r">1</td><td class="r">284</td><td class="r"><b>0</b>&ndash;1</td></tr>'++S.map(s=>`<tr><td>${s.season}${s.season===2026?' <small>so far</small>':''}</td><td class="r">${s.w}&ndash;${s.l}</td><td class="r">${s.gp}</td><td class="r">${fmt(s.yds)}</td><td class="r"><b>${s.td}</b>&ndash;${s.int}</td></tr>`).join('')+`<tr><td><b>Career</b></td><td class="r"></td><td class="r">${c.reg.g}</td><td class="r"><b>${fmt(c.reg.yds)}</b></td><td class="r"><b>${c.reg.td}</b>&ndash;${c.reg.int}</td></tr>`;
+document.getElementById('seasons').innerHTML='<tr><th>Season</th><th class="r">Chiefs</th><th class="r">Games</th><th class="r">Yards</th><th class="r">TD&ndash;INT</th></tr>'+'<tr><td>2017 <small>cameo</small></td><td class="r">10&ndash;6</td><td class="r">1</td><td class="r">284</td><td class="r"><b>0</b>&ndash;1</td></tr>'+S.map(s=>`<tr><td>${s.season}${s.season===2026?' <small>so far</small>':''}</td><td class="r">${s.w}&ndash;${s.l}</td><td class="r">${s.gp}</td><td class="r">${fmt(s.yds)}</td><td class="r"><b>${s.td}</b>&ndash;${s.int}</td></tr>`).join('')+`<tr><td><b>Career</b></td><td class="r"></td><td class="r">${c.reg.g}</td><td class="r"><b>${fmt(c.reg.yds)}</b></td><td class="r"><b>${c.reg.td}</b>&ndash;${c.reg.int}</td></tr>`;
 
 /* ---------- pace ---------- */
 const pace=D.pace, order=['Dan Marino','Peyton Manning','Tom Brady','Aaron Rodgers','Patrick Mahomes'];
