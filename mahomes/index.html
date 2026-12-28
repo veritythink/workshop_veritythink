@@ -126,7 +126,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 
   <div class="panel">
     <h2>The pace chart</h2>
-    <p class="note sans">Career regular-season totals after each season as the starting quarterback, from the first year each of them led his team. Mahomes is in red; his ninth season, this one, is dashed because it is 12 games old.</p>
+    <p class="note sans">Career regular-season totals after each season as the starting quarterback, from the first year each of them led his team. Mahomes is in red; his ninth season, this one, is dashed because it is <span id="paceGamesSoFar"></span> games old.</p>
     <div class="tgl" id="paceTgl"></div>
     <div class="legend" id="paceLegend"></div>
     <svg class="chart" id="pace" viewBox="0 0 860 340" role="img" aria-label="Line chart of cumulative career passing totals by season for Mahomes, Marino, Manning, Brady and Rodgers"></svg>
@@ -280,6 +280,7 @@ document.getElementById('seasons').innerHTML='<tr><th>Season</th><th class="r">C
 
 /* ---------- pace ---------- */
 const pace=D.pace, order=['Dan Marino','Peyton Manning','Tom Brady','Aaron Rodgers','Patrick Mahomes'];
+document.getElementById('paceGamesSoFar').textContent=pace['Patrick Mahomes'].partialGames;
 const col={'Dan Marino':'#d99a2b','Peyton Manning':'#17181e','Tom Brady':'#6b7fb3','Aaron Rodgers':'#2f9a69','Patrick Mahomes':'#d73a42'};
 let metric='td';
 const pt=document.getElementById('paceTgl');
