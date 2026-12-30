@@ -187,7 +187,7 @@ const recs = [
   ['Games played', fmt(c.gp), 'No. 1'],
   ['Minutes played', fmt(c.min), 'No. 1'],
   ['Assists', fmt(c.ast), 'No. 3'],
-  ['Steals', fmt(c.stl), 'No. 6'],
+  ['Steals', fmt(c.stl), 'No. 5 (tied)'],
   ['Three-pointers', fmt(c.tpm), 'No. 6'],
   ['Triple-doubles', c.td, 'No. 5'],
   ['Rebounds', fmt(c.reb), 'No. 23']
@@ -196,7 +196,7 @@ document.getElementById('records').innerHTML = recs.map(([k,v,r]) =>
   `<tr><td>${k}</td><td class="r">${v}</td><td class="rank">${r}</td></tr>`).join('');
 
 const targets = [
-  ['Steals', 'Gary Payton', 2445, c.stl, 'At his rate this season, that falls within weeks.'],
+  ['Steals', 'Michael Jordan', 2514, c.stl, 'Tied with Gary Payton at 2,445.'],
   ['Assists', 'Chris Paul', 12552, c.ast, 'At his current 6.7 per game, that lands this spring.'],
   ['Triple-doubles', 'Magic Johnson', 138, c.td, 'The long shot on the list.']
 ];
