@@ -130,7 +130,7 @@ def main(out):
     suspected = sum(1 for z in inc if z.get('confidence') == 'SUSPECTED')
     d['text'] = {
         'ledger': f'A small, hand-built ledger of {n(len(inc))} cases, {n(suspected)} of them only suspected AI use. Recent cases are probably easier to find than old ones. Its last full source sweep was {sweep.day} {MONTHS[sweep.month-1]} {sweep.year}, so late figures will move.',
-        'groups': f'The number of groups being tracked has also grown, from {active["2023"]} active in 2023 to {active[max(active)]} in {max(active)}.',
+        'groups': f'The number of groups being tracked has also grown, from {active["2023"]} active in 2023 to {active[lf[:4]]} in {lf[:4]}.',
         'breachSub': f'Identity Theft Resource Center. Yearly averages for {min(ITRC_ANNUAL)} to {max(ITRC_ANNUAL)}, then quarterly, to {ITRC_THROUGH}.'}
     nxt = (today.replace(day=28) + datetime.timedelta(days=4)).replace(day=1)
     d['updated'] = f'{today.day} {MONTHS[today.month-1]} {today.year}'
