@@ -299,9 +299,12 @@ document.getElementById('eraCards').innerHTML = eraMeta.map(([k,name,blurb]) => 
 (function(){
   const svg = document.getElementById('court');
   const X = x => 270 + x, Y = y => 480 - y;   // court coords in tenths of feet, basket at (0, 52.5)
+  // Clip complete grid squares to the painted court. The source bins include negative y rows below the baseline.
+  const courtClip = el('clipPath', {id:'courtClip', clipPathUnits:'userSpaceOnUse'}, el('defs', {}, svg));
+  el('rect', {x:X(-250), y:Y(470), width:500, height:470}, courtClip);
   const court = el('g', {}, svg);
   // cells drawn first, lines on top
-  const cellsG = el('g', {}, court);
+  const cellsG = el('g', {'clip-path':'url(#courtClip)'}, court);
   const linesG = el('g', {fill:'none', stroke:'#c9ccd4', 'stroke-width':2}, court);
   const line = (x1,y1,x2,y2) => el('line', {x1:X(x1), y1:Y(y1), x2:X(x2), y2:Y(y2)}, linesG);
   el('rect', {x:X(-250), y:Y(470), width:500, height:470}, linesG);
