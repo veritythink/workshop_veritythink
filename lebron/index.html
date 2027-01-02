@@ -298,19 +298,19 @@ document.getElementById('eraCards').innerHTML = eraMeta.map(([k,name,blurb]) => 
 /* ---------- the court ---------- */
 (function(){
   const svg = document.getElementById('court');
-  const X = x => 270 + x, Y = y => 480 - y;   // court coords in tenths of feet, basket at (0, 52.5)
+  const X = x => 270 + x, Y = y => 427.5 - y;   // shot coordinates use the rim as (0, 0); baseline is y = -52.5
   // Clip complete grid squares to the painted court. The source bins include negative y rows below the baseline.
   const courtClip = el('clipPath', {id:'courtClip', clipPathUnits:'userSpaceOnUse'}, el('defs', {}, svg));
-  el('rect', {x:X(-250), y:Y(470), width:500, height:470}, courtClip);
+  el('rect', {x:X(-250), y:Y(417.5), width:500, height:470}, courtClip);
   const court = el('g', {}, svg);
   // cells drawn first, lines on top
   const cellsG = el('g', {'clip-path':'url(#courtClip)'}, court);
   const linesG = el('g', {fill:'none', stroke:'#c9ccd4', 'stroke-width':2}, court);
   const line = (x1,y1,x2,y2) => el('line', {x1:X(x1), y1:Y(y1), x2:X(x2), y2:Y(y2)}, linesG);
-  el('rect', {x:X(-250), y:Y(470), width:500, height:470}, linesG);
-  el('rect', {x:X(-80), y:Y(190), width:160, height:190}, linesG);
-  el('circle', {cx:X(0), cy:Y(52.5), r:7.5, stroke:'#9a9ca6'}, linesG);
-  line(-30, 40, 30, 40);
+  el('rect', {x:X(-250), y:Y(417.5), width:500, height:470}, linesG);
+  el('rect', {x:X(-80), y:Y(137.5), width:160, height:190}, linesG);
+  el('circle', {cx:X(0), cy:Y(0), r:7.5, stroke:'#9a9ca6'}, linesG);
+  line(-30, -12.5, 30, -12.5);
   const arc = (cx,cy,r,a0,a1,n) => {
     let p = '';
     for (let i=0;i<=n;i++) {
@@ -319,11 +319,16 @@ document.getElementById('eraCards').innerHTML = eraMeta.map(([k,name,blurb]) => 
     }
     el('path', {d:p}, linesG);
   };
-  arc(0, 190, 60, 0, Math.PI, 24);            // free-throw circle (upper)
-  arc(0, 190, 60, Math.PI, 2*Math.PI, 24);    // lower half
-  arc(0, 52.5, 40, 0.22, Math.PI-0.22, 16);   // restricted area
-  line(-220, 0, -220, 140); line(220, 0, 220, 140);
-  arc(0, 52.5, 237.5, 0.385, Math.PI-0.385, 40);  // three-point arc
+  arc(0, 137.5, 60, 0, Math.PI, 24);            // free-throw circle, 6 ft radius
+  arc(0, 137.5, 60, Math.PI, 2*Math.PI, 24);
+  // Restricted-area arc, 4 ft from the rim, with the standard parallel returns to the backboard.
+  line(-40, -12.5, -40, 0); line(40, -12.5, 40, 0);
+  arc(0, 0, 40, 0, Math.PI, 24);
+  // The 22 ft corner lines meet the 23 ft 9 in arc exactly.
+  const cornerX = 220, cornerY = Math.sqrt(237.5*237.5 - cornerX*cornerX);
+  line(-cornerX, -52.5, -cornerX, cornerY); line(cornerX, -52.5, cornerX, cornerY);
+  const arcEnd = Math.acos(cornerX / 237.5);
+  arc(0, 0, 237.5, arcEnd, Math.PI-arcEnd, 48);
 
   const eras = [['all','All eras'],['cle1','Cleveland I'],['mia','Miami'],['cle2','Cleveland II'],['lal','LA Lakers'],['phi','Philadelphia']];
   const tgl = document.getElementById('eraTgl');
