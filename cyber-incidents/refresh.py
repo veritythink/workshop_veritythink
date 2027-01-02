@@ -121,7 +121,7 @@ def main(out):
                      f'{lf_short}, against a typical 2025 month',
                      f'{ITRC_TILE_PERIOD}, against the 2025 average']
     d['say'] = {
-        'all': f'Compared with a typical month in 2025, {lf_name} ran at {x(r["vuln"])} for published software flaws and {x(r["ai"])} for AI-driven attacks. Exploited flaws ran at {x(r["kev"])} and ransomware claims at {x(r["ransom"])}.',
+        'all': f'Compared with a typical month in 2025, {lf_name} ran at {x(r["ai"])} for AI-driven attacks and {x(r["vuln"])} for published software flaws. Exploited flaws ran at {x(r["kev"])} and ransomware claims at {x(r["ransom"])}.',
         'vuln': f'About {about(d["base"]["vuln"])} a month in 2025. {n(val["vuln"])} in {lf_name}. The climb starts in spring 2026, before ARTEX appeared.',
         'breach': ITRC_SAY,
         'ransom': f'About {about(d["base"]["ransom"])} a month in 2025. {n(val["ransom"])} in {lf_name}.',

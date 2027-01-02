@@ -121,16 +121,16 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
 </header>
 <main>
   <div class="row sans">
-    <div class="stat"><small>Software flaws</small><b data-tile="0"></b><span data-tiletext="0"></span></div>
     <div class="stat"><small>AI-driven attacks</small><b data-tile="1"></b><span data-tiletext="1"></span></div>
+    <div class="stat"><small>Software flaws</small><b data-tile="0"></b><span data-tiletext="0"></span></div>
     <div class="stat"><small>Ransomware claims</small><b data-tile="2"></b><span data-tiletext="2"></span></div>
     <div class="stat"><small>US data breaches</small><b data-tile="3"></b><span data-tiletext="3"></span></div>
   </div>
   <div class="panel cy-chartpanel">
     <div class="cy-chips" role="group" aria-label="Choose what the chart shows">
       <button type="button" class="cy-chip" data-view="all" aria-pressed="true">All compared</button>
-      <button type="button" class="cy-chip" data-view="vuln" aria-pressed="false">Vulnerabilities</button>
       <button type="button" class="cy-chip" data-view="ai" aria-pressed="false">AI-driven attacks</button>
+      <button type="button" class="cy-chip" data-view="vuln" aria-pressed="false">Vulnerabilities</button>
       <button type="button" class="cy-chip" data-view="ransom" aria-pressed="false">Ransomware</button>
       <button type="button" class="cy-chip" data-view="breach" aria-pressed="false">Data breaches</button>
       <button type="button" class="cy-chip" data-view="kev" aria-pressed="false">Exploited flaws</button>
@@ -190,7 +190,7 @@ footer a{color:#fff;border-bottom:1px solid var(--red)}footer a:hover{color:var(
   const C = {vuln:'#d73a42', ai:'#17181e', ransom:'#d9820f', breach:'#1f7f8f', kev:'#7d57a8'};
   const N = {vuln:'Software flaws published', ai:'AI-driven attacks', ransom:'Ransomware claims', breach:'US data breaches', kev:'Flaws known to be exploited'};
   const views = {
-    all:{title:'All five measures, compared', sub:'Each line is set against its own 2025 monthly average. 2\u00d7 means twice as many as a typical month in 2025.', keys:['vuln','ai','ransom','kev','breach'], index:true},
+    all:{title:'All five measures, compared', sub:'Each line is set against its own 2025 monthly average. 2\u00d7 means twice as many as a typical month in 2025.', keys:['ai','vuln','ransom','kev','breach'], index:true},
     vuln:{title:'Software vulnerabilities published per month', sub:'CVE records in the US National Vulnerability Database.', keys:['vuln']},
     breach:{title:'US data breaches, average per month', sub:D.text.breachSub, keys:['breach'], step:true},
     ransom:{title:'Organisations named by ransomware groups per month', sub:'Claims posted on criminal leak sites, collected by Ransomware.live. From 2023.', keys:['ransom']},
